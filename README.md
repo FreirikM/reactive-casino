@@ -4,7 +4,7 @@
 
 ## Veebilehe kirjeldus
 
-Veebileht on hasartmängu sait 3 mänguga: rulett, slots ja blackjack. Mängude mängimiseks saab platvormisisest valuutat kasutada.
+Veebileht on eestikeelne hasartmängu sait 3 mänguga: rulett, slots ja blackjack. Mängude mängimiseks saab platvormisisest valuutat kasutada. Veebilehel on kasutajaloomine kohustuslik ja platvormisisene valuuta on seotud kasutajaga. Hetkel puuduvad võimalused midagi võidetud valuutaga osta/teha.
 
 ## Projekti Figma link
 

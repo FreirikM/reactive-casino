@@ -4,7 +4,7 @@
 
 ## Veebilehe kirjeldus
 
-Veebileht on hasartmängu sait 3 mänguga: rulett, slots ja blackjack. Mängude mängimiseks saab platvormisisest valuutat kasutada.
+Veebileht on eestikeelne hasartmängu sait 3 mänguga: rulett, slots ja blackjack. Mängude mängimiseks saab platvormisisest valuutat kasutada. Veebilehel on kasutajaloomine kohustuslik ja platvormisisene valuuta on seotud kasutajaga. Hetkel puuduvad võimalused midagi võidetud valuutaga osta/teha.
 
 ## Projekti Figma link
 
@@ -12,25 +12,28 @@ https://www.figma.com/site/s1dk2YGfdQOxYI7ek7RwR9/Reactnatives?node-id=0-1&t=h6y
 
 ## Mis on antud projektis juba olemas
 
-- Lorem ipsum dolor sit amet
+- Gitlab leht
+- Wiki
+- Prototüüp
 
 ## Mis on antud projektis tulemas?
 
-- Lorem ipsum dolor sit amet
+- Kõik muu, mis ei ole juba olemas ja mida on vaja, ehk põhimõtteliselt veebileht ise
 
 ## Kasutatud tehnoloogiate loetelu
 
 Eliittase:
  - Node.js
  - React
+ - PostgreSQL
 
 ## Õpetus ja testandmed andmebaasiks
 
- - Lorem ipsum dolor sit amet
+ - Hetkel puudub
 
 ## Kuidas projekti lokaalselt käivitada
 
-- Lorem ipsum dolor sit amet
+- Hetkel puudub
 
 ## Autorite nimed
 

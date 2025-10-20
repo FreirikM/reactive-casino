@@ -12,25 +12,28 @@ https://www.figma.com/site/s1dk2YGfdQOxYI7ek7RwR9/Reactnatives?node-id=0-1&t=h6y
 
 ## Mis on antud projektis juba olemas
 
-- Lorem ipsum dolor sit amet
+- Gitlab leht
+- Wiki
+- Prototüüp
 
 ## Mis on antud projektis tulemas?
 
-- Lorem ipsum dolor sit amet
+- Kõik muu, mis ei ole juba olemas ja mida on vaja
 
 ## Kasutatud tehnoloogiate loetelu
 
 Eliittase:
  - Node.js
  - React
+ - PostgreSQL
 
 ## Õpetus ja testandmed andmebaasiks
 
- - Lorem ipsum dolor sit amet
+ - Hetkel puudub
 
 ## Kuidas projekti lokaalselt käivitada
 
-- Lorem ipsum dolor sit amet
+- Hetkel puudub
 
 ## Autorite nimed
 

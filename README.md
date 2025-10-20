@@ -18,7 +18,7 @@ https://www.figma.com/site/s1dk2YGfdQOxYI7ek7RwR9/Reactnatives?node-id=0-1&t=h6y
 
 ## Mis on antud projektis tulemas?
 
-- Kõik muu, mis ei ole juba olemas ja mida on vaja
+- Kõik muu, mis ei ole juba olemas ja mida on vaja, ehk põhimõtteliselt veebileht ise
 
 ## Kasutatud tehnoloogiate loetelu
 

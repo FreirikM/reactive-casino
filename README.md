@@ -40,3 +40,40 @@ Eliittase:
 - Mike Gross
 - Klaus Ilmjärv
 - Markus Freirik
+
+## Järgmiste Sprintide ülesanded 
+
+Teise Sprindi Ülesanded:
+- Mike Gross:
+- Klaus Ilmjärv:
+- Markus Freirik:
+
+Kolmanda Sprindi Ülesanded:
+- Mike Gross:
+- Klaus Ilmjärv:
+- Markus Freirik:
+
+Nejanda Sprindi Ülesanded:
+- Mike Gross:
+- Klaus Ilmjärv:
+- Markus Freirik:
+
+Viienda Sprindi Ülesanded:
+- Mike Gross:
+- Klaus Ilmjärv:
+- Markus Freirik:
+
+Kuuenda Sprindi Ülesanded:
+- Mike Gross:
+- Klaus Ilmjärv:
+- Markus Freirik:
+
+Seitsmenda Sprindi Ülesanded:
+- Mike Gross:
+- Klaus Ilmjärv:
+- Markus Freirik:
+
+Kaheksanda Sprindi Ülesanded:
+- Mike Gross:
+- Klaus Ilmjärv:
+- Markus Freirik:

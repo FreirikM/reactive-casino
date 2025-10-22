@@ -42,18 +42,18 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
             // Check if login was successful
             if (response.ok) {
-                // Success!
-                alert(`Login successful! Welcome ${data.user.email}`)
-                console.log('User data:', data.user)
-                console.log('Session token:', data.session.access_token)
-
-                // TODO: Store the access_token for future authenticated requests
-                // localStorage.setItem('access_token', data.session.access_token)
+                // Success! Store user data and tokens
+                localStorage.setItem('user', JSON.stringify(data.user))
+                localStorage.setItem('access_token', data.session.access_token)
+                localStorage.setItem('refresh_token', data.session.refresh_token)
 
                 // Clear form and close modal
                 setEmail('')
                 setPassword('')
                 onClose()
+
+                // Redirect to dashboard
+                window.location.href = '/dashboard'
             } else {
                 // Login failed
                 setError(data.message || 'Login failed')

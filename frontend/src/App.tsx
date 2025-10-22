@@ -5,6 +5,7 @@ import Rulett from './pages/Rulett'
 import Slots from './pages/Slots'
 import LoginModal from "@/components/common/LoginModal.tsx";
 import RegisterModal from "@/components/common/RegisterModal.tsx";
+import Dashboard from './pages/Dashboard'
 import {useState} from "react";
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
                 <Route path="/blackjack" element={<Blackjack />} />
                 <Route path="/rulett" element={<Rulett />} />
                 <Route path="/slots" element={<Slots />} />
+                <Route path="/dashboard" element={<Dashboard />} />
             </Routes>
 
             {/* Modals at App level - will render as overlay */}

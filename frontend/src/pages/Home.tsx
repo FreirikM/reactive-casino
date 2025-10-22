@@ -2,12 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/common/PageHeader'
 
-interface HomeProps {
-    onLoginClick: () => void
-    onRegisterClick: () => void
-}
-
-export default function Home({ onLoginClick, onRegisterClick }: HomeProps) {
+export default function Home() {
     const [backendStatus, setBackendStatus] = useState<string>('Checking...')
     const [backendMessage, setBackendMessage] = useState<string>('')
     const [databaseStatus, setDatabaseStatus] = useState<string>('Checking...')
@@ -46,7 +41,7 @@ export default function Home({ onLoginClick, onRegisterClick }: HomeProps) {
 
     return (
         <div>
-            <PageHeader onLoginClick={onLoginClick} onRegisterClick={onRegisterClick} />
+            <PageHeader />
 
             <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-6">
                 <div className="bg-gray-800 p-8 rounded-lg shadow-xl max-w-md w-full">

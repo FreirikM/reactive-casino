@@ -2,21 +2,19 @@
  * PageHeader Component
  *
  * A reusable header component that can be used across all pages.
- * Shows Login/Register for unauthenticated users.
- * Shows user info and Logout for authenticated users.
+ * Manages its own modal state - no props needed!
  */
 
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import LoginModal from './LoginModal'
+import RegisterModal from './RegisterModal'
 
-interface PageHeaderProps {
-    onLoginClick?: () => void
-    onRegisterClick?: () => void
-}
-
-export default function PageHeader({ onLoginClick, onRegisterClick }: PageHeaderProps) {
+export default function PageHeader() {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [user, setUser] = useState<any>(null)
+    const [isLoginOpen, setIsLoginOpen] = useState(false)
+    const [isRegisterOpen, setIsRegisterOpen] = useState(false)
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -65,42 +63,54 @@ export default function PageHeader({ onLoginClick, onRegisterClick }: PageHeader
     }
 
     return (
-        <header>
-            <div className="container">
-                {/* Authentication Buttons */}
-                <div className="flex gap-3 justify-end items-center">
-                    {isAuthenticated ? (
-                        // Authenticated user - show user info and logout
-                        <>
-                            <span className="text-yellow-400">
-                                Hi, {user?.username || user?.first_name}!
-                            </span>
-                            <button
-                                onClick={handleLogout}
-                                className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 transition-colors rounded"
-                            >
-                                Logout
-                            </button>
-                        </>
-                    ) : (
-                        // Unauthenticated user - show login and register
-                        <>
-                            <button
-                                onClick={onLoginClick}
-                                className="px-4 py-2 text-white border hover:bg-yellow-400/10 transition-colors"
-                            >
-                                Login
-                            </button>
-                            <button
-                                onClick={onRegisterClick}
-                                className="px-4 py-2 text-white border hover:bg-yellow-400/10 transition-colors"
-                            >
-                                Register
-                            </button>
-                        </>
-                    )}
+        <>
+            <header>
+                <div className="container">
+                    {/* Authentication Buttons */}
+                    <div className="flex gap-3 justify-end items-center">
+                        {isAuthenticated ? (
+                            // Authenticated user - show user info and logout
+                            <>
+                                <span className="text-yellow-400">
+                                    Hi, {user?.username || user?.first_name}!
+                                </span>
+                                <button
+                                    onClick={handleLogout}
+                                    className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 transition-colors rounded"
+                                >
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
+                            // Unauthenticated user - show login and register
+                            <>
+                                <button
+                                    onClick={() => setIsLoginOpen(true)}
+                                    className="px-4 py-2 text-white border hover:bg-yellow-400/10 transition-colors"
+                                >
+                                    Login
+                                </button>
+                                <button
+                                    onClick={() => setIsRegisterOpen(true)}
+                                    className="px-4 py-2 text-white border hover:bg-yellow-400/10 transition-colors"
+                                >
+                                    Register
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
-            </div>
-        </header>
+            </header>
+
+            {/* Modals - managed by PageHeader */}
+            <LoginModal
+                isOpen={isLoginOpen}
+                onClose={() => setIsLoginOpen(false)}
+            />
+            <RegisterModal
+                isOpen={isRegisterOpen}
+                onClose={() => setIsRegisterOpen(false)}
+            />
+        </>
     )
 }

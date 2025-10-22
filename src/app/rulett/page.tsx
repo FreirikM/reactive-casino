@@ -1,5 +1,5 @@
 import React from 'react';
-import bgImage from './Roulette_header_2750x1600_jsg1ap.jpg'
+import bgImage from '../../../public/images/Roulette_header_2750x1600_jsg1ap.jpg'
 
 export default function App() {
     return (

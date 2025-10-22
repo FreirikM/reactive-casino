@@ -1,155 +1,90 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
-export default function Home() {
-    const [spinning, setSpinning] = useState(false)
-    const [balance, setBalance] = useState(1000)
-    const [recentWins, setRecentWins] = useState<number[]>([])
+export default function Test() {
+    const [backendStatus, setBackendStatus] = useState<string>('Checking...')
+    const [backendMessage, setBackendMessage] = useState<string>('')
+    const [databaseStatus, setDatabaseStatus] = useState<string>('Checking...')
+    const [databaseMessage, setDatabaseMessage] = useState<string>('')
 
-    // Simulated slot machine
-    const spinSlot = () => {
-        if (spinning) return
+    useEffect(() => {
+        // Test backend connection
+        fetch('http://localhost:4000/api/health')
+            .then(res => res.json())
+            .then(data => {
+                setBackendStatus('✅ Ühendatud')
+                setBackendMessage(data.timestamp)
+            })
+            .catch(err => {
+                setBackendStatus('❌ Ühendus ebaõnnestus')
+                setBackendMessage(err.message)
+            })
 
-        setSpinning(true)
-        const bet = 10
-        setBalance(prev => prev - bet)
-
-        setTimeout(() => {
-            const win = Math.random() > 0.5 ? bet * (Math.floor(Math.random() * 5) + 1) : 0
-            if (win > 0) {
-                setBalance(prev => prev + win)
-                setRecentWins(prev => [win, ...prev.slice(0, 4)])
-            }
-            setSpinning(false)
-        }, 2000)
-    }
+        // Test database connection
+        fetch('http://localhost:4000/api/database/test')
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'connected') {
+                    setDatabaseStatus('✅ Ühendatud')
+                    setDatabaseMessage(data.message)
+                } else {
+                    setDatabaseStatus('❌ Ühendus ebaõnnestus')
+                    setDatabaseMessage(data.message)
+                }
+            })
+            .catch(err => {
+                setDatabaseStatus('❌ Ebaõnnestus')
+                setDatabaseMessage(err.message)
+            })
+    }, [])
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-black text-white">
-            {/* Header */}
-            <header className="border-b border-purple-500/30 backdrop-blur-sm bg-black/20">
-                <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-2xl">
-                            🎰
-                        </div>
-                        <h1 className="text-2xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
-                            Royal Casino
-                        </h1>
+        <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-6">
+            <div className="bg-gray-800 p-8 rounded-lg shadow-xl max-w-md w-full">
+                <h1 className="text-3xl font-bold mb-6 text-center">🔧 Ühenduse test!</h1>
+
+                <div className="space-y-4 mb-6">
+                    {/* Backend Status */}
+                    <div className="bg-gray-700 p-4 rounded">
+                        <h2 className="font-semibold mb-2">Backend API</h2>
+                        <p className="text-lg">{backendStatus}</p>
+                        <p className="text-sm text-gray-400 mt-1">{backendMessage}</p>
                     </div>
 
-                    <nav className="hidden md:flex gap-6">
-                        <Link to="/" className="hover:text-yellow-400 transition-colors">Home</Link>
-                        <Link to="/slots" className="hover:text-yellow-400 transition-colors">Slots</Link>
-                        <Link to="/blackjack" className="hover:text-yellow-400 transition-colors">Blackjack</Link>
-                        <Link to="/rulett" className="hover:text-yellow-400 transition-colors">Roulette</Link>
-                    </nav>
-
-                    <div className="flex items-center gap-4">
-                        <div className="bg-yellow-500/20 border border-yellow-500 rounded-full px-4 py-2 font-bold">
-                            💰 ${balance}
-                        </div>
-                        <button className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-black font-bold px-6 py-2 rounded-full transition-all transform hover:scale-105">
-                            Sign Up
-                        </button>
+                    {/* Database Status */}
+                    <div className="bg-gray-700 p-4 rounded">
+                        <h2 className="font-semibold mb-2">Andmebaas (Supabase)</h2>
+                        <p className="text-lg">{databaseStatus}</p>
+                        <p className="text-sm text-gray-400 mt-1">{databaseMessage}</p>
                     </div>
                 </div>
-            </header>
 
-            {/* Hero Section */}
-            <section className="container mx-auto px-6 py-16 text-center">
-                <div className="max-w-4xl mx-auto">
-                    <h2 className="text-5xl md:text-7xl font-black mb-6 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent animate-pulse">
-                        WIN BIG TODAY!
-                    </h2>
-                    <p className="text-xl md:text-2xl text-purple-200 mb-8">
-                        Join thousands of winners. Play the best casino games online.
-                    </p>
-
-                    {/* Interactive Demo Slot */}
-                    <div className="bg-gradient-to-br from-purple-800/50 to-indigo-900/50 backdrop-blur-md border-2 border-yellow-500/30 rounded-3xl p-8 max-w-md mx-auto mb-8 shadow-2xl">
-                        <div className="mb-6">
-                            <div className="flex justify-center gap-4 mb-6">
-                                {[1, 2, 3].map((i) => (
-                                    <div
-                                        key={i}
-                                        className={`w-20 h-20 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-lg flex items-center justify-center text-4xl shadow-lg ${
-                                            spinning ? 'animate-spin' : ''
-                                        }`}
-                                    >
-                                        {spinning ? '🎲' : ['🍒', '💎', '⭐'][Math.floor(Math.random() * 3)]}
-                                    </div>
-                                ))}
-                            </div>
-
-                            <button
-                                onClick={spinSlot}
-                                disabled={spinning || balance < 10}
-                                className={`w-full py-4 rounded-full font-bold text-lg transition-all transform ${
-                                    spinning || balance < 10
-                                        ? 'bg-gray-600 cursor-not-allowed'
-                                        : 'bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 hover:scale-105 shadow-lg'
-                                }`}
-                            >
-                                {spinning ? '🎰 SPINNING...' : '🎰 SPIN ($10)'}
-                            </button>
-                        </div>
-
-                        {recentWins.length > 0 && (
-                            <div className="text-left">
-                                <p className="text-sm text-purple-300 mb-2">Recent Wins:</p>
-                                <div className="space-y-1">
-                                    {recentWins.map((win, i) => (
-                                        <div key={i} className="text-yellow-400 font-bold animate-pulse">
-                                            🎉 +${win}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
+                {/* Navigation Buttons */}
+                <div className="border-t border-gray-600 pt-6">
+                    <h2 className="font-semibold mb-4 text-center">🎮 Navigeeri mängudesse</h2>
+                    <div className="grid grid-cols-3 gap-3">
+                        <Link
+                            to="/slots"
+                            className="bg-purple-600 hover:bg-purple-700 py-3 rounded text-center font-semibold transition-colors"
+                        >
+                            🎰 Slots
+                        </Link>
+                        <Link
+                            to="/blackjack"
+                            className="bg-green-600 hover:bg-green-700 py-3 rounded text-center font-semibold transition-colors"
+                        >
+                            🃏 Blackjack
+                        </Link>
+                        <Link
+                            to="/rulett"
+                            className="bg-red-600 hover:bg-red-700 py-3 rounded text-center font-semibold transition-colors"
+                        >
+                            🎡 Roulette
+                        </Link>
                     </div>
 
-                    <div className="flex flex-wrap gap-4 justify-center">
-                        <button className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-black font-bold px-8 py-4 rounded-full text-lg transition-all transform hover:scale-105 shadow-xl">
-                            🎁 Claim Welcome Bonus
-                        </button>
-                        <button className="bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 font-bold px-8 py-4 rounded-full text-lg transition-all">
-                            🎮 Play Now
-                        </button>
-                    </div>
                 </div>
-            </section>
-
-            {/* Popular Games Grid */}
-            <section className="container mx-auto px-6 py-16">
-                <h3 className="text-4xl font-bold text-center mb-12">🔥 Popular Games</h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <Link to="/slots">
-                        <div className="group relative bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 hover:scale-105 transition-all cursor-pointer hover:border-yellow-500/50">
-                            <div className="text-6xl mb-4 transition-transform group-hover:scale-110">🎰</div>
-                            <h4 className="text-xl font-bold mb-2">Mega Slots</h4>
-                            <p className="text-purple-300 text-sm">Spin to win big jackpots</p>
-                        </div>
-                    </Link>
-
-                    <Link to="/blackjack">
-                        <div className="group relative bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 hover:scale-105 transition-all cursor-pointer hover:border-yellow-500/50">
-                            <div className="text-6xl mb-4 transition-transform group-hover:scale-110">🃏</div>
-                            <h4 className="text-xl font-bold mb-2">Blackjack</h4>
-                            <p className="text-purple-300 text-sm">Beat the dealer to 21</p>
-                        </div>
-                    </Link>
-
-                    <Link to="/rulett">
-                        <div className="group relative bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 hover:scale-105 transition-all cursor-pointer hover:border-yellow-500/50">
-                            <div className="text-6xl mb-4 transition-transform group-hover:scale-110">🎡</div>
-                            <h4 className="text-xl font-bold mb-2">Roulette</h4>
-                            <p className="text-purple-300 text-sm">Place your bets</p>
-                        </div>
-                    </Link>
-                </div>
-            </section>
+            </div>
         </div>
     )
 }

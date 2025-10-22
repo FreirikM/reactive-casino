@@ -1,6 +1,7 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import routes from './routes/index.js'
 
 // Load environment variables first
 dotenv.config()
@@ -23,13 +24,8 @@ if (process.env.NODE_ENV === 'development') {
     })
 }
 
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-    res.json({
-        status: 'ok',
-        timestamp: new Date().toISOString()
-    })
-})
+// API Routes
+app.use('/api', routes)
 
 // 404 handler
 app.use((req, res) => {

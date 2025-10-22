@@ -1,12 +1,12 @@
-src/components kaust käitub üsna sarnaselt app kaustaga. Komponente on mõistlik eraldi üles
-ehitada, et vältida meeletult pikki Home.tsx faile app/ alamkaustades. Näiteks on ka selliseid
+src/components kaust käitub üsna sarnaselt pages kaustaga. Komponente on mõistlik eraldi üles
+ehitada, et vältida meeletult pikki Home.tsx faile pages/ alamkaustades. Näiteks on ka selliseid
 komponente, mida saab kasutada igal lehel siis selleks reeglina loome components kausta alamkausta nagu
 "ui" või "common" või mis tahes nime, mis oleks aru saadav, et seal sees on mingid komponendid, mis ei
 ole mingi kindla lehe spetsiifilised.
 
 Näide kuidas luua komponente:
 
-Oletame, et meil on töölaua leht "Dashboard", mille niiöelda main fail on "src/app/dashboard/Home.tsx"
+Oletame, et meil on töölaua leht "Dashboard", mille niiöelda main fail on "src/pages/Dashboard.tsx"
 
 Nüüd me tahame luua komponente sellele lehele, siis me tekitame komponentide jaoks kausta:
 "src/components/dashboard" ja sinna sisse teeme näiteks järgnevad failid nagu:

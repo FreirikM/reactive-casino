@@ -24,17 +24,6 @@
     --glow-blue: 0 0 15px rgba(87, 123, 193, 0.6);
 }
 
-@theme inline {
-    --color-background: var(--background);
-    --color-foreground: var(--foreground);
-    --color-deep-navy: var(--deep-navy);
-    --color-royal-blue: var(--royal-blue);
-    --color-sky-blue: var(--sky-blue);
-    --color-gold: var(--gold);
-    --font-sans: var(--font-geist-sans);
-    --font-mono: var(--font-geist-mono);
-}
-
 body {
     background: linear-gradient(135deg, var(--deep-navy) 0%, var(--background-secondary) 50%, var(--royal-blue) 100%);
     background-attachment: fixed;
@@ -45,6 +34,8 @@ body {
     min-height: 100vh;
     position: relative;
     overflow-x: hidden;
+    margin: 0;
+    padding: 0;
 }
 
 /* Futuristic grid overlay effect */

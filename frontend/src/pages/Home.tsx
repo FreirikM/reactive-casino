@@ -1,7 +1,5 @@
-'use client'
-
-import { useState, useEffect } from 'react'
-import Image from "next/image"
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 export default function Home() {
     const [spinning, setSpinning] = useState(false)
@@ -41,10 +39,10 @@ export default function Home() {
                     </div>
 
                     <nav className="hidden md:flex gap-6">
-                        <a href="#games" className="hover:text-yellow-400 transition-colors">Games</a>
-                        <a href="#slots" className="hover:text-yellow-400 transition-colors">Slots</a>
-                        <a href="#live" className="hover:text-yellow-400 transition-colors">Live Casino</a>
-                        <a href="#promotions" className="hover:text-yellow-400 transition-colors">Promotions</a>
+                        <Link to="/" className="hover:text-yellow-400 transition-colors">Home</Link>
+                        <Link to="/slots" className="hover:text-yellow-400 transition-colors">Slots</Link>
+                        <Link to="/blackjack" className="hover:text-yellow-400 transition-colors">Blackjack</Link>
+                        <Link to="/rulett" className="hover:text-yellow-400 transition-colors">Roulette</Link>
                     </nav>
 
                     <div className="flex items-center gap-4">
@@ -126,51 +124,30 @@ export default function Home() {
             <section className="container mx-auto px-6 py-16">
                 <h3 className="text-4xl font-bold text-center mb-12">🔥 Popular Games</h3>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {[
-                        { name: 'Mega Slots', emoji: '🎰', color: 'from-red-500 to-pink-500' },
-                        { name: 'Blackjack', emoji: '🃏', color: 'from-blue-500 to-cyan-500' },
-                        { name: 'Roulette', emoji: '🎡', color: 'from-green-500 to-emerald-500' },
-                        { name: 'Poker', emoji: '♠️', color: 'from-purple-500 to-indigo-500' },
-                        { name: 'Baccarat', emoji: '💎', color: 'from-yellow-500 to-orange-500' },
-                        { name: 'Dice', emoji: '🎲', color: 'from-pink-500 to-rose-500' },
-                        { name: 'Crash', emoji: '🚀', color: 'from-orange-500 to-red-500' },
-                        { name: 'Jackpot', emoji: '💰', color: 'from-amber-500 to-yellow-500' },
-                    ].map((game) => (
-                        <div
-                            key={game.name}
-                            className="group relative bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 hover:scale-105 transition-all cursor-pointer hover:border-yellow-500/50"
-                        >
-                            <div className={`text-6xl mb-4 transition-transform group-hover:scale-110`}>
-                                {game.emoji}
-                            </div>
-                            <h4 className="text-xl font-bold mb-2">{game.name}</h4>
-                            <p className="text-purple-300 text-sm mb-4">Play & Win Big</p>
-                            <div className={`absolute inset-0 bg-gradient-to-br ${game.color} opacity-0 group-hover:opacity-10 rounded-2xl transition-opacity`}></div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <Link to="/slots">
+                        <div className="group relative bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 hover:scale-105 transition-all cursor-pointer hover:border-yellow-500/50">
+                            <div className="text-6xl mb-4 transition-transform group-hover:scale-110">🎰</div>
+                            <h4 className="text-xl font-bold mb-2">Mega Slots</h4>
+                            <p className="text-purple-300 text-sm">Spin to win big jackpots</p>
                         </div>
-                    ))}
-                </div>
-            </section>
+                    </Link>
 
-            {/* Stats Section */}
-            <section className="container mx-auto px-6 py-16">
-                <div className="bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-md border border-purple-500/30 rounded-3xl p-12">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
-                        {[
-                            { label: 'Active Players', value: '50K+', emoji: '👥' },
-                            { label: 'Games Available', value: '500+', emoji: '🎮' },
-                            { label: 'Total Won', value: '$10M+', emoji: '💰' },
-                            { label: 'Daily Jackpots', value: '100+', emoji: '🎰' },
-                        ].map((stat) => (
-                            <div key={stat.label}>
-                                <div className="text-4xl mb-2">{stat.emoji}</div>
-                                <div className="text-4xl font-black bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent mb-2">
-                                    {stat.value}
-                                </div>
-                                <div className="text-purple-300">{stat.label}</div>
-                            </div>
-                        ))}
-                    </div>
+                    <Link to="/blackjack">
+                        <div className="group relative bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 hover:scale-105 transition-all cursor-pointer hover:border-yellow-500/50">
+                            <div className="text-6xl mb-4 transition-transform group-hover:scale-110">🃏</div>
+                            <h4 className="text-xl font-bold mb-2">Blackjack</h4>
+                            <p className="text-purple-300 text-sm">Beat the dealer to 21</p>
+                        </div>
+                    </Link>
+
+                    <Link to="/rulett">
+                        <div className="group relative bg-gradient-to-br from-purple-800/30 to-indigo-900/30 backdrop-blur-sm border border-purple-500/30 rounded-2xl p-6 hover:scale-105 transition-all cursor-pointer hover:border-yellow-500/50">
+                            <div className="text-6xl mb-4 transition-transform group-hover:scale-110">🎡</div>
+                            <h4 className="text-xl font-bold mb-2">Roulette</h4>
+                            <p className="text-purple-300 text-sm">Place your bets</p>
+                        </div>
+                    </Link>
                 </div>
             </section>
         </div>

@@ -8,6 +8,60 @@ export default function Home() {
     const [isRegisterOpen, setIsRegisterOpen] = useState(false)
 
 
+    const BottomTicker: React.FC = () => {
+        const TickerText = "🔥 Proovi oma õnne! 🚀 Erinevad soodustused iga nädal! 💬 Jaga seda lehte oma sõpradele! ⚡ Ehitatud React'i ja Tailwind'iga"
+        return (
+            <div className="fixed bottom-0 left-0 w-full overflow-hidden bg-gray-900 text-white py-2">
+                <div className="flex whitespace-nowrap animate-marquee text-lg font-medium">
+                    <span className="mx-8">{TickerText}</span>
+                    <span className="mx-8">{TickerText}</span>
+                    <span className="mx-8">{TickerText}</span>
+                    <span className="mx-8">{TickerText}</span>
+                </div>
+                <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+          animation: marquee 30s linear infinite;
+        }
+      `}</style>
+            </div>
+        );
+    };
+
+    const handleLogout = async () => {
+        try {
+            const token = localStorage.getItem('access_token')
+
+            if (token) {
+                // Call backend logout endpoint
+                await fetch('http://localhost:4000/api/user/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                })
+            }
+        } catch (error) {
+            console.error('Logout error:', error)
+        } finally {
+            // Clear localStorage regardless of API call success
+            localStorage.removeItem('user')
+            localStorage.removeItem('access_token')
+            localStorage.removeItem('refresh_token')
+
+            // Update state
+            setIsAuthenticated(false)
+            setUser(null)
+
+            // Redirect to home
+            navigate('/')
+        }
+    }
+
     return (
         <div className="relative min-h-screen">
             {/* Background image */}

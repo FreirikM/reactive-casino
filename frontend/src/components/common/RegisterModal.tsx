@@ -107,8 +107,8 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
             <div
                 onClick={(e) => e.stopPropagation()}
                 style={{
-                    backgroundColor: 'blue',
-                    padding: '20px',
+                    backgroundColor: 'royalblue',
+                    padding: '30px',
                     borderRadius: '8px',
                     maxHeight: '90vh',
                     overflow: 'auto'

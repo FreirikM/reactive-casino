@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase.js'
 
 const router = express.Router()
 
-// Home database connection
+// Admin database connection
 router.get('/test', async (req, res) => {
     try {
         // Try to query auth.users table (always exists in Supabase)

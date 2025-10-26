@@ -1,5 +1,5 @@
 src/components kaust käitub üsna sarnaselt pages kaustaga. Komponente on mõistlik eraldi üles
-ehitada, et vältida meeletult pikki Home.tsx faile pages/ alamkaustades. Näiteks on ka selliseid
+ehitada, et vältida meeletult pikki Admin.tsx faile pages/ alamkaustades. Näiteks on ka selliseid
 komponente, mida saab kasutada igal lehel siis selleks reeglina loome components kausta alamkausta nagu
 "ui" või "common" või mis tahes nime, mis oleks aru saadav, et seal sees on mingid komponendid, mis ei
 ole mingi kindla lehe spetsiifilised.
@@ -20,7 +20,7 @@ jne... muidugi reaalsuses, me nimetame neid selliselt, et iga arendaja saab aru 
 Näiteks kui kuvame töölaual mingeid mängija enda andmeid siis loogiline nimetus oleks PlayerMainStats.tsx fail
 luua.
 
-Komponendid me impordime eraldi vastava lehe Home.tsx faili ja seal paigutame ainult ühe reaga kogu asja paika.
+Komponendid me impordime eraldi vastava lehe Admin.tsx faili ja seal paigutame ainult ühe reaga kogu asja paika.
 
 Üks näide minu ühest koodist:
 ____________________________________________________________
@@ -41,7 +41,7 @@ export default function UserDashboardPage() {
 }
 _____________________________________________________________
 
-See ongi kogu Home.tsx faili koodi sisu, aga tegelikult on see leht üpris mahukas ja suur, sest iga komponent
+See ongi kogu Admin.tsx faili koodi sisu, aga tegelikult on see leht üpris mahukas ja suur, sest iga komponent
 teeb oma töö ise. Läbi selle on mõnus ja lihtne asju arendada, ilma, et lehe enda pea fail ja muud komponendid
 ei kannataks mõne apsaka või vea läbi ja kindlasti on ka viga lihtsam leida.
 

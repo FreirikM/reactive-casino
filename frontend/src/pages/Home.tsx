@@ -1,28 +1,12 @@
-import React, { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import LoginModal from '/src/components/common/LoginModal.tsx'
-import RegisterModal from '/src/components/common/RegisterModal.tsx'
+import LoginModal from "@/components/common/LoginModal.tsx";
+import RegisterModal from "@/components/common/RegisterModal.tsx";
+import BottomTicker from "@/components/common/BottomTicker.tsx";
+import { useState } from 'react'
 
 export default function Home() {
-    const [isAuthenticated, setIsAuthenticated] = useState(false)
-    const [user, setUser] = useState<any>(null)
     const [isLoginOpen, setIsLoginOpen] = useState(false)
     const [isRegisterOpen, setIsRegisterOpen] = useState(false)
-    const navigate = useNavigate()
 
-    useEffect(() => {
-        // Check if user is logged in
-        const userData = localStorage.getItem('user')
-        const token = localStorage.getItem('access_token')
-
-        if (userData && token) {
-            setIsAuthenticated(true)
-            setUser(JSON.parse(userData))
-        } else {
-            setIsAuthenticated(false)
-            setUser(null)
-        }
-    }, [])
 
     const BottomTicker: React.FC = () => {
         const TickerText = "🔥 Proovi oma õnne! 🚀 Erinevad soodustused iga nädal! 💬 Jaga seda lehte oma sõpradele! ⚡ Ehitatud React'i ja Tailwind'iga"

@@ -1,9 +1,10 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Home from './pages/Home'
+import Admin from './pages/Admin.tsx'
 import Blackjack from './pages/Blackjack'
 import Rulett from './pages/Rulett'
 import Slots from './pages/Slots'
 import Dashboard from './pages/Dashboard'
+import Home from './pages/Home.tsx'
 
 function App() {
     return (
@@ -15,6 +16,7 @@ function App() {
                 <Route path="/rulett" element={<Rulett />} />
                 <Route path="/slots" element={<Slots />} />
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/Admin" element={<Admin />} />
             </Routes>
         </BrowserRouter>
     )

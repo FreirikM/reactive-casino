@@ -84,9 +84,10 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
             <div
                 onClick={(e) => e.stopPropagation()}
                 style={{
-                    backgroundColor: 'blue',
+                    backgroundColor: 'royalblue',
                     padding: '20px',
-                    borderRadius: '8px'
+                    borderRadius: '8px',
+                    opacity: '50'
                 }}
             >
                 <h2>Login</h2>
@@ -100,7 +101,9 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            style={{ border: '1px solid black' }}
+                            style={{ border: '1px solid black',
+                            padding: '8px'
+                            }}
                         />
                     </div>
 

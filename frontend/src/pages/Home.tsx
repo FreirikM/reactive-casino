@@ -1,94 +1,148 @@
-import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import PageHeader from '../components/common/PageHeader'
+import React, { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import LoginModal from '/src/components/common/LoginModal.tsx'
+import RegisterModal from '/src/components/common/RegisterModal.tsx'
 
 export default function Home() {
-    const [backendStatus, setBackendStatus] = useState<string>('Checking...')
-    const [backendMessage, setBackendMessage] = useState<string>('')
-    const [databaseStatus, setDatabaseStatus] = useState<string>('Checking...')
-    const [databaseMessage, setDatabaseMessage] = useState<string>('')
+    const [isAuthenticated, setIsAuthenticated] = useState(false)
+    const [user, setUser] = useState<any>(null)
+    const [isLoginOpen, setIsLoginOpen] = useState(false)
+    const [isRegisterOpen, setIsRegisterOpen] = useState(false)
+    const navigate = useNavigate()
 
     useEffect(() => {
-        // Test backend connection
-        fetch('http://localhost:4000/api/health')
-            .then(res => res.json())
-            .then(data => {
-                setBackendStatus('✅ Ühendatud')
-                setBackendMessage(data.timestamp)
-            })
-            .catch(err => {
-                setBackendStatus('❌ Ühendus ebaõnnestus')
-                setBackendMessage(err.message)
-            })
+        // Check if user is logged in
+        const userData = localStorage.getItem('user')
+        const token = localStorage.getItem('access_token')
 
-        // Test database connection
-        fetch('http://localhost:4000/api/database/test')
-            .then(res => res.json())
-            .then(data => {
-                if (data.status === 'connected') {
-                    setDatabaseStatus('✅ Ühendatud')
-                    setDatabaseMessage(data.message)
-                } else {
-                    setDatabaseStatus('❌ Ühendus ebaõnnestus')
-                    setDatabaseMessage(data.message)
-                }
-            })
-            .catch(err => {
-                setDatabaseStatus('❌ Ebaõnnestus')
-                setDatabaseMessage(err.message)
-            })
+        if (userData && token) {
+            setIsAuthenticated(true)
+            setUser(JSON.parse(userData))
+        } else {
+            setIsAuthenticated(false)
+            setUser(null)
+        }
     }, [])
 
+    const BottomTicker: React.FC = () => {
+        const TickerText = "🔥 Proovi oma õnne! 🚀 Erinevad soodustused iga nädal! 💬 Jaga seda lehte oma sõpradele! ⚡ Ehitatud React'i ja Tailwind'iga"
+        return (
+            <div className="fixed bottom-0 left-0 w-full overflow-hidden bg-gray-900 text-white py-2">
+                <div className="flex whitespace-nowrap animate-marquee text-lg font-medium">
+                    <span className="mx-8">{TickerText}</span>
+                    <span className="mx-8">{TickerText}</span>
+                    <span className="mx-8">{TickerText}</span>
+                    <span className="mx-8">{TickerText}</span>
+                </div>
+                <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+          animation: marquee 30s linear infinite;
+        }
+      `}</style>
+            </div>
+        );
+    };
+
+    const handleLogout = async () => {
+        try {
+            const token = localStorage.getItem('access_token')
+
+            if (token) {
+                // Call backend logout endpoint
+                await fetch('http://localhost:4000/api/user/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                    },
+                })
+            }
+        } catch (error) {
+            console.error('Logout error:', error)
+        } finally {
+            // Clear localStorage regardless of API call success
+            localStorage.removeItem('user')
+            localStorage.removeItem('access_token')
+            localStorage.removeItem('refresh_token')
+
+            // Update state
+            setIsAuthenticated(false)
+            setUser(null)
+
+            // Redirect to home
+            navigate('/')
+        }
+    }
+
     return (
-        <div>
-            <PageHeader />
-
-            <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-6">
-                <div className="bg-gray-800 p-8 rounded-lg shadow-xl max-w-md w-full">
-                    <h1 className="text-3xl font-bold mb-6 text-center">🔧 Ühenduse test!</h1>
-
-                    <div className="space-y-4 mb-6">
-                        {/* Backend Status */}
-                        <div className="bg-gray-700 p-4 rounded">
-                            <h2 className="font-semibold mb-2">Backend API</h2>
-                            <p className="text-lg">{backendStatus}</p>
-                            <p className="text-sm text-gray-400 mt-1">{backendMessage}</p>
-                        </div>
-
-                        {/* Database Status */}
-                        <div className="bg-gray-700 p-4 rounded">
-                            <h2 className="font-semibold mb-2">Andmebaas (Supabase)</h2>
-                            <p className="text-lg">{databaseStatus}</p>
-                            <p className="text-sm text-gray-400 mt-1">{databaseMessage}</p>
-                        </div>
+        <div className="relative min-h-screen">
+            {/* Background image */}
+            <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50"
+                style={{
+                    backgroundImage: `url(/images/reno_casino.jpg)`,
+                    zIndex: -1
+                }}
+            />
+            {/* Introduction text */}
+            <div className="relative z-20 p-20">
+                <h1 className="text-6xl font-bold text-center">Eesti parim tudengite online</h1>
+                <h2 className="text-8xl font-bold text-center p-2">Kasiino</h2>
+            </div>
+            {/* Available games  */}
+            <div>
+                <h1 className="text-4xl text-center p-5">Hetkel olemasolevad mängud</h1>
+                <div className="grid grid-cols-3 gap-1 p-6 justify-center">
+                    <div className="group overflow-hidden rounded-lg hover:scale-125 transition duration-300 ease-in-out">
+                        <img src="/images/how-to-play-blackjack-lead.jpg" alt="Gallery Image"
+                             className="mx-auto w-xl h-xl"/>
+                        <h1 className="text-4xl text-center p-3 group-hover:animate-bounce">Blackjack</h1>
                     </div>
-
-                    {/* Navigation Buttons */}
-                    <div className="border-t border-gray-600 pt-6">
-                        <h2 className="font-semibold mb-4 text-center">🎮 Navigeeri mängudesse</h2>
-                        <div className="grid grid-cols-3 gap-3">
-                            <Link
-                                to="/slots"
-                                className="bg-purple-600 hover:bg-purple-700 py-3 rounded text-center font-semibold transition-colors"
-                            >
-                                🎰 Slots
-                            </Link>
-                            <Link
-                                to="/blackjack"
-                                className="bg-green-600 hover:bg-green-700 py-3 rounded text-center font-semibold transition-colors"
-                            >
-                                🃏 Blackjack
-                            </Link>
-                            <Link
-                                to="/rulett"
-                                className="bg-red-600 hover:bg-red-700 py-3 rounded text-center font-semibold transition-colors"
-                            >
-                                🎡 Roulette
-                            </Link>
-                        </div>
+                    <div className="group overflow-hidden rounded-lg hover:scale-125 transition duration-300 ease-in-out">
+                        <img src="/images/Roulette_header_2750x1600_jsg1ap.jpg" alt="Gallery Image"
+                             className="mx-auto w-xl h-xl"/>
+                        <h1 className="text-4xl text-center p-3 group-hover:animate-bounce">Rulett</h1>
+                    </div>
+                    <div className="group overflow-hidden rounded-lg hover:scale-125 transition duration-300 ease-in-out">
+                        <img src="/images/Slots-carousels-on-GSR-casino-floor_q085_1920x1080.jpg" alt="Gallery Image"
+                             className="mx-auto w-xl h-xl"/>
+                        <h1 className="text-4xl text-center p-3 group-hover:animate-bounce">Slots</h1>
                     </div>
                 </div>
             </div>
+            {/* Log in and registration options */}
+            <div className="text-4xl text-center">
+                <h1 className="p-3">Kasutaja juba olemas?</h1>
+                <button
+                    id="loginbutton"
+                    onClick={() => setIsLoginOpen(true)}
+                    className="px-4 py-3 text-white border hover:bg-yellow-400/10 transition-colors"
+                    >
+                    Login
+                </button>
+                <h2 className="p-3">Oled uus?</h2>
+                <button
+                    id="registerbutton"
+                    onClick={() => setIsRegisterOpen(true)}
+                    className="px-4 py-3 text-white border hover:bg-yellow-400/10 transition-colors"
+                >
+                    Register
+                </button>
+                {/* Modals */}
+                <LoginModal
+                    isOpen={isLoginOpen}
+                    onClose={() => setIsLoginOpen(false)}
+                />
+                <RegisterModal
+                    isOpen={isRegisterOpen}
+                    onClose={() => setIsRegisterOpen(false)}
+                />
+            </div>
+            <BottomTicker />
         </div>
     )
 }

@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import PageHeader from "@/components/common/PageHeader.tsx";
+import "@/style/pages/Dashboard.css"
+import BottomTicker from "@/components/common/BottomTicker.tsx";
+import QucikActionButtons from "@/components/dashboard/QucikActionButtons.tsx";
 
 export default function Dashboard() {
     const [user, setUser] = useState<any>(null)
@@ -25,25 +28,45 @@ export default function Dashboard() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-900 text-white">
-            {/* Reusable PageHeader - automatically shows logout for authenticated users */}
-            <PageHeader />
+        <div className="relative min-h-screen text-white overflow-hidden">
+            {/*  Background image layer */}
+            <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50"
+                style={{
+                    backgroundImage: "url(/images/Dashboard.png)",
+                    zIndex: -1
+                }}
+            />
 
-            {/* Dashboard Content */}
-            <div className="container mx-auto px-6 py-8">
-                <h2 className="text-3xl font-bold mb-6">Welcome to your Dashboard!</h2>
+            {/* 🔹 Kogu dashboardi sisu */}
+            <div className="min-h-screen relative z-10">
+                {/* Reusable PageHeader - automatically shows logout for authenticated users */}
+                <PageHeader />
 
-                <div className="bg-gray-800 p-6 rounded-lg shadow-xl">
-                    <h3 className="text-xl font-semibold mb-4">Your Information</h3>
-                    <div className="space-y-2">
-                        <p><strong>Username:</strong> {user.username}</p>
-                        <p><strong>Name:</strong> {user.first_name} {user.last_name}</p>
-                        <p><strong>Email:</strong> {user.email}</p>
-                        {user.phone_number && <p><strong>Phone:</strong> {user.phone_number}</p>}
-                        <p><strong>Member since:</strong> {new Date(user.created_at).toLocaleDateString()}</p>
+                {/* Dashboard Content */}
+                <div className="container mx-auto px-6 py-8">
+                    <h2 className="text-3xl font-bold mb-6">
+                        Welcome to your Dashboard!
+                    </h2>
+                    <div className="herotext">
+                        At <span className="text-yellow-400 font-semibold">Reactnative Casino</span> we’ve built more than
+                        just a place to play — we’ve created a community. A space designed for students, by students — where
+                        everyone 21+ can unwind, have fun, and enjoy the thrill of gaming without the pressure or limits of traditional casinos.
                     </div>
+                    <p>
+                        What makes us different? We don’t chase the high rollers — we empower the thinkers, the dreamers,
+                        and the doers. We believe that casino games can be social, skillful, and smart — not just chance.
+                        Our mission is to make every experience enjoyable, transparent, and fair — because your fun shouldn’t come with fine print.
+                        So grab your friends, spin the wheel, and take a seat at the table.
+                        This is the future of student gaming. This is Reactnative Casino.
+                    </p>
+
+                    <QucikActionButtons/>
+
                 </div>
             </div>
+            {/* 🔻 Lisa see siia — otse Dashboard return'i lõppu */}
+            <BottomTicker />
         </div>
     )
 }

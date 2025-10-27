@@ -9,6 +9,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import LoginModal from './LoginModal'
 import RegisterModal from './RegisterModal'
+import BurgerMenu from './BurgerMenu'
+import AuthButtons from './AuthButtons'
 
 export default function PageHeader() {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -76,95 +78,21 @@ export default function PageHeader() {
                         <div className="w-6 h-0.5 bg-yellow-400"></div>
                     </div>
                     {/* Authentication Buttons */}
-                    <div className="flex gap-3 justify-end items-center">
-                        {isAuthenticated ? (
-                            // Authenticated user - show user info and logout
-                            <>
-                                <span className="text-yellow-400">
-                                    Hi, {user?.username || user?.first_name}!
-                                </span>
-                                <button
-                                    onClick={handleLogout}
-                                    className="px-4 py-2 text-white bg-red-600 hover:bg-red-700 transition-colors rounded"
-                                >
-                                    Logout
-                                </button>
-                            </>
-                        ) : (
-                            // Unauthenticated user - show login and register
-                            <>
-                                <button
-                                    onClick={() => setIsLoginOpen(true)}
-                                    className="px-4 py-2 text-white border hover:bg-yellow-400/10 transition-colors"
-                                >
-                                    Login
-                                </button>
-                                <button
-                                    onClick={() => setIsRegisterOpen(true)}
-                                    className="px-4 py-2 text-white border hover:bg-yellow-400/10 transition-colors"
-                                >
-                                    Register
-                                </button>
-                            </>
-                        )}
-                    </div>
-                    {menuOpen && (
-                        <div className="absolute left-4 top-14 bg-gray-900 border border-yellow-500/30 rounded-lg shadow-lg p-4 space-y-2 text-left w-40">
-                            <button
-                                onClick={() => navigate('/dashboard')}
-                                className="block w-full text-yellow-300 hover:text-white"
-                            >
-                                Dashboard
-                            </button>
-                            <button
-                                onClick={() => navigate('/')}
-                                className="block w-full text-yellow-300 hover:text-white"
-                            >
-                                Avaleht
-                            </button>
-                            <button
-                                onClick={() => navigate('/blackjack')}
-                                className="block w-full text-yellow-300 hover:text-white"
-                            >
-                                Blackjack
-                            </button>
+                    <AuthButtons
+                        isAuthenticated={isAuthenticated}
+                        user={user}
+                        onLogout={handleLogout}
+                        onLoginOpen={() => setIsLoginOpen(true)}
+                        onRegisterOpen={() => setIsRegisterOpen(true)}
+                    />
 
-                            <button
-                                onClick={() => navigate('/roulette')}
-                                className="block w-full text-yellow-300 hover:text-white"
-                            >
-                                Roulette
-                            </button>
-                            <button
-                                onClick={() => navigate('/slots')}
-                                className="block w-full text-yellow-300 hover:text-white"
-                            >
-                                Slots
-                            </button>
-                            {isAuthenticated ? (
-                                <button
-                                    onClick={handleLogout}
-                                    className="block w-full text-red-400 hover:text-white"
-                                >
-                                    Logout
-                                </button>
-                            ) : (
-                                <>
-                                    <button
-                                        onClick={() => setIsLoginOpen(true)}
-                                        className="block w-full text-yellow-300 hover:text-white"
-                                    >
-                                        Login
-                                    </button>
-                                    <button
-                                        onClick={() => setIsRegisterOpen(true)}
-                                        className="block w-full text-yellow-300 hover:text-white"
-                                    >
-                                        Register
-                                    </button>
-                                </>
-                            )}
-                        </div>
+                    {menuOpen && (
+                        <BurgerMenu
+                            isAuthenticated={isAuthenticated}
+                            handleLogout={handleLogout}
+                            setIsLoginOpen={setIsLoginOpen}
+                            setIsRegisterOpen={setIsRegisterOpen}
+                        />
                     )}
                 </div>
             </header>

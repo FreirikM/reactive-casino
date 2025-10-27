@@ -46,52 +46,27 @@ export default function Dashboard() {
                 {/* Dashboard Content */}
                 <div className="container mx-auto px-6 py-8">
                     <h2 className="text-3xl font-bold mb-6">
-                        Welcome to your Dashboard!
+                        Tere tulemast töölauale!
                     </h2>
                     <div className="herotext">
-                        At <span className="text-yellow-400 font-semibold">Reactnative Casino</span> we’ve built more than
-                        just a place to play — we’ve created a community. A space designed for students, by students — where
-                        everyone 21+ can unwind, have fun, and enjoy the thrill of gaming without the pressure or limits of traditional casinos.
+                        <span className="text-yellow-400 font-semibold">Reactnative Casino</span> ei ole lihtsalt koht,
+                        kus mängida — see on kogukond. Keskkond, mille on loonud tudengid tudengitele — koht, kus kõik 21+ saavad
+                        lõõgastuda, lõbutseda ja nautida mängimisest tulenevat heaolu ilma traditsiooniliste kasiinode surve või piiranguteta.
                     </div>
-                    <p>
-                        What makes us different? We don’t chase the high rollers — we empower the thinkers, the dreamers,
-                        and the doers. We believe that casino games can be social, skillful, and smart — not just chance.
-                        Our mission is to make every experience enjoyable, transparent, and fair — because your fun shouldn’t come with fine print.
-                        So grab your friends, spin the wheel, and take a seat at the table.
-                        This is the future of student gaming. This is Reactnative Casino.
-                    </p>
+                    <div className="herotext">
+                        Mis teeb meid eriliseks? Me ei jahi suurpanustajaid — me toetame mõtlejaid, unistajaid ja tegutsejaid.
+                        Me usume, et kasiinomängud võivad olla sotsiaalsed, oskuslikud ja nutikad — mitte ainult õnne peale.
+                        Meie missioon on muuta iga kogemus lõbusaks, huvitavaks ja ausaks — sest lõbu ei peaks tulema
+                        varjatud tingimuste hinnaga.
+                        Nii et haara oma sõbrad ja võida suurelt.
+                        See on Reactnative Casino ehk tudengimängude tulevik.
+                    </div>
 
                     <QucikActionButtons/>
 
                 </div>
             </div>
-            {/* 🔻 Lisa see siia — otse Dashboard return'i lõppu */}
-            <BottomTicker />
+            <BottomTicker/>
         </div>
     )
 }
-
-/* 🔸 Lisa see siia Dashboard komponendi alla */
-const BottomTicker: React.FC = () => {
-    const TickerText = "🔥 Proovi oma õnne! 🚀 Erinevad soodustused iga nädal! 💬 Jaga seda lehte oma sõpradele! ⚡ Ehitatud React'i ja Tailwind'iga"
-    return (
-        <div className="fixed bottom-0 left-0 w-full overflow-hidden bg-gray-900 text-white py-2">
-            <div className="flex whitespace-nowrap animate-marquee text-lg font-medium">
-                <span className="mx-8">{TickerText}</span>
-                <span className="mx-8">{TickerText}</span>
-                <span className="mx-8">{TickerText}</span>
-                <span className="mx-8">{TickerText}</span>
-            </div>
-
-            <style>{`
-                @keyframes marquee {
-                    0% { transform: translateX(0%); }
-                    100% { transform: translateX(-100%); }
-                }
-                .animate-marquee {
-                    animation: marquee 30s linear infinite;
-                }
-            `}</style>
-        </div>
-    );
-};

@@ -2,65 +2,13 @@ import LoginModal from "@/components/common/LoginModal.tsx";
 import RegisterModal from "@/components/common/RegisterModal.tsx";
 import BottomTicker from "@/components/common/BottomTicker.tsx";
 import { useState } from 'react'
+import "../style/pages/Home.css"
+import "../style/components/common/Modals.css"
 
 export default function Home() {
     const [isLoginOpen, setIsLoginOpen] = useState(false)
     const [isRegisterOpen, setIsRegisterOpen] = useState(false)
 
-
-    const BottomTicker: React.FC = () => {
-        const TickerText = "🔥 Proovi oma õnne! 🚀 Erinevad soodustused iga nädal! 💬 Jaga seda lehte oma sõpradele! ⚡ Ehitatud React'i ja Tailwind'iga"
-        return (
-            <div className="fixed bottom-0 left-0 w-full overflow-hidden bg-gray-900 text-white py-2">
-                <div className="flex whitespace-nowrap animate-marquee text-lg font-medium">
-                    <span className="mx-8">{TickerText}</span>
-                    <span className="mx-8">{TickerText}</span>
-                    <span className="mx-8">{TickerText}</span>
-                    <span className="mx-8">{TickerText}</span>
-                </div>
-                <style>{`
-        @keyframes marquee {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-100%); }
-        }
-        .animate-marquee {
-          animation: marquee 30s linear infinite;
-        }
-      `}</style>
-            </div>
-        );
-    };
-
-    const handleLogout = async () => {
-        try {
-            const token = localStorage.getItem('access_token')
-
-            if (token) {
-                // Call backend logout endpoint
-                await fetch('http://localhost:4000/api/user/logout', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'Content-Type': 'application/json',
-                    },
-                })
-            }
-        } catch (error) {
-            console.error('Logout error:', error)
-        } finally {
-            // Clear localStorage regardless of API call success
-            localStorage.removeItem('user')
-            localStorage.removeItem('access_token')
-            localStorage.removeItem('refresh_token')
-
-            // Update state
-            setIsAuthenticated(false)
-            setUser(null)
-
-            // Redirect to home
-            navigate('/')
-        }
-    }
 
     return (
         <div className="relative min-h-screen">
@@ -81,17 +29,17 @@ export default function Home() {
             <div>
                 <h1 className="text-4xl text-center p-5">Hetkel olemasolevad mängud</h1>
                 <div className="grid grid-cols-3 gap-1 p-6 justify-center">
-                    <div className="group overflow-hidden rounded-lg hover:scale-125 transition duration-300 ease-in-out">
+                    <div className="group GalleryImage">
                         <img src="/images/how-to-play-blackjack-lead.jpg" alt="Gallery Image"
                              className="mx-auto w-xl h-xl"/>
                         <h1 className="text-4xl text-center p-3 group-hover:animate-bounce">Blackjack</h1>
                     </div>
-                    <div className="group overflow-hidden rounded-lg hover:scale-125 transition duration-300 ease-in-out">
+                    <div className="group GalleryImage">
                         <img src="/images/Roulette_header_2750x1600_jsg1ap.jpg" alt="Gallery Image"
                              className="mx-auto w-xl h-xl"/>
                         <h1 className="text-4xl text-center p-3 group-hover:animate-bounce">Rulett</h1>
                     </div>
-                    <div className="group overflow-hidden rounded-lg hover:scale-125 transition duration-300 ease-in-out">
+                    <div className="group GalleryImage">
                         <img src="/images/Slots-carousels-on-GSR-casino-floor_q085_1920x1080.jpg" alt="Gallery Image"
                              className="mx-auto w-xl h-xl"/>
                         <h1 className="text-4xl text-center p-3 group-hover:animate-bounce">Slots</h1>
@@ -104,7 +52,7 @@ export default function Home() {
                 <button
                     id="loginbutton"
                     onClick={() => setIsLoginOpen(true)}
-                    className="px-4 py-3 text-white border hover:bg-yellow-400/10 transition-colors"
+                    className="LogRegButtons"
                     >
                     Login
                 </button>
@@ -112,7 +60,7 @@ export default function Home() {
                 <button
                     id="registerbutton"
                     onClick={() => setIsRegisterOpen(true)}
-                    className="px-4 py-3 text-white border hover:bg-yellow-400/10 transition-colors"
+                    className="LogRegButtons"
                 >
                     Register
                 </button>

@@ -1,0 +1,36 @@
+.GalleryImage {
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    &:hover {
+        @media (hover: hover) {
+            --tw-scale-x: 125%;
+            --tw-scale-y: 125%;
+            --tw-scale-z: 125%;
+            scale: var(--tw-scale-x) var(--tw-scale-y);
+        }
+    }
+    --tw-ease: var(--ease-in-out) /* cubic-bezier(0.4, 0, 0.2, 1) */;
+    transition-timing-function: var(--ease-in-out) /* cubic-bezier(0.4, 0, 0.2, 1) */;
+    --tw-duration: 300ms;
+    transition-duration: 300ms;
+    @property --tw-duration {
+        syntax: "*";
+        inherits: false;
+    }
+}
+
+@property --tw-scale-x {
+    syntax: "*";
+    inherits: false;
+    initial-value: 1;
+}
+@property --tw-scale-y {
+    syntax: "*";
+    inherits: false;
+    initial-value: 1;
+}
+@property --tw-scale-z {
+    syntax: "*";
+    inherits: false;
+    initial-value: 1;
+}

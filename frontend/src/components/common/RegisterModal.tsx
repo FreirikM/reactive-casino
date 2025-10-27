@@ -6,6 +6,7 @@
  */
 
 import { useState } from 'react'
+import "../../style/components/common/Modals.css"
 
 interface RegisterModalProps {
     isOpen: boolean
@@ -91,79 +92,62 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
     return (
         <div
             onClick={onClose}
-            style={{
-                position: 'fixed',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundColor: 'rgba(0, 0, 0, 0.5)',
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                zIndex: 9999
-            }}
+            className="BgDarken"
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                style={{
-                    backgroundColor: 'royalblue',
-                    padding: '30px',
-                    borderRadius: '8px',
-                    maxHeight: '90vh',
-                    overflow: 'auto'
-                }}
+                className="CustomFrame"
             >
-                <h2>Register</h2>
-                <button onClick={onClose}>Close</button>
+                <h2 className="p-6">Register</h2>
+                <button className="p-6 LogRegButtons" onClick={onClose}>Sule</button>
 
                 <form onSubmit={handleSubmit}>
-                    <div>
-                        <label>Username *</label>
+                    <div className="p-4">
+                        <label>Kasutaja nimi: </label>
                         <input
                             type="text"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             required
-                            style={{ border: '1px solid black' }}
+                            style={{ border: '1px solid gold' }}
                         />
                     </div>
 
-                    <div>
-                        <label>First Name *</label>
+                    <div className="p-4">
+                        <label>Eesnimi: </label>
                         <input
                             type="text"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
                             required
-                            style={{ border: '1px solid black' }}
+                            style={{ border: '1px solid gold' }}
                         />
                     </div>
 
-                    <div>
-                        <label>Last Name *</label>
+                    <div className="p-4">
+                        <label>Perekonnanimi: </label>
                         <input
                             type="text"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
                             required
-                            style={{ border: '1px solid black' }}
+                            style={{ border: '1px solid gold' }}
                         />
                     </div>
 
-                    <div>
-                        <label>Email *</label>
+                    <div className="p-4">
+                        <label>E-mail: </label>
                         <input
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            style={{ border: '1px solid black' }}
+                            style={{ border: '1px solid gold' }}
                         />
                     </div>
 
-                    <div>
-                        <label>Phone Number (optional)</label>
+                    <div className="p-4">
+                        <label>Telefoni number (valikuline): </label>
                         <input
                             type="tel"
                             value={phoneNumber}
@@ -172,33 +156,33 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
                         />
                     </div>
 
-                    <div>
-                        <label>Password *</label>
+                    <div className="p-4">
+                        <label>Salasõna: </label>
                         <input
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
                             minLength={6}
-                            style={{ border: '1px solid black' }}
+                            style={{ border: '1px solid gold' }}
                         />
                     </div>
 
-                    <div>
-                        <label>Confirm Password *</label>
+                    <div className="p-4">
+                        <label>Kinnita salasõna: </label>
                         <input
                             type="password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             required
-                            style={{ border: '1px solid black' }}
+                            style={{ border: '1px solid gold' }}
                         />
                     </div>
 
                     {error && <div>{error}</div>}
 
-                    <button type="submit" disabled={loading}>
-                        {loading ? 'Registering...' : 'Register'}
+                    <button className="p-6 LogRegButtons" type="submit" disabled={loading}>
+                        {loading ? 'Registering...' : 'Registreeri'}
                     </button>
                 </form>
             </div>

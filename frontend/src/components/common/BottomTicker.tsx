@@ -1,5 +1,3 @@
-import "../../style/components/common/BottomTicker.css"
-
 export default function BottomTicker() {
     const TickerText = "🔥 Proovi oma õnne! 🚀 Erinevad soodustused iga nädal! 💬 Jaga seda lehte oma sõpradele! ⚡ Ehitatud React'i ja Tailwind'iga"
     return (

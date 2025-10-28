@@ -6,7 +6,6 @@
  */
 
 import { useState } from 'react'
-import "../../style/components/common/Modals.css"
 
 interface RegisterModalProps {
     isOpen: boolean
@@ -91,98 +90,146 @@ export default function RegisterModal({ isOpen, onClose }: RegisterModalProps) {
 
     return (
         <div
-            onClick={onClose}
-            className="BgDarken"
+            className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9999] backdrop-blur-sm"
         >
             <div
-                onClick={(e) => e.stopPropagation()}
-                className="CustomFrame"
+                className="bg-gradient-to-br from-deep-navy to-royal-blue border-2 border-gold/30 rounded-2xl p-6 w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto"
             >
-                <h2 className="p-6">Register</h2>
-                <button className="p-6 LogRegButtons" onClick={onClose}>Sule</button>
+                {/* Header */}
+                <div className="flex justify-between items-center mb-6">
+                    <h2 className="text-3xl font-bold text-gold font-orbitron">Registreeru</h2>
+                    <button
+                        className="text-gray-400 hover:text-white text-2xl transition-colors"
+                        onClick={onClose}
+                    >
+                        ✕
+                    </button>
+                </div>
 
-                <form onSubmit={handleSubmit}>
-                    <div className="p-4">
-                        <label>Kasutaja nimi: </label>
-                        <input
-                            type="text"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            required
-                            style={{ border: '1px solid gold' }}
-                        />
+                {/* Form */}
+                <form onSubmit={handleSubmit} className="space-y-3">
+                    {/* Sinlge column grid for form fields */}
+                    <div className="space-y-4">
+                        {/* Username */}
+                        <div>
+                            <label className="block text-xs font-medium text-gold mb-1">
+                                Kasutajanimi
+                            </label>
+                            <input
+                                type="text"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                required
+                                className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                                placeholder="kasutajanimi"
+                            />
+                        </div>
+
+                        {/* First Name */}
+                        <div>
+                            <label className="block text-xs font-medium text-gold mb-1">
+                                Eesnimi
+                            </label>
+                            <input
+                                type="text"
+                                value={firstName}
+                                onChange={(e) => setFirstName(e.target.value)}
+                                required
+                                className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                                placeholder="Eesnimi"
+                            />
+                        </div>
+
+                        {/* Last Name */}
+                        <div>
+                            <label className="block text-xs font-medium text-gold mb-1">
+                                Perekonnanimi
+                            </label>
+                            <input
+                                type="text"
+                                value={lastName}
+                                onChange={(e) => setLastName(e.target.value)}
+                                required
+                                className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                                placeholder="Perekonnanimi"
+                            />
+                        </div>
+
+                        {/* Email */}
+                        <div>
+                            <label className="block text-xs font-medium text-gold mb-1">
+                                E-mail
+                            </label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                                placeholder="sinu@email.com"
+                            />
+                        </div>
+
+                        {/* Phone Number */}
+                        <div>
+                            <label className="block text-xs font-medium text-gold mb-1">
+                                Telefoni number (valikuline)
+                            </label>
+                            <input
+                                type="tel"
+                                value={phoneNumber}
+                                onChange={(e) => setPhoneNumber(e.target.value)}
+                                className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                                placeholder="+372 5XXX XXXX"
+                            />
+                        </div>
+
+                        {/* Password */}
+                        <div>
+                            <label className="block text-xs font-medium text-gold mb-1">
+                                Salasõna
+                            </label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                minLength={6}
+                                className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                                placeholder="••••••••"
+                            />
+                        </div>
+
+                        {/* Confirm Password */}
+                        <div>
+                            <label className="block text-xs font-medium text-gold mb-1">
+                                Kinnita salasõna
+                            </label>
+                            <input
+                                type="password"
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                required
+                                className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                                placeholder="••••••••"
+                            />
+                        </div>
                     </div>
 
-                    <div className="p-4">
-                        <label>Eesnimi: </label>
-                        <input
-                            type="text"
-                            value={firstName}
-                            onChange={(e) => setFirstName(e.target.value)}
-                            required
-                            style={{ border: '1px solid gold' }}
-                        />
-                    </div>
+                    {/* Error Message */}
+                    {error && (
+                        <div className="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded-lg text-sm">
+                            {error}
+                        </div>
+                    )}
 
-                    <div className="p-4">
-                        <label>Perekonnanimi: </label>
-                        <input
-                            type="text"
-                            value={lastName}
-                            onChange={(e) => setLastName(e.target.value)}
-                            required
-                            style={{ border: '1px solid gold' }}
-                        />
-                    </div>
-
-                    <div className="p-4">
-                        <label>E-mail: </label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            required
-                            style={{ border: '1px solid gold' }}
-                        />
-                    </div>
-
-                    <div className="p-4">
-                        <label>Telefoni number (valikuline): </label>
-                        <input
-                            type="tel"
-                            value={phoneNumber}
-                            onChange={(e) => setPhoneNumber(e.target.value)}
-                            style={{ border: '1px solid black' }}
-                        />
-                    </div>
-
-                    <div className="p-4">
-                        <label>Salasõna: </label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            minLength={6}
-                            style={{ border: '1px solid gold' }}
-                        />
-                    </div>
-
-                    <div className="p-4">
-                        <label>Kinnita salasõna: </label>
-                        <input
-                            type="password"
-                            value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            required
-                            style={{ border: '1px solid gold' }}
-                        />
-                    </div>
-
-                    {error && <div>{error}</div>}
-
-                    <button className="p-6 LogRegButtons" type="submit" disabled={loading}>
-                        {loading ? 'Registering...' : 'Registreeri'}
+                    {/* Submit Button */}
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-transparent border-2 border-[#FFEB00] text-[#FFEB00] hover:bg-[#FFEB00] hover:text-black font-bold py-2 px-4 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed font-orbitron uppercase tracking-wider text-sm"
+                    >
+                        {loading ? 'Registreerimine...' : 'Registreeri'}
                     </button>
                 </form>
             </div>

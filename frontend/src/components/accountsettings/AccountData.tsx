@@ -5,7 +5,6 @@
  */
 
 import { useState, useEffect } from 'react'
-import '@/style/components/accountsettings/AccountData.css'
 
 export default function AccountData() {
     const [user, setUser] = useState<any>(null)
@@ -78,79 +77,79 @@ export default function AccountData() {
     }
 
     if (!user) {
-        return <div className="account-data">Laadimine...</div>
+        return <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-6">Laadimine...</div>
     }
 
     return (
-        <div className="account-data">
-            <h3 className="account-data__title">Konto andmed</h3>
+        <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-6 w-full">
+            <h3 className="text-xl font-bold text-[#FFEB00] mb-4">Konto andmed</h3>
 
-            <form onSubmit={handleSubmit} className="account-data__form">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Kasutajanimi */}
-                <div className="account-data__field">
-                    <label className="account-data__label">Kasutajanimi</label>
-                    <div className="account-data__current-value">
+                <div className="flex flex-col gap-1">
+                    <label className="text-xs font-medium text-[#FFEB00]">Kasutajanimi</label>
+                    <div className="text-sm text-white/70 py-1">
                         Praegune: {user.username}
                     </div>
                     <input
                         type="text"
-                        className="account-data__input"
+                        className="px-2 py-2 bg-white/5 border border-[#FFEB00]/30 rounded-md text-white text-sm transition-all focus:outline-none focus:border-[#FFEB00] focus:bg-white/10 placeholder:text-white/50 placeholder:text-xs"
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder="Sisesta uus kasutajanimi"
                     />
                 </div>
 
                 {/* Eesnimi */}
-                <div className="account-data__field">
-                    <label className="account-data__label">Eesnimi</label>
-                    <div className="account-data__current-value">
+                <div className="flex flex-col gap-1">
+                    <label className="text-xs font-medium text-[#FFEB00]">Eesnimi</label>
+                    <div className="text-sm text-white/70 py-1">
                         Praegune: {user.first_name}
                     </div>
                     <input
                         type="text"
-                        className="account-data__input"
+                        className="px-2 py-2 bg-white/5 border border-[#FFEB00]/30 rounded-md text-white text-sm transition-all focus:outline-none focus:border-[#FFEB00] focus:bg-white/10 placeholder:text-white/50 placeholder:text-xs"
                         onChange={(e) => setFirstName(e.target.value)}
                         placeholder="Sisesta uus eesnimi"
                     />
                 </div>
 
                 {/* Perekonnanimi */}
-                <div className="account-data__field">
-                    <label className="account-data__label">Perekonnanimi</label>
-                    <div className="account-data__current-value">
+                <div className="flex flex-col gap-1">
+                    <label className="text-xs font-medium text-[#FFEB00]">Perekonnanimi</label>
+                    <div className="text-sm text-white/70 py-1">
                         Praegune: {user.last_name}
                     </div>
                     <input
                         type="text"
-                        className="account-data__input"
+                        className="px-2 py-2 bg-white/5 border border-[#FFEB00]/30 rounded-md text-white text-sm transition-all focus:outline-none focus:border-[#FFEB00] focus:bg-white/10 placeholder:text-white/50 placeholder:text-xs"
                         onChange={(e) => setLastName(e.target.value)}
                         placeholder="Sisesta uus perekonnanimi"
                     />
                 </div>
 
                 {/* E-mail */}
-                <div className="account-data__field">
-                    <label className="account-data__label">E-mail</label>
-                    <div className="account-data__current-value">
+                <div className="flex flex-col gap-1">
+                    <label className="text-xs font-medium text-[#FFEB00]">E-mail</label>
+                    <div className="text-sm text-white/70 py-1">
                         Praegune: {user.email}
                     </div>
                     <input
                         type="email"
-                        className="account-data__input"
+                        className="px-2 py-2 bg-white/5 border border-[#FFEB00]/30 rounded-md text-white text-sm transition-all focus:outline-none focus:border-[#FFEB00] focus:bg-white/10 placeholder:text-white/50 placeholder:text-xs"
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Sisesta uus e-mail"
                     />
                 </div>
 
                 {/* Telefoninumber */}
-                <div className="account-data__field">
-                    <label className="account-data__label">Telefoninumber (valikuline)</label>
-                    <div className="account-data__current-value">
+                <div className="flex flex-col gap-1 md:col-span-2">
+                    <label className="text-xs font-medium text-[#FFEB00]">Telefoninumber (valikuline)</label>
+                    <div className="text-sm text-white/70 py-1">
                         Praegune: {user.phone_number || 'Pole määratud'}
                     </div>
                     <input
                         type="tel"
-                        className="account-data__input"
+                        className="px-2 py-2 bg-white/5 border border-[#FFEB00]/30 rounded-md text-white text-sm transition-all focus:outline-none focus:border-[#FFEB00] focus:bg-white/10 placeholder:text-white/50 placeholder:text-xs"
                         onChange={(e) => setPhoneNumber(e.target.value)}
                         placeholder="Sisesta uus telefoninumber"
                     />
@@ -158,7 +157,11 @@ export default function AccountData() {
 
                 {/* Teade */}
                 {message && (
-                    <div className={`account-data__message account-data__message--${message.type}`}>
+                    <div className={`md:col-span-2 px-2 py-2 rounded-md text-xs mt-2 ${
+                        message.type === 'success'
+                            ? 'bg-green-500/20 border border-green-500 text-green-200'
+                            : 'bg-red-500/20 border border-red-500 text-red-200'
+                    }`}>
                         {message.text}
                     </div>
                 )}
@@ -166,7 +169,7 @@ export default function AccountData() {
                 {/* Salvesta nupp */}
                 <button
                     type="submit"
-                    className="account-data__button"
+                    className="md:col-span-2 px-5 py-2.5 bg-[#FFEB00] text-black font-bold rounded-md cursor-pointer transition-all hover:bg-[#EAB308] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 justify-self-start mt-2"
                     disabled={loading}
                 >
                     {loading ? 'Salvestamine...' : 'Salvesta muudatused'}

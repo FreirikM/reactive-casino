@@ -5,16 +5,14 @@
  * Requires email and password.
  */
 
-import { useState } from 'react'
-import "../../style/components/common/Modals.css"
-
+import {useState} from 'react'
 
 interface LoginModalProps {
     isOpen: boolean
     onClose: () => void
 }
 
-export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
+export default function LoginModal({isOpen, onClose}: LoginModalProps) {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [error, setError] = useState('')
@@ -69,44 +67,68 @@ export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
     return (
         <div
-            onClick={onClose}
-            className="BgDarken"
+            className="fixed inset-0 bg-black/70 flex items-center justify-center z-[9999] backdrop-blur-sm"
         >
             <div
-                onClick={(e) => e.stopPropagation()}
-                className="CustomFrame"
+                className="bg-gradient-to-br from-deep-navy to-royal-blue border-2 border-gold/30 rounded-2xl p-8 w-full max-w-md shadow-2xl"
             >
-                <h2 className="p-6">Login</h2>
-                <button className="p-6 LogRegButtons" onClick={onClose}>Sule</button>
+                {/* Header */}
+                <div className="flex justify-between items-center mb-6">
+                    <h2 className="text-3xl font-bold text-gold font-orbitron">Logi sisse</h2>
+                    <button
+                        className="text-gray-400 hover:text-white text-2xl transition-colors"
+                        onClick={onClose}
+                    >
+                        ✕
+                    </button>
+                </div>
 
-                <form onSubmit={handleSubmit}>
-                    <div className="p-4">
-                        <label>E-mail: </label>
+                {/* Form */}
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Email Field */}
+                    <div>
+                        <label className="block text-s font-medium text-gold mb-1">
+                            E-mail
+                        </label>
                         <input
-                            type="text"
+                            type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            style={{ border: '1px solid gold',
-                            }}
+                            className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                            placeholder="sinu@email.com"
                         />
                     </div>
 
-                    <div className="p-4">
-                        <label>Salasõna: </label>
+                    {/* Password Field */}
+                    <div>
+                        <label className="block text-s font-medium text-gold mb-1">
+                            Salasõna
+                        </label>
                         <input
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             required
-                            style={{ border: '1px solid gold' }}
+                            className="w-full px-3 py-2 bg-black/30 border border-gold/30 rounded-lg text-white text-sm placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-2 focus:ring-gold/20 transition-all"
+                            placeholder="••••••••"
                         />
                     </div>
 
-                    {error && <div>{error}</div>}
+                    {/* Error Message */}
+                    {error && (
+                        <div className="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded-lg text-sm">
+                            {error}
+                        </div>
+                    )}
 
-                    <button className="p-6 LogRegButtons" type="submit" disabled={loading}>
-                        {loading ? 'Login sisse...' : 'Login'}
+                    {/* Submit Button */}
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-transparent border-2 border-[#FFEB00] text-[#FFEB00] hover:bg-[#FFEB00] hover:text-black font-bold py-2 px-4 rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed font-orbitron uppercase tracking-wider text-sm"
+                    >
+                        {loading ? 'Sisselogimine...' : 'Logi sisse'}
                     </button>
                 </form>
             </div>

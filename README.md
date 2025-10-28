@@ -33,7 +33,9 @@ Eliittase:
 
 ## Kuidas projekti lokaalselt käivitada
 
-- Hetkel puudub
+ 1. Terminalis liikuda frontend kausta: cd frontend
+ 2. Käivitada projekt: npm run dev
+ 3. Nüüd on projekt läbi brauseri localhosti kättesaadav
 
 ## Autorite nimed
 

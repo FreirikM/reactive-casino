@@ -11,7 +11,6 @@ import LoginModal from './LoginModal'
 import RegisterModal from './RegisterModal'
 import BurgerMenu from './BurgerMenu'
 import AuthButtons from './AuthButtons'
-import '@/style/components/common/PageHeader.css'
 
 export default function PageHeader() {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -69,25 +68,25 @@ export default function PageHeader() {
 
     return (
         <>
-            <header className="page-header">
-                <div className="page-header__container container">
+            <header className="sticky top-0 z-[100] bg-black/50 backdrop-blur-[10px] border-b border-[#FFEB00]/30">
+                <div className="container flex justify-between items-center px-6 py-4">
                     {/* Vasak pool - menüü, profiil ja tervitus */}
-                    <div className="page-header__left-section">
+                    <div className="flex items-center gap-4">
                         {/* Burger menüü */}
                         <div
-                            className="page-header__burger-menu"
+                            className="cursor-pointer transition-opacity hover:opacity-80"
                             onClick={() => setMenuOpen(!menuOpen)}
                         >
-                            <div className="page-header__burger-line"></div>
-                            <div className="page-header__burger-line"></div>
-                            <div className="page-header__burger-line"></div>
+                            <div className="w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
+                            <div className="w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
+                            <div className="w-6 h-0.5 bg-[#FFEB00]"></div>
                         </div>
 
                         {/* Profiili nupp - ainult sisselogitud kasutajatele */}
                         {isAuthenticated && (
                             <>
                                 <div
-                                    className="page-header__account-icon"
+                                    className="text-[2rem] text-[#FFEB00] cursor-pointer transition-all hover:invert flex items-center justify-center"
                                     onClick={() => navigate('/account-settings')}
                                     title="Account Settings"
                                 >
@@ -95,20 +94,20 @@ export default function PageHeader() {
                                 </div>
 
                                 {/* Tervituse tekst */}
-                                <div className="page-header__greeting">
-                                    Tere, <span className="page-header__username">{user?.username || user?.first_name}!</span>
+                                <div className="text-[#FFEB00] text-base font-medium hidden md:block">
+                                    Tere, <span className="text-white font-semibold">{user?.username || user?.first_name}!</span>
                                 </div>
                             </>
                         )}
                     </div>
 
                     {/* Parem pool - autentimise nupud */}
-                    <div className="page-header__right-section">
+                    <div className="flex items-center gap-3">
                         {isAuthenticated ? (
                             // Väljalogimise ikoon
                             <div
                                 onClick={handleLogout}
-                                className="page-header__logout-icon"
+                                className="text-2xl text-red-600 cursor-pointer transition-transform hover:scale-130 flex items-center justify-center"
                                 title="Logi välja"
                             >
                                 <GrLogout />

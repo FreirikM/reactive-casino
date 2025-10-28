@@ -1,31 +1,30 @@
 import PageHeader from "@/components/common/PageHeader.tsx"
 import AccountData from "@/components/accountsettings/AccountData.tsx"
 import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
-import "@/style/pages/AccountSettings.css"
 
 export default function AccountSettings() {
     return (
         /* Protected Route - takistab autentimata kasutajatel lehele pääseda */
         <ProtectedRoute>
-            <div className="account-settings">
+            <div className="relative min-h-screen text-white">
                 {/* Tausta pilt */}
                 <div
-                    className="account-settings__background"
+                    className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50 -z-10"
                     style={{
                         backgroundImage: "url(/images/Dashboard.png)",
                     }}
                 />
 
                 {/* Sisu */}
-                <div className="account-settings__content">
+                <div className="relative z-10">
                     <PageHeader />
 
-                    <div className="account-settings__container">
-                        <h2 className="account-settings__title">
+                    <div className="max-w-[1400px] mx-auto px-6 py-8">
+                        <h2 className="text-3xl font-bold mb-8 text-[#FFEB00]">
                             Konto seaded
                         </h2>
 
-                        <div className="account-settings__main">
+                        <div className="grid gap-8">
                             <AccountData />
                         </div>
                     </div>

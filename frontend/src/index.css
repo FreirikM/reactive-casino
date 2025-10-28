@@ -111,3 +111,13 @@ button, .button {
     background: linear-gradient(180deg, var(--sky-blue), var(--gold));
     box-shadow: var(--glow-blue);
 }
+
+/* Marquee animation for BottomTicker */
+@keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-100%); }
+}
+
+.animate-marquee {
+    animation: marquee 30s linear infinite;
+}

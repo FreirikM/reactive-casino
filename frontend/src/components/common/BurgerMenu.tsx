@@ -21,13 +21,7 @@ export default function BurgerMenu({
                 onClick={() => navigate('/dashboard')}
                 className="block w-full text-yellow-300 hover:text-white"
             >
-                Dashboard
-            </button>
-            <button
-                onClick={() => navigate('/')}
-                className="block w-full text-yellow-300 hover:text-white"
-            >
-                Avaleht
+                Töölaud
             </button>
             <button
                 onClick={() => navigate('/blackjack')}
@@ -39,13 +33,13 @@ export default function BurgerMenu({
                 onClick={() => navigate('/roulette')}
                 className="block w-full text-yellow-300 hover:text-white"
             >
-                Roulette
+                Rulett
             </button>
             <button
                 onClick={() => navigate('/slots')}
                 className="block w-full text-yellow-300 hover:text-white"
             >
-                Slots
+                Slotid
             </button>
 
             {isAuthenticated ? (
@@ -53,7 +47,7 @@ export default function BurgerMenu({
                     onClick={handleLogout}
                     className="block w-full text-red-400 hover:text-white"
                 >
-                    Logout
+                    Logi välja
                 </button>
             ) : (
                 <>
@@ -61,13 +55,13 @@ export default function BurgerMenu({
                         onClick={() => setIsLoginOpen(true)}
                         className="block w-full text-yellow-300 hover:text-white"
                     >
-                        Login
+                        Logi sisse
                     </button>
                     <button
                         onClick={() => setIsRegisterOpen(true)}
                         className="block w-full text-yellow-300 hover:text-white"
                     >
-                        Register
+                        Registreeru
                     </button>
                 </>
             )}

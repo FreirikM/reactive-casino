@@ -1,28 +1,36 @@
 import PageHeader from "@/components/common/PageHeader.tsx"
+import AccountData from "@/components/accountsettings/AccountData.tsx"
+import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
+import "@/style/pages/AccountSettings.css"
 
 export default function AccountSettings() {
     return (
-        <div className="relative min-h-screen text-white">
-            {/* Background image layer */}
-            <div
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50"
-                style={{
-                    backgroundImage: "url(/images/Dashboard.png)",
-                    zIndex: -1
-                }}
-            />
+        /* Protected Route - takistab autentimata kasutajatel lehele pääseda */
+        <ProtectedRoute>
+            <div className="account-settings">
+                {/* Tausta pilt */}
+                <div
+                    className="account-settings__background"
+                    style={{
+                        backgroundImage: "url(/images/Dashboard.png)",
+                    }}
+                />
 
-            {/* Content */}
-            <div className="relative z-10">
-                <PageHeader />
+                {/* Sisu */}
+                <div className="account-settings__content">
+                    <PageHeader />
 
-                <div className="container mx-auto px-6 py-8">
-                    <h2 className="text-3xl font-bold mb-6">
-                        Konto seaded
-                    </h2>
-                    {/* Content will go here later */}
+                    <div className="account-settings__container">
+                        <h2 className="account-settings__title">
+                            Konto seaded
+                        </h2>
+
+                        <div className="account-settings__main">
+                            <AccountData />
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+        </ProtectedRoute>
     )
 }

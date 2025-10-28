@@ -5,6 +5,7 @@ import Rulett from './pages/Rulett'
 import Slots from './pages/Slots'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home.tsx'
+import AccountSettings from "./pages/AccountSettings.tsx";
 
 function App() {
     return (
@@ -16,6 +17,7 @@ function App() {
                 <Route path="/rulett" element={<Rulett />} />
                 <Route path="/slots" element={<Slots />} />
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/account-settings" element={<AccountSettings />} />
                 <Route path="/Admin" element={<Admin />} />
             </Routes>
         </BrowserRouter>

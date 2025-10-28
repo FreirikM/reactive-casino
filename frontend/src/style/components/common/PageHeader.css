@@ -1,0 +1,106 @@
+/* PageHeader Styles - Kaasaegne kleepuv päis klaasefektiga */
+
+.page-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    /* Glass morphism efekt */
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(250, 204, 21, 0.3);
+}
+
+.page-header__container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+}
+
+/* Vasak pool - menüü, profiil ja tervitus */
+.page-header__left-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.page-header__burger-menu {
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
+
+.page-header__burger-menu:hover {
+    opacity: 0.8;
+}
+
+.page-header__burger-line {
+    width: 1.5rem;
+    height: 0.125rem;
+    background-color: rgb(250, 204, 21); /* yellow-400 */
+    margin-bottom: 0.25rem;
+}
+
+.page-header__burger-line:last-child {
+    margin-bottom: 0;
+}
+
+/* Account ikoon - hover'il muutub negatiiviks */
+.page-header__account-icon {
+    font-size: 2rem;
+    color: rgb(250, 204, 21); /* yellow-400 */
+    cursor: pointer;
+    transition: filter 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-header__account-icon:hover {
+    filter: invert(1);
+}
+
+/* Tervituse tekst */
+.page-header__greeting {
+    color: rgb(250, 204, 21); /* yellow-400 */
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.page-header__username {
+    color: white;
+    font-weight: 600;
+}
+
+/* Parem pool - autentimise nupud */
+.page-header__right-section {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* Logout ikoon - hover'il kasvab 1.3x suuremaks */
+.page-header__logout-icon {
+    font-size: 1.5rem;
+    color: rgb(220, 38, 38); /* red-600 */
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-header__logout-icon:hover {
+    transform: scale(1.3);
+}
+
+/* Responsiivne disain - väiksemad ekraanid */
+@media (max-width: 768px) {
+    .page-header__greeting {
+        display: none;
+    }
+
+    .page-header__container {
+        padding: 0.75rem 1rem;
+    }
+}

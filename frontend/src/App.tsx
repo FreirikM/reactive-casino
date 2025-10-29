@@ -6,6 +6,7 @@ import Slots from './pages/Slots'
 import Dashboard from './pages/Dashboard'
 import Home from './pages/Home.tsx'
 import AccountSettings from "./pages/AccountSettings.tsx";
+import TalCoin from "@/pages/TalCoin.tsx";
 
 function App() {
     return (
@@ -18,6 +19,7 @@ function App() {
                 <Route path="/slots" element={<Slots />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/account-settings" element={<AccountSettings />} />
+                <Route path="/talcoin-clicker" element={<TalCoin />} />
                 <Route path="/Admin" element={<Admin />} />
             </Routes>
         </BrowserRouter>

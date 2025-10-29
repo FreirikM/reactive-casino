@@ -41,9 +41,12 @@ Eliittase:
 
 ## Kuidas projekti lokaalselt käivitada
 
- 1. Terminalis liikuda frontend kausta: cd frontend
- 2. Käivitada projekt: npm run dev
- 3. Nüüd on projekt läbi brauseri localhosti kättesaadav
+ 1. Klooni omale projekti algkood arvutisse
+ 2. Backend kausta projektis on vaja lisada .env fail. Vastasel juhul tekivad errorid, kuna rakendus ei saa ühendust andmebaasiga ja tekib loading "loop" - .env faili info küsi faili loojatelt
+ 3. Liigu terminalis backend kausta (cd backend) ja installi lokaalselt kõik vajalikud teegid - "npm install"
+ 4. Liigu terminalis frontend kausta (cd .. / cd frontend) ja installi lokaalselt kõik vajaliku teegid - "npm install"
+ 5. Kui oled juba frontend kaustas siis lokaalseks rakenduse jooksutamiseks kasuta käsku "npm run dev"
+ 6. Kui näed terminalis, et nii frontend kui ka backend edukalt käivitusid siis mine brauseris lehele localhost:3000
 
 ## Autorite nimed
 

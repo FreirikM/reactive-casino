@@ -23,9 +23,17 @@ https://www.figma.com/site/s1dk2YGfdQOxYI7ek7RwR9/Reactnatives?node-id=0-1&t=h6y
 ## Kasutatud tehnoloogiate loetelu
 
 Eliittase:
+ 1. Frontend osa
+ - Framework - React
+ - Build tool - Vite
+ - Loogika osa - Typescript
+ 2. Backend osa
  - Node.js
- - React
- - PostgreSQL
+ - Express.js
+ - Loogika osa - Typescript
+ 3. Andmebaas ja autentimine
+ - Supabase
+ - Andmebaasi tüüp - postgreSQL
 
 ## Õpetus ja testandmed andmebaasiks
 

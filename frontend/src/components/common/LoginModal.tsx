@@ -6,6 +6,7 @@
  */
 
 import {useState} from 'react'
+import { TalcoinApiService } from '@/services/talcoin.service'
 
 interface LoginModalProps {
     isOpen: boolean
@@ -46,6 +47,15 @@ export default function LoginModal({isOpen, onClose}: LoginModalProps) {
                 localStorage.setItem('user', JSON.stringify(data.user))
                 localStorage.setItem('access_token', data.session.access_token)
                 localStorage.setItem('refresh_token', data.session.refresh_token)
+
+                // Initialize TalCoin data and load stats immediately
+                try {
+                    await TalcoinApiService.initialize()
+                    await TalcoinApiService.getStats() // This will cache the amount
+                } catch (talcoinError) {
+                    console.error('TalCoin initialization error:', talcoinError)
+                    // Continue anyway - user can still use the app
+                }
 
                 // Clear form and close modal
                 setEmail('')

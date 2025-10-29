@@ -2,6 +2,7 @@ import express from 'express'
 import databaseRoutes from './database.js'
 import authRoutes from './auth.js'
 import userRoutes from './user.js'
+import talcoinRoutes from './talcoin.js'
 
 const router = express.Router()
 
@@ -21,5 +22,8 @@ router.use('/auth', authRoutes)
 
 // User routes
 router.use('/user', userRoutes)
+
+// TalCoin routes
+router.use('/talcoin', talcoinRoutes)
 
 export default router

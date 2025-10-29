@@ -17,58 +17,68 @@ export default function BurgerMenu({
 
     return (
         <div className="absolute left-4 top-14 bg-gray-900 border border-yellow-500/30 rounded-lg shadow-lg p-4 space-y-2 text-left w-50">
-            <button
-                onClick={() => navigate('/dashboard')}
-                className="block w-full text-yellow-300 hover:text-white"
-            >
-                Töölaud
-            </button>
-            <button
-                onClick={() => navigate('/blackjack')}
-                className="block w-full text-yellow-300 hover:text-white"
-            >
-                Blackjack
-            </button>
-            <button
-                onClick={() => navigate('/roulette')}
-                className="block w-full text-yellow-300 hover:text-white"
-            >
-                Rulett
-            </button>
-            <button
-                onClick={() => navigate('/slots')}
-                className="block w-full text-yellow-300 hover:text-white"
-            >
-                Slotid
-            </button>
-
-
             {isAuthenticated ? (
                 <>
+                    {/* Authenticated user menu */}
+                    <button
+                        onClick={() => navigate('/dashboard')}
+                        className="block w-full text-yellow-300 hover:text-white text-left"
+                    >
+                        Töölaud
+                    </button>
+                    <button
+                        onClick={() => navigate('/talcoin-clicker')}
+                        className="block w-full text-yellow-300 hover:text-white text-left"
+                    >
+                        TalCoin
+                    </button>
+                    <button
+                        onClick={() => navigate('/blackjack')}
+                        className="block w-full text-yellow-300 hover:text-white text-left"
+                    >
+                        Blackjack
+                    </button>
+                    <button
+                        onClick={() => navigate('/roulette')}
+                        className="block w-full text-yellow-300 hover:text-white text-left"
+                    >
+                        Rulett
+                    </button>
+                    <button
+                        onClick={() => navigate('/slots')}
+                        className="block w-full text-yellow-300 hover:text-white text-left"
+                    >
+                        Slotid
+                    </button>
+
+                    {/* Divider */}
+                    <div className="border-t border-yellow-500/30 my-2"></div>
+
                     <button
                         onClick={() => navigate('/account-settings')}
-                        className="block w-full text-yellow-300 hover:text-white"
+                        className="block w-full text-yellow-300 hover:text-white text-left"
                     >
-                        Konto
+                        Konto seaded
                     </button>
                     <button
                         onClick={handleLogout}
-                        className="block w-full text-red-400 hover:text-white"
+                        className="block w-full text-red-400 hover:text-white text-left"
                     >
                         Logi välja
                     </button>
                 </>
             ) : (
                 <>
+                    {/* Non-authenticated user menu */}
                     <button
                         onClick={() => setIsLoginOpen(true)}
-                        className="block w-full text-yellow-300 hover:text-white"
+                        className="block w-full text-yellow-300 hover:text-white text-left"
                     >
                         Logi sisse
                     </button>
                     <button
                         onClick={() => setIsRegisterOpen(true)}
-                        className="block w-full text-yellow-300 hover:text-white"
+                        className="block w-full text-yellow-300 hover:text-white text-left"
                     >
                         Registreeru
                     </button>

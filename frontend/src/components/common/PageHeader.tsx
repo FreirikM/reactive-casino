@@ -1,8 +1,3 @@
-/**
- * PageHeader Component
- * Taaskasutatav päise komponent, mida saab kasutada kõigil lehtedel.
- */
-
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { GrLogout } from "react-icons/gr"
@@ -11,16 +6,18 @@ import LoginModal from './LoginModal'
 import RegisterModal from './RegisterModal'
 import BurgerMenu from './BurgerMenu'
 import AuthButtons from './AuthButtons'
+import { getCachedTalCoin } from '@/services/talcoin.service'
 
 export default function PageHeader() {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [user, setUser] = useState<any>(null)
+    const [talCoinAmount, setTalCoinAmount] = useState<number>(0)
     const [isLoginOpen, setIsLoginOpen] = useState(false)
     const [isRegisterOpen, setIsRegisterOpen] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
     const navigate = useNavigate()
 
-    // Kontrollib kas kasutaja on sisse logitud
+    // Load cached TalCoin immediately on mount
     useEffect(() => {
         const userData = localStorage.getItem('user')
         const token = localStorage.getItem('access_token')
@@ -28,19 +25,30 @@ export default function PageHeader() {
         if (userData && token) {
             setIsAuthenticated(true)
             setUser(JSON.parse(userData))
+
+            // Load from cache instantly (no loading delay)
+            setTalCoinAmount(getCachedTalCoin())
+
+            // Listen for updates from clicks
+            const handleUpdate = () => {
+                setTalCoinAmount(getCachedTalCoin())
+            }
+            window.addEventListener('talcoin-update', handleUpdate)
+
+            return () => {
+                window.removeEventListener('talcoin-update', handleUpdate)
+            }
         } else {
             setIsAuthenticated(false)
             setUser(null)
         }
     }, [])
 
-    // Väljalogimine - kustutab andmed ja suunab avalehele
     const handleLogout = async () => {
         try {
             const token = localStorage.getItem('access_token')
 
             if (token) {
-                // Kutsu backend'i logout endpoint'i
                 await fetch('http://localhost:4000/api/user/logout', {
                     method: 'POST',
                     headers: {
@@ -52,16 +60,15 @@ export default function PageHeader() {
         } catch (error) {
             console.error('Logout error:', error)
         } finally {
-            // Kustuta localStorage andmed
             localStorage.removeItem('user')
             localStorage.removeItem('access_token')
             localStorage.removeItem('refresh_token')
+            localStorage.removeItem('talcoin_amount') // Clear cache
 
-            // Uuenda olekut
             setIsAuthenticated(false)
             setUser(null)
+            setTalCoinAmount(0)
 
-            // Suuna avalehele
             navigate('/')
         }
     }
@@ -70,9 +77,8 @@ export default function PageHeader() {
         <>
             <header className="sticky top-0 z-[100] bg-black/50 backdrop-blur-[10px] border-b border-[#FFEB00]/30">
                 <div className="container flex justify-between items-center px-6 py-4">
-                    {/* Vasak pool - menüü, profiil ja tervitus */}
+                    {/* Vasak pool */}
                     <div className="flex items-center gap-4">
-                        {/* Burger menüü */}
                         <div
                             className="cursor-pointer transition-opacity hover:opacity-80"
                             onClick={() => setMenuOpen(!menuOpen)}
@@ -82,7 +88,6 @@ export default function PageHeader() {
                             <div className="w-6 h-0.5 bg-[#FFEB00]"></div>
                         </div>
 
-                        {/* Profiili nupp - ainult sisselogitud kasutajatele */}
                         {isAuthenticated && (
                             <>
                                 <div
@@ -93,7 +98,6 @@ export default function PageHeader() {
                                     <MdOutlineAccountCircle />
                                 </div>
 
-                                {/* Tervituse tekst */}
                                 <div className="text-[#FFEB00] text-base font-medium hidden md:block">
                                     Tere, <span className="text-white font-semibold">{user?.username || user?.first_name}!</span>
                                 </div>
@@ -101,19 +105,34 @@ export default function PageHeader() {
                         )}
                     </div>
 
-                    {/* Parem pool - autentimise nupud */}
+                    {/* Parem pool */}
                     <div className="flex items-center gap-3">
                         {isAuthenticated ? (
-                            // Väljalogimise ikoon
-                            <div
-                                onClick={handleLogout}
-                                className="text-2xl text-red-600 cursor-pointer transition-transform hover:scale-130 flex items-center justify-center"
-                                title="Logi välja"
-                            >
-                                <GrLogout />
-                            </div>
+                            <>
+                                <div
+                                    className="flex items-center gap-2 bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg px-4 py-2 cursor-pointer hover:bg-black/80 transition-all"
+                                    onClick={() => navigate('/tal-coin')}
+                                    title="Mine TalCoin lehele"
+                                >
+                                    <img
+                                        src="/images/TalCoin.png"
+                                        alt="TalCoin"
+                                        className="w-8 h-8 object-contain"
+                                    />
+                                    <span className="text-[#FFEB00] font-bold text-lg">
+                                        {talCoinAmount.toLocaleString()}
+                                    </span>
+                                </div>
+
+                                <div
+                                    onClick={handleLogout}
+                                    className="text-2xl text-red-600 cursor-pointer transition-transform hover:scale-130 flex items-center justify-center"
+                                    title="Logi välja"
+                                >
+                                    <GrLogout />
+                                </div>
+                            </>
                         ) : (
-                            // Login ja Register nupud
                             <AuthButtons
                                 isAuthenticated={isAuthenticated}
                                 user={user}
@@ -124,7 +143,6 @@ export default function PageHeader() {
                         )}
                     </div>
 
-                    {/* Burger menüü dropdown */}
                     {menuOpen && (
                         <BurgerMenu
                             isAuthenticated={isAuthenticated}
@@ -136,7 +154,6 @@ export default function PageHeader() {
                 </div>
             </header>
 
-            {/* Modaalid - haldab PageHeader */}
             <LoginModal
                 isOpen={isLoginOpen}
                 onClose={() => setIsLoginOpen(false)}

@@ -33,6 +33,12 @@ export default function BurgerMenu({
                         TalCoin
                     </button>
                     <button
+                        onClick={() => navigate('/leaderboard')}
+                        className="block w-full text-yellow-300 hover:text-white text-left"
+                    >
+                        Leaderboard
+                    </button>
+                    <button
                         onClick={() => navigate('/blackjack')}
                         className="block w-full text-yellow-300 hover:text-white text-left"
                     >

@@ -8,6 +8,11 @@ export default function BottomTicker() {
                 <span className="mx-8">{TickerText}</span>
                 <span className="mx-8">{TickerText}</span>
             </div>
+            <div className="flex whitespace-nowrap justify-center">
+                Tähelepanu! Tegemist on hasartmängu reklaamiga. Hasartmäng pole sobiv viis rahaliste probleemide lahendamiseks.
+                Tutvu reeglitega ja käitu vastutustundlikult! Hasartmängudes osalemine võib tekitada sõltuvust.
+                Sõltuvuse või probleemide tekkimisel leiad abi www.15410.ee
+            </div>
         </div>
     );
 }

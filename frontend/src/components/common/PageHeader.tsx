@@ -64,7 +64,7 @@ export default function PageHeader() {
             localStorage.removeItem('user')
             localStorage.removeItem('access_token')
             localStorage.removeItem('refresh_token')
-            localStorage.removeItem('talcoin_amount') // Clear cache
+            localStorage.removeItem('talcoin_amount')
 
             setIsAuthenticated(false)
             setUser(null)
@@ -76,8 +76,8 @@ export default function PageHeader() {
 
     return (
         <>
-            <header className="sticky top-0 z-[100] bg-black/50 backdrop-blur-[10px] border-b border-[#FFEB00]/30">
-                <div className="container flex justify-between items-center px-6 py-4">
+            <header className="sticky top-0 z-100 bg-black/50 backdrop-blur-[10px] border-b border-[#FFEB00]/30">
+                <div className="max-w-[1400px] mx-auto flex justify-between items-center px-6 py-4">
                     {/* Vasak pool */}
                     <div className="flex items-center gap-4">
                         <div
@@ -112,7 +112,7 @@ export default function PageHeader() {
                             <>
                                 <div
                                     className="flex items-center gap-2 bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg px-4 py-2 cursor-pointer hover:bg-black/80 transition-all"
-                                    onClick={() => navigate('/tal-coin')}
+                                    onClick={() => navigate('/talcoin-clicker')}
                                     title="Mine TalCoin lehele"
                                 >
                                     <img

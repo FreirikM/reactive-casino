@@ -26,23 +26,40 @@ export default function Dashboard() {
                     <PageHeader />
 
                     {/* Dashboard Content */}
-                    <div className="container mx-auto px-6 py-8 max-w-[1400px]">
-                        <h2 className="text-3xl font-bold mb-6">
-                            Tere tulemast töölauale!
-                        </h2>
+                    <div className="container mx-auto px-6 py-8 pb-32 max-w-[1400px]">
+                        {/* Welcome Section with elegant backdrop */}
+                        <div className="mb-8 bg-black/40 backdrop-blur-md border border-[#FFEB00]/30 rounded-2xl p-8 shadow-2xl">
+                            <h2 className="text-4xl md:text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-[#FFEB00] to-[#FFD700]">
+                                Tere tulemast töölauale!
+                            </h2>
 
-                        <div className="text-yellow-400 text-base mb-4">
-                            <span className="font-semibold">Reactnative Casino</span> ei ole lihtsalt koht,
-                            kus mängida — see on kogukond. Keskkond, mille on loonud tudengid tudengitele — koht, kus kõik 21+ saavad
-                            lõõgastuda, lõbutseda ja nautida mängimisest tulenevat heaolu ilma traditsiooniliste kasiinode surve või piiranguteta.
-                        </div>
-                        <div className="text-yellow-400 text-base mb-8">
-                            Mis teeb meid eriliseks? Me ei jahi suurpanustajaid — me toetame mõtlejaid, unistajaid ja tegutsejaid.
-                            Me usume, et kasiinomängud võivad olla sotsiaalsed, oskuslikud ja nutikad — mitte ainult õnne peale.
-                            Meie missioon on muuta iga kogemus lõbusaks, huvitavaks ja ausaks — sest lõbu ei peaks tulema
-                            varjatud tingimuste hinnaga.
-                            Nii et haara oma sõbrad ja võida suurelt.
-                            See on Reactnative Casino ehk tudengimängude tulevik.
+                            <div className="space-y-4 text-gray-200">
+                                <p className="text-base md:text-lg leading-relaxed">
+                                    <span className="font-semibold text-[#FFEB00]">Reactnative Casino</span> ei ole lihtsalt koht,
+                                    kus mängida — see on kogukond. Keskkond, mille on loonud tudengid tudengitele — koht, kus kõik 21+ saavad
+                                    lõõgastuda, lõbutseda ja nautida mängimisest tulenevat heaolu ilma traditsiooniliste kasiinode surve või piiranguteta.
+                                </p>
+                                <p className="text-base md:text-lg leading-relaxed">
+                                    Mis teeb meid eriliseks? Me ei jahi suurpanustajaid — me toetame mõtlejaid, unistajaid ja tegutsejaid.
+                                    Me usume, et kasiinomängud võivad olla sotsiaalsed, oskuslikud ja nutikad — mitte ainult õnne peale.
+                                    Meie missioon on muuta iga kogemus lõbusaks, huvitavaks ja ausaks — sest lõbu ei peaks tulema
+                                    varjatud tingimuste hinnaga.
+                                </p>
+                                <p className="text-base md:text-lg leading-relaxed font-medium text-[#FFEB00]">
+                                    Nii et haara oma sõbrad ja võida suurelt. See on Reactnative Casino ehk tudengimängude tulevik.
+                                </p>
+                            </div>
+
+                            {/* Decorative divider */}
+                            <div className="flex items-center gap-3 mt-6">
+                                <div className="flex-1 h-px bg-gradient-to-r from-[#FFEB00] to-transparent"></div>
+                                <div className="flex gap-1">
+                                    <div className="w-1.5 h-1.5 rounded-full bg-[#FFEB00]"></div>
+                                    <div className="w-1.5 h-1.5 rounded-full bg-[#FFEB00]/60"></div>
+                                    <div className="w-1.5 h-1.5 rounded-full bg-[#FFEB00]/30"></div>
+                                </div>
+                                <div className="flex-1 h-px bg-gradient-to-l from-[#FFEB00] to-transparent"></div>
+                            </div>
                         </div>
 
                         <PlayerProfileCard />

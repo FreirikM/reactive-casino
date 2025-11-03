@@ -14,11 +14,11 @@ export default function HeroSection() {
                 
                 {/* Featured word with casino glow effect */}
                 <div className="relative inline-block">
-                    <h2 className="text-7xl md:text-8xl lg:text-9xl font-bold text-transparent bg-clip-text bg-linear-to-r from-[#FFEB00] via-[#FFD700] to-[#FFEB00] animate-gradient-x">
+                    <h2 className="text-7xl md:text-8xl lg:text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFEB00] via-[#FFD700] to-[#FFEB00] animate-gradient-x">
                         KASIINO
                     </h2>
                     {/* Glow effect */}
-                    <div className="absolute inset-0 blur-2xl bg-linear-to-r from-[#FFEB00]/30 via-[#FFD700]/30 to-[#FFEB00]/30 -z-10"></div>
+                    <div className="absolute inset-0 blur-2xl bg-gradient-to-r from-[#FFEB00]/30 via-[#FFD700]/30 to-[#FFEB00]/30 -z-10"></div>
                 </div>
                 
                 {/* Subtitle */}
@@ -28,9 +28,9 @@ export default function HeroSection() {
                 
                 {/* Decorative divider */}
                 <div className="flex items-center justify-center gap-4 pt-8">
-                    <div className="w-16 h-px bg-linear-to-rrom-transparent to-[#FFEB00]"></div>
+                    <div className="w-16 h-px bg-gradient-to-r from-transparent to-[#FFEB00]"></div>
                     <div className="w-2 h-2 rounded-full bg-[#FFEB00] animate-pulse"></div>
-                    <div className="w-16 h-px bg-linear-to-l from-transparent to-[#FFEB00]"></div>
+                    <div className="w-16 h-px bg-gradient-to-l from-transparent to-[#FFEB00]"></div>
                 </div>
             </div>
         </div>

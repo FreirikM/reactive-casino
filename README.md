@@ -15,10 +15,21 @@ https://www.figma.com/site/s1dk2YGfdQOxYI7ek7RwR9/Reactnatives?node-id=0-1&t=h6y
 - Gitlab leht
 - Wiki
 - Prototüüp
+Veebilehe pool:
+ - Home leht
+ - Dashboard
+ - Kasutaja leht, konto andmed
+ - Sisselogimis- ja registreerumisfunktsionaalsus (nii frontend kui backend)
+ - Andmebaas
+ - "Talcoin" clicker
+ - Lehe unikaalne valuuta
 
 ## Mis on antud projektis tulemas?
 
-- Kõik muu, mis ei ole juba olemas ja mida on vaja, ehk põhimõtteliselt veebileht ise
+- Blackjack
+- Rulett
+- Slots
+(Asjad, mille peale Talcoine kulutada)
 
 ## Kasutatud tehnoloogiate loetelu
 

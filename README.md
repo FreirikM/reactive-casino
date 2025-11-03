@@ -30,7 +30,7 @@ Veebilehe pool:
 - Blackjack
 - Rulett
 - Slots
-(Asjad, mille peale Talcoine kulutada)
+- (Asjad, mille peale Talcoine kulutada)
 
 ## Kasutatud tehnoloogiate loetelu
 

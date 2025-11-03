@@ -15,6 +15,7 @@ https://www.figma.com/site/s1dk2YGfdQOxYI7ek7RwR9/Reactnatives?node-id=0-1&t=h6y
 - Gitlab leht
 - Wiki
 - Prototüüp
+
 Veebilehe pool:
  - Home leht
  - Dashboard

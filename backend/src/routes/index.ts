@@ -3,6 +3,7 @@ import databaseRoutes from './database.js'
 import authRoutes from './auth.js'
 import userRoutes from './user.js'
 import talcoinRoutes from './talcoin.js'
+import upgradesRoutes from './upgrades.js'
 
 const router = express.Router()
 
@@ -25,5 +26,8 @@ router.use('/user', userRoutes)
 
 // TalCoin routes
 router.use('/talcoin', talcoinRoutes)
+
+// Upgrades routes (nested under talcoin)
+router.use('/talcoin/upgrades', upgradesRoutes)
 
 export default router

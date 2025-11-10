@@ -10,54 +10,45 @@
 
 import {supabase} from '../lib/supabase.js'
 import {TalcoinStats, ClickResponse} from '../types/talcoin.types.js'
+import {UpgradeService} from './upgrade.service.js'
 
 export class TalcoinService {
     /**
      * Initialize user TalCoin data if it doesn't exist
-     *
+     * OPTIMEERITUD: Tagastab ka statistika kohe
      */
-    static async initializeUserData(userId: string): Promise<{ initialized: boolean }> {
+    static async initializeUserData(userId: string): Promise<{ initialized: boolean, stats: TalcoinStats }> {
         try {
-            // Kontrolli kas user_data eksisteerib
-            const {data: userData} = await supabase
-                .from('user_data')
-                .select('user_id')
-                .eq('user_id', userId)
-                .single()
+            let initialized = false
 
-            // Loo kui puudub
-            if (!userData) {
+            // OPTIMEERITUD: Kontrolli mõlemat tabelit paralleelselt
+            const [userData, talcoinData] = await Promise.all([
+                supabase.from('user_data').select('user_id, talcoin').eq('user_id', userId).single(),
+                supabase.from('user_talcoin_data').select('user_id, talcoin_level, overall_clicks').eq('user_id', userId).single()
+            ])
+
+            // Loo user_data kui puudub
+            if (!userData.data) {
                 const {error: insertError} = await supabase
                     .from('user_data')
-                    .insert({
-                        user_id: userId,
-                        talcoin: 0
-                    })
-
+                    .insert({ user_id: userId, talcoin: 0 })
                 if (insertError) throw insertError
+                initialized = true
             }
 
-            // Kontrolli kas user_talcoin_data eksisteerib
-            const {data: talcoinData} = await supabase
-                .from('user_talcoin_data')
-                .select('user_id')
-                .eq('user_id', userId)
-                .single()
-
-            // Loo kui puudub
-            if (!talcoinData) {
+            // Loo user_talcoin_data kui puudub
+            if (!talcoinData.data) {
                 const {error: insertError} = await supabase
                     .from('user_talcoin_data')
-                    .insert({
-                        user_id: userId,
-                        talcoin_level: 1,
-                        overall_clicks: 0
-                    })
-
+                    .insert({ user_id: userId, talcoin_level: 1, overall_clicks: 0 })
                 if (insertError) throw insertError
+                initialized = true
             }
 
-            return {initialized: !userData || !talcoinData}
+            // OPTIMEERITUD: Hangi ja tagasta statistika kohe
+            const stats = await this.getUserStats(userId)
+
+            return { initialized, stats }
         } catch (error: any) {
             console.error('Detailed error:', error)
             throw new Error(`Failed to initialize user data: ${error.message || JSON.stringify(error)}`)
@@ -66,56 +57,36 @@ export class TalcoinService {
 
     /**
      * Get user's TalCoin statistics
+     * OPTIMEERITUD: Kasutab paralleelseid päringuid
      */
     static async getUserStats(userId: string): Promise<TalcoinStats> {
         try {
-            /**
-             * PÄRING 1: Loe kasutaja TalCoin kogus
-             *
-             * user_data tabelis on talcoin summa
-             */
-            const {data: userData, error: userDataError} = await supabase
-                .from('user_data')
-                .select('talcoin')
-                .eq('user_id', userId)
-                .single()
+            // OPTIMEERITUD: Tee kõik 3 päringut paralleelselt
+            const [userData, progressData] = await Promise.all([
+                supabase.from('user_data').select('talcoin').eq('user_id', userId).single(),
+                supabase.from('user_talcoin_data').select('talcoin_level, overall_clicks').eq('user_id', userId).single()
+            ])
 
-            if (userDataError) throw userDataError
+            if (userData.error) throw userData.error
+            if (progressData.error) throw progressData.error
 
-            /**
-             * PÄRING 2: Loe kasutaja progressi andmed
-             *
-             * user_talcoin_data tabelis on level ja clicks
-             */
-            const {data: progressData, error: progressError} = await supabase
-                .from('user_talcoin_data')
-                .select('talcoin_level, overall_clicks')
-                .eq('user_id', userId)
-                .single()
-
-            if (progressError) throw progressError
-
-            /**
-             * PÄRING 3: Loe praeguse taseme nõuded
-             *
-             * talcoin_levels tabelis on info, mitu klikki järgmise tasemeni vaja
-             */
+            // Loe level info (võib olla cache'is tulevikus)
             const {data: currentLevel, error: levelError} = await supabase
                 .from('talcoin_levels')
                 .select('clicks_to_next_level')
-                .eq('level', progressData.talcoin_level)
+                .eq('level', progressData.data.talcoin_level)
                 .single()
 
             if (levelError) throw levelError
 
             // Arvuta klikke järgmise tasemeni
-            const clicksToNextLevel = currentLevel.clicks_to_next_level - progressData.overall_clicks
+            const clicksToNextLevel = currentLevel.clicks_to_next_level - progressData.data.overall_clicks
 
             return {
-                coinLevel: progressData.talcoin_level,
-                clicksToNextLevel: clicksToNextLevel,
-                totalClicks: progressData.overall_clicks,
-                talCoinAmount: userData.talcoin
+                coinLevel: progressData.data.talcoin_level,
+                clicksToNextLevel: Math.max(0, clicksToNextLevel),
+                totalClicks: progressData.data.overall_clicks,
+                talCoinAmount: userData.data.talcoin
             }
         } catch (error: any) {
             console.error('Detailed error:', error)
@@ -123,94 +94,84 @@ export class TalcoinService {
         }
     }
 
+    /**
+     * Process click - WITH UPGRADES
+     * - Applies click multiplier from upgrades
+     * - Kombineeritud päringud
+     * - Paralleel operatsioonid
+     */
     static async processClick(userId: string): Promise<ClickResponse> {
         try {
+            // OPTIMEERITUD: Loe kõik vajalik paralleelselt (INCLUDING UPGRADE STATS)
+            const [currentProgress, currentLevelInfo, upgradeStats] = await Promise.all([
+                supabase.from('user_talcoin_data')
+                    .select('talcoin_level, overall_clicks')
+                    .eq('user_id', userId)
+                    .single(),
+                supabase.from('talcoin_levels')
+                    .select('level, clicks_to_next_level')
+                    .order('level', { ascending: true }),
+                UpgradeService.getUserUpgradeStats(userId)
+            ])
 
-            // Esiteks loe praegused andmed, et teada level'it
-            const {data: currentProgress, error: fetchError} = await supabase
-                .from('user_talcoin_data')
-                .select('talcoin_level, overall_clicks')
-                .eq('user_id', userId)
-                .single()
+            if (currentProgress.error) throw currentProgress.error
+            if (currentLevelInfo.error) throw currentLevelInfo.error
 
-            if (fetchError) throw fetchError
+            // Calculate coins to add (1 * click_multiplier from upgrades)
+            let coinsToAdd = Math.floor(1 * upgradeStats.click_multiplier)
+            
+            // Apply luck boost (chance to double coins)
+            if (upgradeStats.luck_boost > 0) {
+                const luckRoll = Math.random()
+                if (luckRoll < upgradeStats.luck_boost) {
+                    // Lucky! Double the coins
+                    coinsToAdd = coinsToAdd * 2
+                    console.log(`🍀 Lucky hit! ${upgradeStats.luck_boost * 100}% chance triggered. Coins doubled!`)
+                }
+            }
 
             // Arvuta uued väärtused
-            const newOverallClicks = currentProgress.overall_clicks + 1
-            let newLevel = currentProgress.talcoin_level
+            const newOverallClicks = currentProgress.data.overall_clicks + 1
+            let newLevel = currentProgress.data.talcoin_level
             let leveledUp = false
 
-            /**
-             * Kontrolli, kas kasutaja jõudis uuele tasemele
-             *
-             * Loeme level info AINULT praeguse taseme jaoks.
-             * Kui level up juhtub, siis loeme ka järgmise taseme info.
-             */
-            const {data: currentLevelInfo, error: levelError} = await supabase
-                .from('talcoin_levels')
-                .select('clicks_to_next_level')
-                .eq('level', currentProgress.talcoin_level)
-                .single()
-
-            if (levelError) throw levelError
+            // Leia praeguse level info (cache'ime kõik levelid mälus)
+            const currentLevel = currentLevelInfo.data.find(l => l.level === currentProgress.data.talcoin_level)
+            if (!currentLevel) throw new Error('Level info not found')
 
             // Kas jõudsime järgmise tasemeni?
-            if (newOverallClicks >= currentLevelInfo.clicks_to_next_level) {
-                newLevel = currentProgress.talcoin_level + 1
+            if (newOverallClicks >= currentLevel.clicks_to_next_level) {
+                newLevel = currentProgress.data.talcoin_level + 1
                 leveledUp = true
             }
 
+            // OPTIMEERITUD: Uuenda mõlemat tabelit paralleelselt
             const [progressUpdate, talcoinUpdate] = await Promise.all([
-                // Uuenda progressi (clicks + level)
-                supabase
-                    .from('user_talcoin_data')
+                supabase.from('user_talcoin_data')
                     .update({
                         overall_clicks: newOverallClicks,
                         talcoin_level: newLevel
                     })
-                    .eq('user_id', userId)
-                    .select()
-                    .single(),
-
-                // Uuenda TalCoin kogust (increment by 1)
-                // Kasutame RPC funktsiooni, et vältida race condition'it
+                    .eq('user_id', userId),
                 supabase.rpc('increment_talcoin', {
                     user_id_param: userId,
-                    amount: 1
+                    amount: coinsToAdd  // Apply multiplier here!
                 })
             ])
 
             if (progressUpdate.error) throw progressUpdate.error
             if (talcoinUpdate.error) throw talcoinUpdate.error
 
-            /**
-             * PÄRING 3: Loe uue taseme info
-             *
-             * Seda vajame ainult vastuse koostamiseks.
-             * Kui level up ei juhtunud, kasutame juba olemasolevat infot.
-             */
+            // Arvuta clicksToNextLevel
             let clicksToNextLevel: number
-
             if (leveledUp) {
-                // Level up juhtus - loe uue taseme info
-                const {data: newLevelInfo, error: newLevelError} = await supabase
-                    .from('talcoin_levels')
-                    .select('clicks_to_next_level')
-                    .eq('level', newLevel)
-                    .single()
-
-                if (newLevelError) throw newLevelError
-                clicksToNextLevel = newLevelInfo.clicks_to_next_level - newOverallClicks
+                const nextLevel = currentLevelInfo.data.find(l => l.level === newLevel)
+                clicksToNextLevel = nextLevel ? nextLevel.clicks_to_next_level - newOverallClicks : 0
             } else {
-                // Level ei muutunud - kasuta olemasolevat infot
-                clicksToNextLevel = currentLevelInfo.clicks_to_next_level - newOverallClicks
+                clicksToNextLevel = currentLevel.clicks_to_next_level - newOverallClicks
             }
 
-            /**
-             * Loe uuendatud TalCoin kogus
-             *
-             * Kuna kasutasime RPC funktsiooni, peame lugema uue väärtuse
-             */
+            // Loe uus TalCoin kogus
             const {data: updatedUserData, error: userDataError} = await supabase
                 .from('user_data')
                 .select('talcoin')
@@ -219,12 +180,9 @@ export class TalcoinService {
 
             if (userDataError) throw userDataError
 
-            /**
-             * Tagasta vastus koos kõigi uuendatud andmetega
-             */
             return {
                 coinLevel: newLevel,
-                clicksToNextLevel: clicksToNextLevel,
+                clicksToNextLevel: Math.max(0, clicksToNextLevel),
                 totalClicks: newOverallClicks,
                 talCoinAmount: updatedUserData.talcoin,
                 leveledUp: leveledUp

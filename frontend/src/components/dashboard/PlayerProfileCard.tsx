@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { getCachedTalCoin } from "@/services/talcoin.service"
 
 export default function PlayerProfileCard() {
     const [user, setUser] = useState<any>(null)
+    const [talcoinAmount, setTalcoinAmount] = useState<number>(0)
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -10,14 +12,28 @@ export default function PlayerProfileCard() {
         if (storedUser) {
             setUser(JSON.parse(storedUser))
         }
+        
+        // Load TalCoin amount from cache
+        const cachedTalCoin = getCachedTalCoin()
+        setTalcoinAmount(cachedTalCoin)
+        
+        // Listen for TalCoin updates
+        const handleTalCoinUpdate = () => {
+            setTalcoinAmount(getCachedTalCoin())
+        }
+        window.addEventListener('talcoin-update', handleTalCoinUpdate)
+        
+        return () => {
+            window.removeEventListener('talcoin-update', handleTalCoinUpdate)
+        }
     }, [])
 
     // Stats koos leaderboard nupuga
     const stats = [
-        { label: "Konto raha", value: `€${user?.balance ?? "250.00"}`, color: "text-green-400" },
+        { label: "Konto raha", value: `${talcoinAmount.toLocaleString()} 🪙`, color: "text-green-400" },
         { label: "Võitude arv", value: user?.wins ?? 42, color: "text-yellow-300" },
-        { label: "Võidetud kokku", value: `€${user?.totalWon ?? "12,800"}`, color: "text-green-400" },
-        { label: "Suurim võit", value: `€${user?.biggestWin ?? "4,200"}`, color: "text-yellow-400" },
+        { label: "Võidetud kokku", value: `${user?.totalWon ?? "12,800"} 🪙`, color: "text-green-400" },
+        { label: "Suurim võit", value: `${user?.biggestWin ?? "4,200"} 🪙`, color: "text-yellow-400" },
         { label: "Enimmängitud mäng", value: user?.mostPlayedGame ?? "Blackjack", color: "text-yellow-300" },
         { label: "Leaderboard", value: "Vaata", color: "text-blue-400", onClick: () => navigate('/leaderboard') }
     ]

@@ -23,28 +23,29 @@ export default function PlayerProfileCard() {
     ]
 
     return (
-        <div className="bg-black/50 backdrop-blur-lg border-2 border-[#FFEB00]/40 rounded-2xl p-6 md:p-8 mb-8 flex flex-col gap-6 shadow-2xl hover:border-[#FFEB00]/60 transition-all duration-500">
+        <div className="relative bg-black/50 backdrop-blur-lg border-2 border-[#FFEB00]/40 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 mb-6 sm:mb-8 flex flex-col gap-4 sm:gap-6 shadow-2xl hover:border-[#FFEB00]/60 transition-all duration-500">
             {/* Decorative corner accents */}
-            <div className="absolute top-0 left-0 w-20 h-20 border-t-2 border-l-2 border-[#FFEB00]/30 rounded-tl-2xl"></div>
-            <div className="absolute bottom-0 right-0 w-20 h-20 border-b-2 border-r-2 border-[#FFEB00]/30 rounded-br-2xl"></div>
+            <div className="absolute top-0 left-0 w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 border-t-2 border-l-2 border-[#FFEB00]/30 rounded-tl-xl sm:rounded-tl-2xl"></div>
+            <div className="absolute bottom-0 right-0 w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 border-b-2 border-r-2 border-[#FFEB00]/30 rounded-br-xl sm:rounded-br-2xl"></div>
 
             {/* Top Row: Avatar + Basic Info */}
-            <div className="flex items-center gap-5 relative z-10">
-                <div className="relative">
+            <div className="flex items-center gap-3 sm:gap-4 md:gap-5 relative z-10">
+                <div className="relative flex-shrink-0">
                     {/* Avatar with glow effect */}
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#FFEB00] to-[#FFD700] flex items-center justify-center text-black font-bold text-2xl shadow-lg">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#FFEB00] to-[#FFD700] flex items-center justify-center text-black font-bold text-xl sm:text-2xl shadow-lg">
                         {user?.username?.[0]?.toUpperCase() || "U"}
                     </div>
                     {/* Glow ring */}
                     <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#FFEB00]/40 to-[#FFD700]/40 blur-lg -z-10"></div>
                 </div>
-                <div>
-                    <h3 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFEB00] to-[#FFD700]">
+                <div className="min-w-0 flex-1">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFEB00] to-[#FFD700] truncate">
                         {user?.username || "Mängija"}
                     </h3>
-                    <p className="text-sm md:text-base text-gray-300 flex items-center gap-2 mt-1">
-                        <span>Liitunud tudengite kasiino maailmaga</span>
-                        <span className="text-lg">🎓</span>
+                    <p className="text-xs sm:text-sm md:text-base text-gray-300 flex items-center gap-1 sm:gap-2 mt-1">
+                        <span className="hidden sm:inline">Liitunud tudengite kasiino maailmaga</span>
+                        <span className="sm:hidden">Tudengite kasiino</span>
+                        <span className="text-base sm:text-lg">🎓</span>
                     </p>
                 </div>
             </div>
@@ -53,12 +54,12 @@ export default function PlayerProfileCard() {
             <div className="h-px bg-gradient-to-r from-transparent via-[#FFEB00]/30 to-transparent"></div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 relative z-10">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 relative z-10">
                 {stats.map((stat, idx) => (
                     <div
                         key={idx}
                         onClick={stat.onClick}
-                        className="group relative p-4 bg-black/60 backdrop-blur-sm rounded-xl border-2 border-[#FFEB00]/20
+                        className="group relative p-3 sm:p-4 bg-black/60 backdrop-blur-sm rounded-lg sm:rounded-xl border-2 border-[#FFEB00]/20
                                    cursor-pointer transform transition-all duration-300 overflow-hidden
                                    hover:scale-105 hover:bg-black/80 hover:border-[#FFEB00]/60 hover:shadow-xl hover:shadow-[#FFEB00]/20"
                     >
@@ -66,8 +67,8 @@ export default function PlayerProfileCard() {
                         <div className="absolute inset-0 bg-gradient-to-br from-[#FFEB00]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                         
                         <div className="relative z-10">
-                            <p className="text-xs md:text-sm text-gray-400 group-hover:text-gray-300 mb-1 font-medium tracking-wide transition-colors duration-300">{stat.label}</p>
-                            <p className={`text-xl md:text-2xl font-bold ${stat.color} transition-all duration-300 drop-shadow-sm group-hover:drop-shadow-[0_0_8px_rgba(255,235,0,0.5)]`}>
+                            <p className="text-xs sm:text-sm text-gray-400 group-hover:text-gray-300 mb-1 font-medium tracking-wide transition-colors duration-300">{stat.label}</p>
+                            <p className={`text-lg sm:text-xl md:text-2xl font-bold ${stat.color} transition-all duration-300 drop-shadow-sm group-hover:drop-shadow-[0_0_8px_rgba(255,235,0,0.5)] truncate`}>
                                 {stat.value}
                             </p>
                         </div>

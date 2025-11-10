@@ -8,7 +8,7 @@ export default function Home() {
         <div className="relative min-h-screen">
             {/* Background image */}
             <div
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat bg-fixed brightness-40"
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat md:bg-fixed brightness-40"
                 style={{
                     backgroundImage: `url(/images/reno_casino.jpg)`,
                     zIndex: -1
@@ -19,7 +19,7 @@ export default function Home() {
             <PageHeader/>
 
             {/* Main content with max-width */}
-            <div className="max-w-[1400px] mx-auto px-6 pb-20">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pb-20 md:pb-24">
                 <HeroSection/>
                 <GamesShowcase/>
             </div>

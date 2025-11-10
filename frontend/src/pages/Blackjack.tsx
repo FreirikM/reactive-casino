@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import BlackJackInfoButton from "@/components/blackjack/BlackjackInfoButton.tsx";
 import PageHeader from "@/components/common/PageHeader.tsx";
 
 export default function Blackjack() {
@@ -13,38 +14,25 @@ export default function Blackjack() {
                 }}
             />
             <PageHeader/>
-            {/* Tutorial */}
-            <div className="relative z-10 p-8">
-                <p>
-                    Pole kunagi varem Blackjacki mänginud?
-                </p>
-                <h1>
-                    Kaartide väärtused
-                </h1>
-                <p>
-                    Numbrikaart = oma number<br>
-                </br>Pildikaardid (J, Q, K) = 10 punkti<br>
-                    </br>Äss = 1 või 11, mis iganes on sulle soodsam
-                </p>
-                <h1>
-                    Mängukäik
-                </h1>
-                <p>
-                    Mängija ja diiler saavad mõlemad 2 kaarti, 1 diileri kaart on varjatud<br>
-                    </br>Sa otsustad:<br>
-                    </br> - Hit → võta uus kaart<br>
-                    </br> - Stand → jää oma kaartide juurde<br>
-                    </br>Kui sinu kaartide summa on suurem kui 21 → kaotad automaatselt<br>
-                    </br>Kui oled lõpetanud, mängib diiler: Diiler võtab kaarte kuni 17 punktini
-                </p>
-                <h1>
-                    Võidu tingimused
-                </h1>
-                <p>
-                    - Kui sinu summa on lähemal 21-le kui diileril<br>
-                    </br> - Kui diiler läheb üle 21<br>
-                    </br> - Kui saad Äss + 10/pildikaart
-                </p>
+            <BlackJackInfoButton/>
+            {/* Gameboard */}
+            <div className="flex flex-col items-center justify-center h-screen space-y-6">
+                <div className="w-2/3 h-2/3 bg-black/70 rounded-lg shadow-lg backdrop-blur-sm">
+                    <div className="absolute top-1/4 left-1/4">
+                        <h1 className="text-5xl">Diiler:</h1>
+                    </div>
+                    <div className="absolute bottom-1/4 left-1/4 -translate-y-1/2">
+                        <h1 className="text-5xl">sina:</h1>
+                    </div>
+                </div>
+                <div className="flex justify-center gap-60">
+                    <button className="text-yellow-400 text-4xl cursor-pointer">
+                        Hit
+                    </button>
+                    <button className="text-yellow-400 text-4xl cursor-pointer">
+                        Stand
+                    </button>
+                </div>
             </div>
         </div>
     )

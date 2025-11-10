@@ -29,23 +29,26 @@ function GameCard({ image, title, description, reverse = false }: GameCardProps)
 
             {/* Content container */}
             <div className={`flex-1 ${reverse ? 'md:text-right' : 'md:text-left'} text-center md:text-left space-y-4`}>
-                {/* Title with golden accent */}
-                <h3 className="text-4xl md:text-5xl font-bold text-white relative inline-block">
-                    <span className="relative z-10">{title}</span>
-                    <div className="absolute bottom-0 left-0 w-full h-2 bg-gradient-to-r from-[#FFEB00]/30 to-transparent transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
-                </h3>
-                
-                {/* Description */}
-                <p className="text-lg md:text-xl text-gray-300 leading-relaxed font-light max-w-xl">
-                    {description}
-                </p>
-                
-                {/* Call to action hint */}
-                <div className={`flex items-center gap-2 ${reverse ? 'md:justify-end' : 'md:justify-start'} justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 pt-4`}>
-                    <span className="text-[#FFEB00] text-sm font-medium tracking-wider">ALUSTA MÄNGIMIST</span>
-                    <svg className="w-4 h-4 text-[#FFEB00] animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
+                {/* Background panel for better readability */}
+                <div className="relative p-4 sm:p-6 md:p-8 rounded-lg bg-black/40 backdrop-blur-sm border border-white/10 shadow-2xl">
+                    {/* Title with golden accent */}
+                    <h3 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white relative inline-block drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                        <span className="relative z-10">{title}</span>
+                        <div className="absolute bottom-0 left-0 w-full h-2 bg-gradient-to-r from-[#FFEB00]/30 to-transparent transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500"></div>
+                    </h3>
+                    
+                    {/* Description */}
+                    <p className="text-base sm:text-lg md:text-xl text-white leading-relaxed font-light max-w-xl mt-3 sm:mt-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                        {description}
+                    </p>
+                    
+                    {/* Call to action hint */}
+                    <div className={`flex items-center gap-2 ${reverse ? 'md:justify-end' : 'md:justify-start'} justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 pt-3 sm:pt-4`}>
+                        <span className="text-[#FFEB00] text-xs sm:text-sm font-medium tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">ALUSTA MÄNGIMIST</span>
+                        <svg className="w-3 h-3 sm:w-4 sm:h-4 text-[#FFEB00] animate-bounce drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </div>
                 </div>
             </div>
         </div>
@@ -75,16 +78,16 @@ export default function GamesShowcase() {
     ]
 
     return (
-        <div className="py-16 md:py-24">
+        <div className="py-12 sm:py-16 md:py-24">
             {/* Section header */}
-            <div className="text-center mb-16 space-y-4">
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-wide">
+            <div className="text-center mb-12 sm:mb-16 space-y-3 sm:space-y-4 px-4">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-light text-white tracking-wide">
                     Meie
-                    <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFEB00] to-[#FFD700] mx-3">
+                    <span className="font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FFEB00] to-[#FFD700] mx-2 sm:mx-3">
                         Mängud
                     </span>
                 </h2>
-                <p className="text-gray-400 text-lg font-light">Vali oma lemmik ja alusta mängimist</p>
+                <p className="text-gray-400 text-base sm:text-lg font-light">Vali oma lemmik ja alusta mängimist</p>
                 
                 {/* Decorative divider */}
                 <div className="flex items-center justify-center gap-3 pt-4">
@@ -99,7 +102,7 @@ export default function GamesShowcase() {
             </div>
 
             {/* Games grid */}
-            <div className="space-y-24 md:space-y-32">
+            <div className="space-y-16 sm:space-y-20 md:space-y-24 lg:space-y-32">
                 {games.map((game, index) => (
                     <GameCard
                         key={index}

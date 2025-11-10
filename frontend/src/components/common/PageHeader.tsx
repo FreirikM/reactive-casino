@@ -77,29 +77,29 @@ export default function PageHeader() {
     return (
         <>
             <header className="sticky top-0 z-100 bg-black/50 backdrop-blur-[10px] border-b border-[#FFEB00]/30">
-                <div className="max-w-[1400px] mx-auto flex justify-between items-center px-6 py-4">
+                <div className="max-w-[1400px] mx-auto flex justify-between items-center px-3 sm:px-4 md:px-6 py-3 sm:py-4">
                     {/* Vasak pool */}
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
                         <div
                             className="cursor-pointer transition-opacity hover:opacity-80"
                             onClick={() => setMenuOpen(!menuOpen)}
                         >
-                            <div className="w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
-                            <div className="w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
-                            <div className="w-6 h-0.5 bg-[#FFEB00]"></div>
+                            <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
+                            <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
+                            <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00]"></div>
                         </div>
 
                         {isAuthenticated && (
                             <>
                                 <div
-                                    className="text-[2rem] text-[#FFEB00] cursor-pointer transition-all hover:invert flex items-center justify-center"
+                                    className="text-[1.5rem] sm:text-[2rem] text-[#FFEB00] cursor-pointer transition-all hover:invert flex items-center justify-center"
                                     onClick={() => navigate('/account-settings')}
                                     title="Account Settings"
                                 >
                                     <MdOutlineAccountCircle />
                                 </div>
 
-                                <div className="text-[#FFEB00] text-base font-medium hidden md:block">
+                                <div className="text-[#FFEB00] text-sm sm:text-base font-medium hidden md:block">
                                     Tere, <span className="text-white font-semibold">{user?.username || user?.first_name}!</span>
                                 </div>
                             </>
@@ -107,27 +107,27 @@ export default function PageHeader() {
                     </div>
 
                     {/* Parem pool */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
                         {isAuthenticated ? (
                             <>
                                 <div
-                                    className="flex items-center gap-2 bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg px-4 py-2 cursor-pointer hover:bg-black/80 transition-all"
+                                    className="flex items-center gap-1.5 sm:gap-2 bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 cursor-pointer hover:bg-black/80 transition-all"
                                     onClick={() => navigate('/talcoin-clicker')}
                                     title="Mine TalCoin lehele"
                                 >
                                     <img
                                         src="/images/TalCoin.png"
                                         alt="TalCoin"
-                                        className="w-8 h-8 object-contain"
+                                        className="w-6 h-6 sm:w-8 sm:h-8 object-contain"
                                     />
-                                    <span className="text-[#FFEB00] font-bold text-lg">
+                                    <span className="text-[#FFEB00] font-bold text-base sm:text-lg">
                                         {talCoinAmount.toLocaleString()}
                                     </span>
                                 </div>
 
                                 <div
                                     onClick={handleLogout}
-                                    className="text-2xl text-red-600 cursor-pointer transition-transform hover:scale-130 flex items-center justify-center"
+                                    className="text-xl sm:text-2xl text-red-600 cursor-pointer transition-transform hover:scale-130 flex items-center justify-center"
                                     title="Logi välja"
                                 >
                                     <GrLogout />

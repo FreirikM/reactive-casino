@@ -18,4 +18,5 @@ export interface ClickResponse extends TalcoinStats {
 export interface InitializeResponse {
     message: string
     initialized: boolean
+    stats?: TalcoinStats  // OPTIMEERITUD: Tagastab ka statistika
 }

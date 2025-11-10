@@ -113,38 +113,45 @@ export const getCachedStats = (): TalcoinStats | null => {
  * Static meetodid tähendavad, et me ei pea klassi instantsi looma
  */
 export class TalcoinApiService {
-    /**
-     * Initialiseeri kasutaja TalCoin andmed
-     *
-     * See meetod kontrollib, kas kasutajal on juba TalCoin andmed olemas.
-     * Kui ei ole, siis loob need. Peaks kutsuma kohe pärast sisselogimist.
-     *
-     * Mida see teeb backend'is?
-     * 1. Kontrollib, kas user_data tabelis on kasutaja rida
-     * 2. Kui ei ole, loob uue rea (talcoin: 0)
-     * 3. Kontrollib, kas user_talcoin_data tabelis on kasutaja rida
-     * 4. Kui ei ole, loob uue rea (level: 1, clicks: 0)
-     *
-     * @returns Promise<InitializeResponse> - Objekt koos initialized: true/false
-     * @throws Error kui API päring ebaõnnestub
-     */
-    static async initialize(): Promise<InitializeResponse> {
-        // Tee POST päring initialize endpointi
-        const response = await fetch(`${API_BASE_URL}/initialize`, {
-            method: 'POST',
-            headers: getAuthHeaders(),
-        })
+/**
+ * Initialiseeri kasutaja TalCoin andmed
+ *
+ * OPTIMEERITUD: Tagastab ka statistika, et vältida eraldi getStats päringut!
+ *
+ * Mida see teeb backend'is?
+ * 1. Kontrollib, kas user_data tabelis on kasutaja rida
+ * 2. Kui ei ole, loob uue rea (talcoin: 0)
+ * 3. Kontrollib, kas user_talcoin_data tabelis on kasutaja rida
+ * 4. Kui ei ole, loob uue rea (level: 1, clicks: 0)
+ * 5. Tagastab kohe ka statistika
+ *
+ * @returns Promise<InitializeResponse> - Objekt koos stats ja initialized
+ * @throws Error kui API päring ebaõnnestub
+ */
+static async initialize(): Promise<InitializeResponse> {
+    // Tee POST päring initialize endpointi
+    const response = await fetch(`${API_BASE_URL}/initialize`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+    })
 
-        // Kui serveri vastus ei ole OK (status 200-299), viska viga
-        if (!response.ok) {
-            const errorData = await response.json()
-            console.error('Initialize error:', errorData)
-            throw new Error(errorData.message || 'Failed to initialize TalCoin data')
-        }
-
-        // Tagasta serveri vastus (initialized: boolean)
-        return await response.json()
+    // Kui serveri vastus ei ole OK (status 200-299), viska viga
+    if (!response.ok) {
+        const errorData = await response.json()
+        console.error('Initialize error:', errorData)
+        throw new Error(errorData.message || 'Failed to initialize TalCoin data')
     }
+
+    const data = await response.json()
+    
+    // OPTIMEERITUD: Salvesta stats cache'sse kohe
+    if (data.stats) {
+        updateCache(data.stats.talCoinAmount)
+        updateStatsCache(data.stats)
+    }
+    
+    return data
+}
 
     /**
      * Hangi kasutaja TalCoin statistika
@@ -185,19 +192,12 @@ export class TalcoinApiService {
     }
 
     /**
-     * Tööttle mündi klikk
+     * Tööttle mündi klikk (PARANDATUD)
      *
-     * See on kõige sagedamini kutsutav meetod!
-     * Iga kord kui kasutaja klikib münti, kutsutakse seda.
-     *
-     * Mida see teeb?
-     * 1. Saadab POST päringu serverisse
-     * 2. Server:
-     *    - Suurendab overall_clicks +1
-     *    - Kontrollib, kas kasutaja jõudis uuele tasemele
-     *    - Suurendab talcoin kogust +1
-     *    - Tagastab uue statistika
-     * 3. Uuendab cache'd serveri vastusega
+     * PARANDUSED:
+     * 1. EI kasuta optimistlikke uuendusi (põhjustab vale arvestuse)
+     * 2. Ootab serveri vastust enne UI uuendust
+     * 3. Tagab täpse 1 klikk = 1 coin arvestuse
      *
      * @returns Promise<ClickResponse> - Uuendatud statistika + leveledUp boolean
      * @throws Error kui API päring ebaõnnestub
@@ -220,14 +220,12 @@ export class TalcoinApiService {
         const data = await response.json()
 
         /**
-         * OLULINE: Uuenda cache'd KOHE pärast serveri vastust!
-         *
-         * Nii on UI alati sünkroonis serveriga.
-         * Kui kasutaja läheb teisele lehele ja tuleb tagasi,
-         * näeme juba õigeid numbreid ilma uut päringut tegemata.
+         * Uuenda cache AINULT serveri kinnitatud andmetega
+         * See tagab, et UI näitab alati õigeid väärtusi
          */
-        updateCache(data.talCoinAmount)      // Uuenda TalCoin kogust
-        updateStatsCache(data)                // Uuenda kogu statistikat
+        updateCache(data.talCoinAmount)
+        updateStatsCache(data)
+        window.dispatchEvent(new Event('talcoin-update'))
 
         // Tagasta serveri vastus (sisaldab ka leveledUp: boolean)
         return data

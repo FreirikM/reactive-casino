@@ -79,32 +79,32 @@ export default function PlayerStatistics({ refreshTrigger }: PlayerStatisticsPro
      * Kuvab kõik statistika andmed ilusas grid'is
      */
     return (
-        <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-6 w-full">
-            <h3 className="text-xl font-bold text-[#FFEB00] mb-6">Mängija statistika</h3>
+        <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-4 sm:p-6 w-full">
+            <h3 className="text-lg sm:text-xl font-bold text-[#FFEB00] mb-4 sm:mb-6">Mängija statistika</h3>
 
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                 {/* Coin Level - praegune tase */}
-                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-4">
-                    <div className="text-sm text-white/70 mb-1">Coin Level</div>
-                    <div className="text-3xl font-bold text-[#FFEB00]">{playerStats.coinLevel}</div>
+                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-3 sm:p-4">
+                    <div className="text-xs sm:text-sm text-white/70 mb-1">Coin Level</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-[#FFEB00]">{playerStats.coinLevel}</div>
                 </div>
 
                 {/* Klikke järgmise tasemeni */}
-                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-4">
-                    <div className="text-sm text-white/70 mb-1">Klikke järgmise tasemeni</div>
-                    <div className="text-3xl font-bold text-white">{playerStats.clicksToNextLevel}</div>
+                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-3 sm:p-4">
+                    <div className="text-xs sm:text-sm text-white/70 mb-1 truncate">Klikke järgmiseni</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-white">{playerStats.clicksToNextLevel}</div>
                 </div>
 
                 {/* Kokku klikke - kogu aja jooksul */}
-                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-4">
-                    <div className="text-sm text-white/70 mb-1">Kokku klikke</div>
-                    <div className="text-3xl font-bold text-white">{playerStats.totalClicks}</div>
+                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-3 sm:p-4">
+                    <div className="text-xs sm:text-sm text-white/70 mb-1">Kokku klikke</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-white">{playerStats.totalClicks}</div>
                 </div>
 
                 {/* TalCoin kogus - peamine valuuta */}
-                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-4">
-                    <div className="text-sm text-white/70 mb-1">TalCoin kogus</div>
-                    <div className="text-3xl font-bold text-[#FFEB00]">{playerStats.talCoinAmount}</div>
+                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-3 sm:p-4">
+                    <div className="text-xs sm:text-sm text-white/70 mb-1">TalCoin kogus</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-[#FFEB00]">{playerStats.talCoinAmount}</div>
                 </div>
             </div>
         </div>

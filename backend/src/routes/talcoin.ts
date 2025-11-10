@@ -13,6 +13,7 @@ const router = express.Router()
 /**
  * POST /api/talcoin/initialize
  * Initsialiseerib kasutaja TalCoin andmed
+ * OPTIMEERITUD: Tagastab ka statistika, vältimaks eraldi getStats päringut
  */
 router.post('/initialize', authenticateUser, async (req, res) => {
     try {
@@ -21,7 +22,8 @@ router.post('/initialize', authenticateUser, async (req, res) => {
 
         res.status(200).json({
             message: 'TalCoin data initialized successfully',
-            initialized: result.initialized
+            initialized: result.initialized,
+            stats: result.stats  // OPTIMEERITUD: Lisa stats vastusesse
         })
     } catch (error: any) {
         console.error('TalCoin initialization error:', error)

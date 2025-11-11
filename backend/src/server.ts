@@ -48,7 +48,7 @@ const PORT = process.env.PORT || 4000
 app.use(cors({
     origin: [
       'http://localhost:3000',
-      'https://reactive-casino.vercel.app/'
+      'https://reactive-casino.vercel.app'
     ],
     credentials: true
   }));

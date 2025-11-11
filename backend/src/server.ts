@@ -46,9 +46,12 @@ const PORT = process.env.PORT || 4000
  * - credentials: Allow cookies and authorization headers to be sent
  */
 app.use(cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: [
+      'http://localhost:3000',
+      'https://reactive-casino.vercel.app/'
+    ],
     credentials: true
-}))
+  }));
 
 /**
  * JSON Body Parser Middleware

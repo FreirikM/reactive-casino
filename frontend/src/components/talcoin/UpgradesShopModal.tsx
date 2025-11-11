@@ -8,7 +8,6 @@
 import { useState, useEffect } from 'react'
 import { UpgradeWithUserData } from '@/types/upgrade.types'
 import { UpgradeApiService } from '@/services/upgrade.service'
-import { getCachedTalCoin } from '@/services/talcoin.service'
 
 interface UpgradesShopModalProps {
     isOpen: boolean

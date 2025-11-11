@@ -12,6 +12,8 @@ export default defineConfig({
     },
     server: {
         port: 3000,
+        // Note: Proxy is only used in local development
+        // In production (Vercel), the frontend will make direct requests to VITE_API_URL
         proxy: {
             '/api': {
                 target: 'http://localhost:4000',

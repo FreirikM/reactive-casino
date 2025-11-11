@@ -43,7 +43,7 @@ export default function AccountData() {
         try {
             const token = localStorage.getItem('access_token')
 
-            const response = await fetch('http://localhost:4000/api/user/update', {
+            const response = await fetch(`${import.meta.env.VITE_API_URL}/api/user/update`, {
                 method: 'PUT',
                 headers: {
                     'Authorization': `Bearer ${token}`,

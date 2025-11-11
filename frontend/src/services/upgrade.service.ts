@@ -4,7 +4,14 @@
 
 import { UpgradeWithUserData, UserUpgrade, PurchaseUpgradeResponse, UserUpgradesStats } from '@/types/upgrade.types'
 
-const API_BASE_URL = 'http://localhost:4000/api/talcoin/upgrades'
+/**
+ * API baasiURL - kõik Upgrade endpointid algavad sellega
+ *
+ * Kasutab environment variable'it:
+ * - Development (localhost): http://localhost:4000
+ * - Production (Vercel): https://reactive-casino-backend.onrender.com
+ */
+const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/talcoin/upgrades`
 
 const getAuthHeaders = (): HeadersInit => {
     const token = localStorage.getItem('access_token')

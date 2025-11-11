@@ -50,7 +50,7 @@ export default function PageHeader() {
             const token = localStorage.getItem('access_token')
 
             if (token) {
-                await fetch('http://localhost:4000/api/user/logout', {
+                await fetch(`${import.meta.env.VITE_API_URL}/api/user/logout`, {
                     method: 'POST',
                     headers: {
                         'Authorization': `Bearer ${token}`,

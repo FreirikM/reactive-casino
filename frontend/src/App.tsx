@@ -1,5 +1,4 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import Admin from './pages/Admin.tsx'
 import Blackjack from './pages/Blackjack'
 import Rulett from './pages/Rulett'
 import Slots from './pages/Slots'
@@ -22,7 +21,6 @@ function App() {
                 <Route path="/account-settings" element={<AccountSettings />} />
                 <Route path="/talcoin-clicker" element={<TalCoin />} />
                 <Route path="/leaderboard" element={<Leaderboard />} />
-                <Route path="/Admin" element={<Admin />} />
             </Routes>
         </BrowserRouter>
     )

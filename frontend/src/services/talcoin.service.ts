@@ -17,9 +17,13 @@ import {TalcoinStats, ClickResponse, InitializeResponse, SlotsGameResponse} from
 
 /**
  * API baasiURL - kõik TalCoin endpointid algavad sellega
- * Näiteks: http://localhost:4000/api/talcoin/stats
+ *
+ * Kasutab environment variable'it:
+ * - Development (localhost): http://localhost:4000
+ * - Production (Vercel): https://reactive-casino-backend.onrender.com
  */
-const API_BASE_URL = 'http://localhost:4000/api/talcoin'
+const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/talcoin`
+const SLOTS_API_URL = `${import.meta.env.VITE_API_URL}/api/slots`
 
 /**
  * localStorage võtmed
@@ -252,7 +256,7 @@ static async initialize(): Promise<InitializeResponse> {
         }
 
         // Send POST request to NEW slots endpoint
-        const response = await fetch('http://localhost:4000/api/slots/play', {
+        const response = await fetch(`${SLOTS_API_URL}/play`, {
             method: 'POST',
             headers: getAuthHeaders(),
             body: JSON.stringify({ betAmount })

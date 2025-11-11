@@ -5,7 +5,6 @@ import PlayerStatistics from "@/components/talcoin/PlayerStatistics.tsx"
 import ClickableCoin from "@/components/talcoin/ClickableCoin.tsx"
 import ActiveUpgrades from "@/components/talcoin/ActiveUpgrades.tsx"
 import UpgradesShopModal from "@/components/talcoin/UpgradesShopModal.tsx"
-import { TalcoinApiService } from "@/services/talcoin.service"
 import { getCachedStats } from "@/services/talcoin.service"
 
 export default function TalCoin() {
@@ -17,9 +16,6 @@ export default function TalCoin() {
     useEffect(() => {
         const initializeTalCoin = async () => {
             try {
-                // OPTIMEERITUD: Ainult üks API kutse!
-                // Initialize tagastab nüüd ka stats, ei vaja eraldi getStats kutsumist
-                const data = await TalcoinApiService.initialize()
                 
                 // Get user level from cache
                 const stats = getCachedStats()

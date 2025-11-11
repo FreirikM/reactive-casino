@@ -1,56 +1,245 @@
+/**
+ * Slots Info Nupp Komponent
+ * 
+ * Kuvab kollase küsimärgi nupu, mis avab modaalse info akna.
+ * Modaal sisaldab detailset infot slots mängu kohta:
+ * - Mängureeglid ja juhised
+ * - Võidukombinatsioonid koos tõenäosustega
+ * - RTP statistikat
+ * - Kasulikke näpunäiteid
+ */
+
 import { useState } from "react";
 
-type SlotsInfoButtonProps = {
-    title?: string;
-    content?: string;
-};
-
-export default function SlotsInfoButton({ title, content }: SlotsInfoButtonProps = {}) {
+export default function SlotsInfoButton() {
+    // Hoiab modaali seisundit (avatud/suletud)
     const [open, setOpen] = useState(false);
 
     return (
         <>
-            {/* Info-nupp paremas ülanurgas, rohkem allpool */}
+            {/* Info-nupp paremas ülanurgas - kollane küsimärk */}
             <button
                 onClick={() => setOpen(true)}
-                className="fixed top-36 right-6 z-50 bg-yellow-400 text-black w-10 h-10 rounded-full
-             flex items-center justify-center text-2xl font-bold hover:scale-110 transition-transform shadow-lg"
-                title={title || "Kuidas mängida Slotse"}
+                className="fixed top-36 right-6 z-50 bg-yellow-400 text-black w-12 h-12 rounded-full
+                    flex items-center justify-center text-2xl font-bold hover:scale-110 transition-transform 
+                    shadow-lg hover:shadow-yellow-400/50"
+                title="Kuidas mängida Slotse"
             >
-                i
+                ?
             </button>
 
-            {/* taust ja sisu */}
+            {/* Modaalaken - ilmub ainult kui open === true */}
             {open && (
                 <div
-                    className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50"
-                    onClick={() => setOpen(false)}
+                    className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[9999] p-4 pt-24"
+                    onClick={() => setOpen(false)} // Sulge modaal kui klikitakse taustale
                 >
+                    {/* Modaali sisu konteiner - pt-24 tagab, et see ei lähe header'i alla */}
                     <div
-                        className="relative bg-gray-900 border border-yellow-500/40 rounded-2xl shadow-xl p-8 max-w-lg w-[90%] text-white"
-                        onClick={(e) => e.stopPropagation()}
+                        className="relative bg-gradient-to-b from-gray-900 to-gray-800 border-2 border-yellow-500/50 
+                            rounded-2xl shadow-2xl max-w-3xl w-full max-h-[calc(100vh-120px)] overflow-y-auto text-white"
+                        onClick={(e) => e.stopPropagation()} // Takista modaali sulgemist kui klikitakse modaali sisule
                     >
-                        {/* Sulgemisnupp */}
-                        <button
-                            onClick={() => setOpen(false)}
-                            className="absolute top-3 right-4 text-yellow-400 text-2xl hover:text-white transition-colors"
-                        >
-                            ✖
-                        </button>
+                        {/* Modaali päis - sticky, et jääks nähtavaks keerimisel */}
+                        <div className="sticky top-0 bg-gradient-to-r from-gray-900 to-gray-800 border-b border-yellow-500/30 p-6 z-10">
+                            <button
+                                onClick={() => setOpen(false)}
+                                className="absolute top-4 right-4 text-yellow-400 text-3xl hover:text-white 
+                                    transition-colors hover:rotate-90 duration-300"
+                            >
+                                ✖
+                            </button>
+                            <h2 className="text-3xl font-bold text-yellow-400 mb-2">
+                                🎰 Kuidas mängida Slotse
+                            </h2>
+                            <p className="text-gray-400 text-sm">
+                                Õnnemäng koos õiglase võiduvõimalusega
+                            </p>
+                        </div>
 
-                        <h2 className="text-2xl font-bold text-yellow-400 mb-4">
-                            {title || "Kuidas mängida Slotse 🎰"}
-                        </h2>
+                        {/* Content */}
+                        <div className="p-6 space-y-6">
+                            {/* How to Play */}
+                            <section>
+                                <h3 className="text-xl font-bold text-yellow-400 mb-3 flex items-center gap-2">
+                                    <span>🎮</span> Kuidas mängida
+                                </h3>
+                                <ol className="space-y-2 text-gray-200">
+                                    <li className="flex gap-2">
+                                        <span className="text-yellow-400 font-bold">1.</span>
+                                        <span>Vali <span className="text-yellow-400 font-semibold">panus</span> alt (5, 10, 20, 50, 100, 1000 TalCoini)</span>
+                                    </li>
+                                    <li className="flex gap-2">
+                                        <span className="text-yellow-400 font-bold">2.</span>
+                                        <span>Vajuta <span className="text-yellow-400 font-semibold">kang</span> või kasuta Auto Spin</span>
+                                    </li>
+                                    <li className="flex gap-2">
+                                        <span className="text-yellow-400 font-bold">3.</span>
+                                        <span>Vaata tulemust - <span className="text-green-400">võidusümbolid alguses</span> = võit!</span>
+                                    </li>
+                                </ol>
+                            </section>
 
-                        <p className="text-gray-200 mb-3">
-                            {content || "Slots on lihtne õnnemäng, kus eesmärk on saada mitu sama sümbolit järjest."}
-                        </p>
-                        <p className="text-gray-200 mb-3">
-                            Vajuta <span className="text-yellow-400 font-semibold">"Spin"</span> nuppu, et keerutada rullikuid.
-                        </p>
-                        <p className="text-gray-200 mb-3">
-                            Kui kõik kolm sümbolit sobivad kokku, võidad suure auhinna!
-                        </p>
+                            {/* Võidukombinatsioone - kõik võimalikud tulemused koos tõenäosustega */}
+                            <section className="bg-gray-800/50 rounded-xl p-4 border border-yellow-500/20">
+                                <h3 className="text-xl font-bold text-yellow-400 mb-4 flex items-center gap-2">
+                                    <span>🏆</span> Võidukombinatsioonid
+                                </h3>
+                                
+                                <div className="space-y-3">
+                                    {/* Jackpot - parim võimalik tulemus (10x) */}
+                                    <div className="bg-gradient-to-r from-yellow-900/30 to-transparent p-3 rounded-lg border border-yellow-500/30">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <div className="text-2xl">💎💎💎💎💎</div>
+                                            <div className="text-right">
+                                                <div className="text-yellow-400 font-bold text-lg">10x JACKPOT!</div>
+                                                <div className="text-gray-400 text-xs">1.5% võimalus</div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-300 text-sm">Kõik 5 sümbolit samad</p>
+                                    </div>
+
+                                    {/* Suur Võit - esimesed 4 sümbolit samad (5x) */}
+                                    <div className="bg-gradient-to-r from-orange-900/30 to-transparent p-3 rounded-lg border border-orange-500/30">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <div className="text-2xl">🍒🍒🍒🍒⭐</div>
+                                            <div className="text-right">
+                                                <div className="text-orange-400 font-bold text-lg">5x Suur võit</div>
+                                                <div className="text-gray-400 text-xs">2.5% võimalus</div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-300 text-sm">Esimesed 4 sümbolit samad</p>
+                                    </div>
+
+                                    {/* Hea Võit - esimesed 3 sümbolit samad (3x) */}
+                                    <div className="bg-gradient-to-r from-green-900/30 to-transparent p-3 rounded-lg border border-green-500/30">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <div className="text-2xl">⭐⭐⭐🍉🍋</div>
+                                            <div className="text-right">
+                                                <div className="text-green-400 font-bold text-lg">3x Hea võit</div>
+                                                <div className="text-gray-400 text-xs">4% võimalus</div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-300 text-sm">Esimesed 3 sümbolit samad</p>
+                                    </div>
+
+                                    {/* Keskmine Võit - 3 sümbolit hajali (2x) */}
+                                    <div className="bg-gradient-to-r from-blue-900/30 to-transparent p-3 rounded-lg border border-blue-500/30">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <div className="text-2xl">🍋⭐🍋🍋💎</div>
+                                            <div className="text-right">
+                                                <div className="text-blue-400 font-bold text-lg">2x Keskmine võit</div>
+                                                <div className="text-gray-400 text-xs">9% võimalus</div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-300 text-sm">3 sümbolit kokku (hajali)</p>
+                                    </div>
+
+                                    {/* Väike Võit - esimesed 2 sümbolit samad (1.5x) */}
+                                    <div className="bg-gradient-to-r from-purple-900/30 to-transparent p-3 rounded-lg border border-purple-500/30">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <div className="text-2xl">💎💎🍉⭐🍒</div>
+                                            <div className="text-right">
+                                                <div className="text-purple-400 font-bold text-lg">1.5x Väike võit</div>
+                                                <div className="text-gray-400 text-xs">27% võimalus</div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-300 text-sm">Esimesed 2 sümbolit samad</p>
+                                    </div>
+
+                                    {/* Kaotus - esimesed 2 sümbolit erinevad (0x) */}
+                                    <div className="bg-gradient-to-r from-red-900/30 to-transparent p-3 rounded-lg border border-red-500/30">
+                                        <div className="flex items-center justify-between mb-1">
+                                            <div className="text-2xl">🍒🍋🍉⭐💎</div>
+                                            <div className="text-right">
+                                                <div className="text-red-400 font-bold text-lg">0x Kaotus</div>
+                                                <div className="text-gray-400 text-xs">56% võimalus</div>
+                                            </div>
+                                        </div>
+                                        <p className="text-gray-300 text-sm">Esimesed 2 sümbolit erinevad</p>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* Peamine reegel - lihtne meeldetuletus */}
+                            <section className="bg-gradient-to-r from-yellow-900/20 to-yellow-800/20 rounded-xl p-4 border-2 border-yellow-500/50">
+                                <h3 className="text-xl font-bold text-yellow-400 mb-2 flex items-center gap-2">
+                                    <span>💡</span> Peamine reegel
+                                </h3>
+                                <p className="text-gray-200 text-lg">
+                                    Vaata <span className="text-yellow-400 font-bold">esimesi sümboleid</span>!
+                                </p>
+                                <ul className="mt-2 space-y-1 text-gray-300">
+                                    <li>✅ Esimesed 2 samad → <span className="text-green-400">Võit!</span></li>
+                                    <li>❌ Esimesed 2 erinevad → <span className="text-red-400">Kaotus</span></li>
+                                </ul>
+                            </section>
+
+                            {/* Statistika - üldised numbrid mängu kohta */}
+                            <section>
+                                <h3 className="text-xl font-bold text-yellow-400 mb-3 flex items-center gap-2">
+                                    <span>📊</span> Statistika
+                                </h3>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+                                        <div className="text-2xl font-bold text-green-400">44%</div>
+                                        <div className="text-gray-400 text-sm">Võiduvõimalus</div>
+                                    </div>
+                                    <div className="bg-gray-800/50 rounded-lg p-3 border border-gray-700">
+                                        <div className="text-2xl font-bold text-yellow-400">98%</div>
+                                        <div className="text-gray-400 text-sm">RTP (tagastus)</div>
+                                    </div>
+                                </div>
+                                <p className="text-gray-400 text-sm mt-3">
+                                    RTP = Return to Player. Keskmiselt saad tagasi 98 TalCoini iga 100 TalCoini panuse kohta (pikaajalises plaanis).
+                                </p>
+                            </section>
+
+                            {/* Näpunäited - kasulikud soovitused mängijatele */}
+                            <section>
+                                <h3 className="text-xl font-bold text-yellow-400 mb-3 flex items-center gap-2">
+                                    <span>💰</span> Näpunäited
+                                </h3>
+                                <ul className="space-y-2 text-gray-300">
+                                    <li className="flex gap-2">
+                                        <span className="text-yellow-400">•</span>
+                                        <span>Alusta väiksema panusega, et saada aru mängu rütmist</span>
+                                    </li>
+                                    <li className="flex gap-2">
+                                        <span className="text-yellow-400">•</span>
+                                        <span>Auto Spin on mugav, aga jälgi oma saldot!</span>
+                                    </li>
+                                    <li className="flex gap-2">
+                                        <span className="text-yellow-400">•</span>
+                                        <span>Ära unusta - see on õnnemäng, võidud ei ole garanteeritud</span>
+                                    </li>
+                                    <li className="flex gap-2">
+                                        <span className="text-yellow-400">•</span>
+                                        <span>Mängi vastutustundlikult ja naudi protsessi!</span>
+                                    </li>
+                                </ul>
+                            </section>
+
+                            {/* Sümbolid - kõik mängus kasutatavad emojid */}
+                            <section className="text-center">
+                                <h3 className="text-xl font-bold text-yellow-400 mb-3">🎨 Sümbolid</h3>
+                                <div className="flex justify-center gap-4 text-4xl">
+                                    <span title="Kirsid">🍒</span>
+                                    <span title="Sidrun">🍋</span>
+                                    <span title="Arbuus">🍉</span>
+                                    <span title="Täht">⭐</span>
+                                    <span title="Teemant">💎</span>
+                                    <span title="Seitse">7️⃣</span>
+                                </div>
+                            </section>
+                        </div>
+
+                        {/* Jalus - lõplik sõnum õigluse kohta */}
+                        <div className="bg-gray-900/50 border-t border-yellow-500/30 p-4 text-center">
+                            <p className="text-gray-400 text-sm">
+                                Kõik võidud ja kaotused on õiglaselt arvutatud serveris. Edu mängides! 🎰
+                            </p>
+                        </div>
                     </div>
                 </div>
             )}

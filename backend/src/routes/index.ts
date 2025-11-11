@@ -4,6 +4,7 @@ import authRoutes from './auth.js'
 import userRoutes from './user.js'
 import talcoinRoutes from './talcoin.js'
 import upgradesRoutes from './upgrades.js'
+import slotsRoutes from './slots.js'
 
 const router = express.Router()
 
@@ -29,5 +30,8 @@ router.use('/talcoin', talcoinRoutes)
 
 // Upgrades routes (nested under talcoin)
 router.use('/talcoin/upgrades', upgradesRoutes)
+
+// Slots game routes
+router.use('/slots', slotsRoutes)
 
 export default router

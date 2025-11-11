@@ -13,7 +13,7 @@
  * - UI värskendub koheselt, isegi kui server on aeglane
  */
 
-import {TalcoinStats, ClickResponse, InitializeResponse} from '../types/talcoin.types'
+import {TalcoinStats, ClickResponse, InitializeResponse, SlotsGameResponse} from '../types/talcoin.types'
 
 /**
  * API baasiURL - kõik TalCoin endpointid algavad sellega
@@ -230,6 +230,56 @@ static async initialize(): Promise<InitializeResponse> {
         // Tagasta serveri vastus (sisaldab ka leveledUp: boolean)
         return data
     }
+
+    /**
+     * Play slots game - SECURE BACKEND IMPLEMENTATION
+     * 
+     * Sends bet amount to backend, which:
+     * - Validates user has enough talcoins
+     * - Generates random slot results (cannot be manipulated)
+     * - Calculates winnings
+     * - Updates user balance
+     * - Returns results
+     * 
+     * @param betAmount - Amount to bet (must be positive)
+     * @returns Promise<SlotsGameResponse> - Game results and new balance
+     * @throws Error if API request fails
+     */
+    static async playSlots(betAmount: number): Promise<SlotsGameResponse> {
+        // Validate bet amount client-side (backend will validate again)
+        if (betAmount <= 0) {
+            throw new Error('Bet amount must be positive')
+        }
+
+        // Send POST request to NEW slots endpoint
+        const response = await fetch('http://localhost:4000/api/slots/play', {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ betAmount })
+        })
+
+        // Check if request succeeded
+        if (!response.ok) {
+            const errorData = await response.json()
+            console.error('Slots game error:', errorData)
+            throw new Error(errorData.message || 'Failed to play slots game')
+        }
+
+        // Parse response
+        const data = await response.json()
+
+        /**
+         * Update cache with new balance from backend
+         * This ensures UI shows the correct balance immediately
+         */
+        if (data.newBalance !== undefined) {
+            updateCache(data.newBalance)
+            // Dispatch event so other components can update
+            window.dispatchEvent(new Event('talcoin-update'))
+        }
+
+        return data
+    }
 }
 
 /**
@@ -247,7 +297,11 @@ static async initialize(): Promise<InitializeResponse> {
  *      // Näita tase üles sõnumit!
  *    }
  *
- * 4. Cache'ist lugemine (PageHeader.tsx):
+ * 4. Slots mäng (SlotMachine.tsx):
+ *    const result = await TalcoinApiService.playSlots(100)
+ *    // result sisaldab: reels, winnings, newBalance, message, winType
+ *
+ * 5. Cache'ist lugemine (PageHeader.tsx):
  *    const amount = getCachedTalCoin()
  *    const stats = getCachedStats()
  */

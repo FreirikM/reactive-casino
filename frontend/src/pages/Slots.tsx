@@ -34,11 +34,7 @@ export default function Slots() {
                 {/* 🔹 Õnneratta ja info nupud */}
                 <div className="flex flex-col items-center gap-4 mt-8">
                     <LuckyWheelButton />
-                    <SlotsInfoButton
-                        title="Kuidas mängida Slotse 🎰"
-                        content={`Slotid on lihtsad: vali panus, tõmba kangi ja oota, et kolm ühesugust sümbolit ilmuksid.\n
-                        Kui kõik kolm sobivad kokku, võidad suure auhinna!`}
-                    />
+                    <SlotsInfoButton />
                 </div>
             </div>
 

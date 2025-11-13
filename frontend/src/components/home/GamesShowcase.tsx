@@ -64,7 +64,7 @@ export default function GamesShowcase() {
             reverse: false
         },
         {
-            image: "/images/Roulette_header_2750x1600_jsg1ap.jpg",
+            image: "/images/Roulette.png",
             title: "Rulett",
             description: "Meeldib võtta natuke suuremaid riske? Tunned ennast õnnelikuna ja loodad saatusele? Tule keeruta meie õnneratast ja saa teada, kas su vaist räägib tõtt!",
             reverse: true

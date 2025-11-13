@@ -19,12 +19,12 @@ export default function AccountSettings() {
                 <div className="relative z-10">
                     <PageHeader />
 
-                    <div className="max-w-[1400px] mx-auto px-6 py-8">
-                        <h2 className="text-3xl font-bold mb-8 text-[#FFEB00]">
+                    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+                        <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-[#FFEB00]">
                             Konto seaded
                         </h2>
 
-                        <div className="grid gap-8">
+                        <div className="grid gap-6 sm:gap-8">
                             <AccountData />
                         </div>
                     </div>

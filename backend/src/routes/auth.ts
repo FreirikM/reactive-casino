@@ -52,7 +52,8 @@ router.post('/register', async (req, res) => {
             })
         }
 
-        // Create auth user in Supabase Auth
+        // Create auth user in Supabase Auth using admin API
+        // This uses service_role and doesn't create a session
         const { data: authData, error: authError } = await supabase.auth.admin.createUser({
             email: email,
             password: password,
@@ -63,7 +64,8 @@ router.post('/register', async (req, res) => {
             throw authError
         }
 
-        // Insert user data into users table
+        // IMPORTANT: Ensure we're using service role for insert (no session contamination)
+        // The admin.createUser doesn't create a session, so this should work
         const { data: userData, error: userError } = await supabase
             .from('users')
             .insert([
@@ -117,6 +119,7 @@ router.post('/login', async (req, res) => {
         }
 
         // Sign in with Supabase Auth
+        // With persistSession: false, this creates a temporary session that doesn't persist
         const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
             email: email,
             password: password
@@ -129,7 +132,7 @@ router.post('/login', async (req, res) => {
             })
         }
 
-        // Update last_login timestamp
+        // Update last_login timestamp using service_role
         const { error: updateError } = await supabase
             .from('users')
             .update({ last_login: new Date().toISOString() })
@@ -139,7 +142,7 @@ router.post('/login', async (req, res) => {
             console.error('Error updating last_login:', updateError)
         }
 
-        // Get user data from users table
+        // Get user data from users table using service_role
         const { data: userData, error: userError } = await supabase
             .from('users')
             .select('id, username, first_name, last_name, email, phone_number, created_at, last_login')

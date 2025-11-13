@@ -169,3 +169,24 @@ button, .button {
     background-size: 200% 200%;
     animation: gradient-x 3s ease infinite;
 }
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(255, 235, 0, 0.6), 0 0 40px rgba(255, 235, 0, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(255, 235, 0, 0.9), 0 0 80px rgba(255, 235, 0, 0.7);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+

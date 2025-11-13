@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Blackjack from './pages/Blackjack'
-import Rulett from './pages/Rulett'
+import Rulett from './pages/roulette'
 import Slots from './pages/Slots'
 import Dashboard from './pages/Dashboard'
 import Leaderboard from "@/pages/Leaderboard";
@@ -15,7 +15,7 @@ function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/home" element={<Home />} />
                 <Route path="/blackjack" element={<Blackjack />} />
-                <Route path="/rulett" element={<Rulett />} />
+                <Route path="/roulette" element={<Rulett />} />
                 <Route path="/slots" element={<Slots />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/account-settings" element={<AccountSettings />} />

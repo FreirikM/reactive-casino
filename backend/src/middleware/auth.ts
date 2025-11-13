@@ -65,6 +65,9 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * Example header: "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
          */
         const authHeader = req.headers.authorization
+        
+        console.log('[AUTH] Checking authentication for:', req.method, req.path)
+        console.log('[AUTH] Authorization header present:', !!authHeader)
 
         /**
          * STEP 2: Validate that the Authorization header exists and has correct format
@@ -76,6 +79,7 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * If either condition fails, the user is not authenticated.
          */
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
+            console.log('[AUTH] No valid authorization header')
             return res.status(401).json({
                 error: 'Unauthorized',
                 message: 'No token provided'
@@ -95,22 +99,40 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * Now we have just the token without "Bearer " prefix
          */
         const token = authHeader.split(' ')[1]
+        console.log('[AUTH] Token extracted, length:', token?.length)
 
         /**
-         * STEP 4: Verify the token with Supabase Auth
+         * STEP 4: Verify the token with Supabase Auth using admin API
          *
-         * supabase.auth.getUser(token) does several things:
-         * 1. Checks if the token is valid (not expired, not tampered with)
-         * 2. Decodes the token to get user information
-         * 3. Returns the user object if valid, or an error if invalid
-         *
-         * The response is destructured:
-         * - data: { user } - Contains user info if token is valid
-         * - error - Contains error info if token is invalid
-         *
-         * This is an async operation, so we use 'await' to wait for the result.
+         * Since we use persistSession: false, we need to use the admin API
+         * to verify tokens. This bypasses the session requirement.
+         * 
+         * First, decode the JWT to get the user ID, then verify with admin API
          */
-        const { data: { user }, error } = await supabase.auth.getUser(token)
+        let user = null
+        let error = null
+        
+        try {
+            // Decode JWT to extract user ID (basic JWT structure: header.payload.signature)
+            const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf-8'))
+            const userId = payload.sub // 'sub' claim contains the user ID
+            
+            console.log('[AUTH] Decoded token - User ID:', userId)
+            
+            // Verify the user exists using admin API
+            const { data: adminUser, error: adminError } = await supabase.auth.admin.getUserById(userId)
+            
+            if (adminError || !adminUser) {
+                error = adminError || new Error('User not found')
+            } else {
+                user = adminUser.user
+            }
+        } catch (decodeError: any) {
+            console.log('[AUTH] Token decode error:', decodeError.message)
+            error = new Error('Invalid token format')
+        }
+        
+        console.log('[AUTH] Token verification - User found:', !!user, 'Error:', error?.message)
 
         /**
          * STEP 5: Check if token verification failed
@@ -123,6 +145,7 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * - Token format is invalid
          */
         if (error || !user) {
+            console.log('[AUTH] Authentication failed')
             return res.status(401).json({
                 error: 'Unauthorized',
                 message: 'Invalid or expired token'

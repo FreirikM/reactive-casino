@@ -65,9 +65,6 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * Example header: "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
          */
         const authHeader = req.headers.authorization
-        
-        console.log('[AUTH] Checking authentication for:', req.method, req.path)
-        console.log('[AUTH] Authorization header present:', !!authHeader)
 
         /**
          * STEP 2: Validate that the Authorization header exists and has correct format
@@ -79,7 +76,6 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * If either condition fails, the user is not authenticated.
          */
         if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            console.log('[AUTH] No valid authorization header')
             return res.status(401).json({
                 error: 'Unauthorized',
                 message: 'No token provided'
@@ -99,7 +95,6 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * Now we have just the token without "Bearer " prefix
          */
         const token = authHeader.split(' ')[1]
-        console.log('[AUTH] Token extracted, length:', token?.length)
 
         /**
          * STEP 4: Verify the token with Supabase Auth using admin API
@@ -117,8 +112,6 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
             const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf-8'))
             const userId = payload.sub // 'sub' claim contains the user ID
             
-            console.log('[AUTH] Decoded token - User ID:', userId)
-            
             // Verify the user exists using admin API
             const { data: adminUser, error: adminError } = await supabase.auth.admin.getUserById(userId)
             
@@ -128,11 +121,8 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
                 user = adminUser.user
             }
         } catch (decodeError: any) {
-            console.log('[AUTH] Token decode error:', decodeError.message)
             error = new Error('Invalid token format')
         }
-        
-        console.log('[AUTH] Token verification - User found:', !!user, 'Error:', error?.message)
 
         /**
          * STEP 5: Check if token verification failed
@@ -145,7 +135,6 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * - Token format is invalid
          */
         if (error || !user) {
-            console.log('[AUTH] Authentication failed')
             return res.status(401).json({
                 error: 'Unauthorized',
                 message: 'Invalid or expired token'

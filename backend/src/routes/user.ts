@@ -239,12 +239,10 @@ router.put('/change-password', authenticateUser, async (req, res) => {
 // Delete user account (protected route)
 router.delete('/delete', authenticateUser, async (req, res) => {
     try {
-        console.log('DELETE /api/user/delete - User authenticated:', req.user?.id)
         const { username, password } = req.body
 
         // Validate required fields
         if (!username || !password) {
-            console.log('DELETE validation failed - missing fields')
             return res.status(400).json({
                 error: 'Kasutajanimi ja parool on kohustuslikud'
             })

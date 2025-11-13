@@ -412,8 +412,6 @@ function DeleteAccount() {
 
         try {
             const token = localStorage.getItem('access_token')
-            console.log('[DELETE] Token from localStorage:', token ? `${token.substring(0, 20)}...` : 'null')
-            console.log('[DELETE] API URL:', import.meta.env.VITE_API_URL)
 
             const response = await fetch(`${import.meta.env.VITE_API_URL}/api/user/delete`, {
                 method: 'DELETE',
@@ -426,8 +424,6 @@ function DeleteAccount() {
                     password: confirmPassword,
                 })
             })
-            
-            console.log('[DELETE] Response status:', response.status)
 
             const data = await response.json()
 

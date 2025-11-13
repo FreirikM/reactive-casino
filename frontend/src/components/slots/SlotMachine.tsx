@@ -28,6 +28,8 @@ export default function SlotMachine() {
     const [autoSpin, setAutoSpin] = useState(false); // Kas Auto Spin on aktiivne
     const [loading, setLoading] = useState(true); // Kas andmed laetakse
     const autoSpinRef = useRef<NodeJS.Timeout | null>(null); // Viide Auto Spin taimeril
+    const [winStreak, setWinStreak] = useState(0); // Võitude jada (sessiooni põhine)
+    const [totalWins, setTotalWins] = useState(0); // Kokku võite selles sessioonis
 
     // Laadi kasutaja TalCoini saldo kui komponent laetakse (mount)
     useEffect(() => {
@@ -62,6 +64,53 @@ export default function SlotMachine() {
         // Cleanup: eemalda listener kui komponent eemaldatakse (unmount)
         return () => window.removeEventListener('talcoin-update', handleTalcoinUpdate);
     }, []); // Tühi array [] = käivita ainult korra komponendi laadimisel
+
+    /**
+     * Lõpeta spin - küsi tulemust serverist ja kuva see
+     * 
+     * Server arvutab:
+     * - Kas võitsid või kaotasid
+     * - Kui palju võitsid
+     * - Uue saldo
+     * - Rullikute sümbolid mis vastavad tulemusele
+     */
+    const finalizeSpin = async () => {
+        try {
+            // Küsi tulemust serverist (TURVALISELT - server kontrollib kõike)
+            const result = await TalcoinApiService.playSlots(bet!);
+
+            // Kuva serveri genereeritud tulemused
+            setReels(result.reels); // Rullikute sümbolid
+            setTalCoins(result.newBalance); // Uus saldo
+            setMessage(result.message); // Võidu/kaotuse sõnum
+
+            // Kui võitsid, käivita võidu efekt ja uuenda statistikat
+            if (result.winType !== 'loss') {
+                setWinEffect(true);
+                setWinStreak(prev => prev + 1);
+                setTotalWins(prev => prev + 1);
+                setTimeout(() => setWinEffect(false), 2000); // Efekt kestab 2 sekundit
+            } else {
+                setWinStreak(0); // Nullita jada kui kaotad
+            }
+
+            setSpinning(false); // Lõpeta keerutamine
+        } catch (error: any) {
+            // Kui tekkis viga (nt. internetiühendus katkes)
+            console.error("Slots game error:", error);
+            setMessage(`❌ Viga: ${error.message}`);
+            setSpinning(false);
+            setAutoSpin(false); // Peata Auto Spin
+            
+            // Värskenda saldot juhuks kui midagi läks valesti
+            try {
+                const stats = await TalcoinApiService.getStats();
+                setTalCoins(stats.talCoinAmount);
+            } catch (refreshError) {
+                console.error("Failed to refresh balance:", refreshError);
+            }
+        }
+    };
 
     /**
      * Spin funktsioon - käivitab ühe mänguvooru
@@ -108,49 +157,6 @@ export default function SlotMachine() {
     };
 
     /**
-     * Lõpeta spin - küsi tulemust serverist ja kuva see
-     * 
-     * Server arvutab:
-     * - Kas võitsid või kaotasid
-     * - Kui palju võitsid
-     * - Uue saldo
-     * - Rullikute sümbolid mis vastavad tulemusele
-     */
-    const finalizeSpin = async () => {
-        try {
-            // Küsi tulemust serverist (TURVALISELT - server kontrollib kõike)
-            const result = await TalcoinApiService.playSlots(bet!);
-
-            // Kuva serveri genereeritud tulemused
-            setReels(result.reels); // Rullikute sümbolid
-            setTalCoins(result.newBalance); // Uus saldo
-            setMessage(result.message); // Võidu/kaotuse sõnum
-
-            // Kui võitsid, käivita võidu efekt
-            if (result.winType !== 'loss') {
-                setWinEffect(true);
-                setTimeout(() => setWinEffect(false), 2000); // Efekt kestab 2 sekundit
-            }
-
-            setSpinning(false); // Lõpeta keerutamine
-        } catch (error: any) {
-            // Kui tekkis viga (nt. internetiühendus katkes)
-            console.error("Slots game error:", error);
-            setMessage(`❌ Viga: ${error.message}`);
-            setSpinning(false);
-            setAutoSpin(false); // Peata Auto Spin
-            
-            // Värskenda saldot juhuks kui midagi läks valesti
-            try {
-                const stats = await TalcoinApiService.getStats();
-                setTalCoins(stats.talCoinAmount);
-            } catch (refreshError) {
-                console.error("Failed to refresh balance:", refreshError);
-            }
-        }
-    };
-
-    /**
      * Panu valik - määrab kui palju TalCoini panused
      */
     const handleBet = (amount: number) => {
@@ -192,6 +198,35 @@ export default function SlotMachine() {
         };
     }, [autoSpin, spinning, talCoins, bet]); // Jälgi neid muutujaid
 
+    // Klaviatuuri kiirklahvid (Space = spin, A = auto spin)
+    useEffect(() => {
+        const handleKeyPress = (e: KeyboardEvent) => {
+            // Ignoreeri kui kasutaja kirjutab inputi või modaal on avatud
+            if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+                return;
+            }
+            
+            // Space = Spin
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!spinning && bet !== null && !loading && talCoins >= (bet || 0)) {
+                    spin();
+                }
+            }
+            
+            // A = Toggle Auto Spin
+            if (e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                if (bet !== null) {
+                    setAutoSpin(prev => !prev);
+                }
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyPress);
+        return () => window.removeEventListener('keydown', handleKeyPress);
+    }, [spinning, bet, loading, talCoins]); // Sõltuvused
+
     /**
      * Lülita Auto Spin sisse/välja
      */
@@ -206,10 +241,20 @@ export default function SlotMachine() {
     };
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-[70vh] relative">
+        <div className="flex flex-col items-center justify-center min-h-[50vh] md:min-h-[70vh] relative w-full">
+            {/* Loading overlay */}
+            {loading && (
+                <div className="absolute inset-0 flex items-center justify-center z-50 bg-black/50 backdrop-blur-sm rounded-xl">
+                    <div className="flex flex-col items-center gap-3">
+                        <div className="w-12 h-12 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin"></div>
+                        <p className="text-yellow-400 font-bold">Laadimine...</p>
+                    </div>
+                </div>
+            )}
+            
             {/* Slots masina LED raam - kollane raam mis muutub võidu puhul */}
             <div
-                className={`relative border-[6px] rounded-[2rem] p-6 w-[700px] shadow-[0_0_30px_rgba(255,235,0,0.4)] ${
+                className={`relative border-4 md:border-[6px] rounded-xl md:rounded-[2rem] p-3 sm:p-4 md:p-6 w-full max-w-[95vw] sm:max-w-[600px] md:max-w-[700px] shadow-[0_0_20px_rgba(255,235,0,0.4)] md:shadow-[0_0_30px_rgba(255,235,0,0.4)] ${
                     winEffect
                         ? "border-yellow-400 animate-pulse"
                         : "border-yellow-600"
@@ -221,62 +266,148 @@ export default function SlotMachine() {
                     transition: "box-shadow 0.3s ease-in-out",
                 }}
             >
+                {/* LED tuled masina ääres */}
+                <div className="absolute -top-2 left-0 right-0 flex justify-around px-4">
+                    {[...Array(8)].map((_, i) => (
+                        <div
+                            key={i}
+                            className={`w-2 h-2 rounded-full ${
+                                winEffect
+                                    ? "bg-yellow-400 animate-ping"
+                                    : "bg-yellow-600/50"
+                            }`}
+                            style={{
+                                animationDelay: `${i * 0.1}s`,
+                            }}
+                        />
+                    ))}
+                </div>
+                <div className="absolute -bottom-2 left-0 right-0 flex justify-around px-4">
+                    {[...Array(8)].map((_, i) => (
+                        <div
+                            key={i}
+                            className={`w-2 h-2 rounded-full ${
+                                winEffect
+                                    ? "bg-yellow-400 animate-ping"
+                                    : "bg-yellow-600/50"
+                            }`}
+                            style={{
+                                animationDelay: `${i * 0.1 + 0.4}s`,
+                            }}
+                        />
+                    ))}
+                </div>
                 {/* Rullikud - 5 ruutu mis näitavad sümboleid */}
-                <div className="flex justify-center gap-4 bg-black/80 rounded-xl p-6 w-full h-[200px] items-center text-7xl font-bold text-yellow-300 shadow-inner">
+                <div className="flex justify-center gap-1 sm:gap-2 md:gap-4 bg-black/80 rounded-lg md:rounded-xl p-2 sm:p-4 md:p-6 w-full min-h-[120px] sm:min-h-[150px] md:h-[200px] items-center text-3xl sm:text-5xl md:text-7xl font-bold text-yellow-300 shadow-inner">
                     {reels.map((symbol, i) => (
                         <div
                             key={i}
-                            className="w-[100px] h-[100px] flex items-center justify-center bg-gray-800 rounded-2xl border-2 border-yellow-500"
+                            className="w-[50px] h-[50px] sm:w-[70px] sm:h-[70px] md:w-[100px] md:h-[100px] flex items-center justify-center bg-gray-800 rounded-lg md:rounded-2xl border border-yellow-500 md:border-2"
                         >
                             {symbol}
                         </div>
                     ))}
                 </div>
 
-                {/* Kangi osa - punane kang paremal pool */}
-                <div className="absolute top-0 right-[-60px] flex flex-col items-center h-full justify-start">
-                    <div className="w-3 bg-red-700 rounded-full border border-yellow-500 h-[140px] relative">
+                {/* Kangi osa - punane kang paremal pool (peidetud väga väikestel ekraanidel) */}
+                <div className="hidden sm:flex absolute top-0 right-[-40px] md:right-[-60px] flex-col items-center h-full justify-start">
+                    {/* "Pull me!" hint - animeeritud tooltip */}
+                    {!spinning && bet !== null && (
+                        <div className="absolute top-[-30px] md:top-[-40px] right-[-10px] bg-yellow-400 text-black px-2 py-1 rounded-lg text-xs md:text-sm font-bold animate-bounce shadow-lg whitespace-nowrap">
+                            ⬇️ PULL!
+                        </div>
+                    )}
+                    
+                    <div className="w-2 md:w-3 bg-gradient-to-b from-red-600 to-red-800 rounded-full border-2 border-yellow-500 h-[100px] md:h-[140px] relative shadow-lg">
                         <button
                             onClick={spin}
                             disabled={spinning}
-                            className={`absolute w-12 h-12 rounded-full bg-yellow-400 border-4 border-red-700 shadow-md top-[-15px] transition-transform duration-200 ${
+                            className={`absolute w-8 h-8 md:w-12 md:h-12 rounded-full bg-gradient-to-b from-yellow-300 to-yellow-500 border-2 md:border-4 border-red-700 shadow-lg top-[-10px] md:top-[-15px] transition-all duration-200 ${
                                 spinning
-                                    ? "translate-y-[90px]"
-                                    : "hover:scale-110"
+                                    ? "translate-y-[60px] md:translate-y-[90px]"
+                                    : "hover:scale-110 hover:shadow-yellow-400/50 hover:shadow-xl animate-pulse"
                             }`}
                             title="Tõmba kangi!"
-                        />
+                            aria-label="Pull lever to spin"
+                        >
+                            {/* Grip texture indicator */}
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-1 h-4 md:w-1.5 md:h-6 bg-red-700/50 rounded-full"></div>
+                            </div>
+                        </button>
                     </div>
                 </div>
             </div>
 
             {/* Panuse valik - nupud erinevate panuselekuste jaoks */}
-            <div className="flex flex-wrap justify-center gap-3 mt-8">
-                {[5, 10, 20, 50, 100, 1000].map((amount) => (
-                    <button
-                        key={amount}
-                        onClick={() => handleBet(amount)}
-                        className={`px-4 py-2 rounded-lg border-2 text-lg font-semibold transition-all ${
-                            bet === amount
-                                ? "bg-yellow-400 text-black border-yellow-500"
-                                : "bg-black/50 text-yellow-400 border-yellow-500 hover:bg-yellow-400 hover:text-black"
-                        }`}
-                    >
-                        {amount}
-                    </button>
-                ))}
+            <div className="flex flex-col items-center gap-2 mt-4 sm:mt-6 md:mt-8 w-full px-2">
+                <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+                    {[5, 10, 20, 50, 100, 1000].map((amount) => (
+                        <button
+                            key={amount}
+                            onClick={() => handleBet(amount)}
+                            className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border-2 text-sm sm:text-base md:text-lg font-semibold transition-all ${
+                                bet === amount
+                                    ? "bg-yellow-400 text-black border-yellow-500"
+                                    : "bg-black/50 text-yellow-400 border-yellow-500 hover:bg-yellow-400 hover:text-black"
+                            }`}
+                        >
+                            {amount}
+                        </button>
+                    ))}
+                </div>
+                
+                {/* Kiirklahvide vihjed */}
+                <div className="hidden md:flex gap-4 text-xs text-gray-400 mt-1">
+                    <span className="bg-black/30 px-2 py-0.5 rounded border border-gray-600">
+                        <kbd className="text-yellow-400 font-bold">SPACE</kbd> = Spin
+                    </span>
+                    <span className="bg-black/30 px-2 py-0.5 rounded border border-gray-600">
+                        <kbd className="text-yellow-400 font-bold">A</kbd> = Auto Spin
+                    </span>
+                </div>
             </div>
 
-            {/* TalCoin saldo kuvamine */}
-            <div className="mt-4 text-lg font-bold text-yellow-300">
-                 TalCoins: {talCoins}
+            {/* TalCoin saldo ja statistika kuvamine */}
+            <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
+                <div className="text-base sm:text-lg md:text-xl font-bold text-yellow-300 text-center">
+                    💰 TalCoins: {talCoins}
+                </div>
+                
+                {/* Sessiooni statistika */}
+                <div className="flex gap-3 sm:gap-4 text-xs sm:text-sm">
+                    <div className="bg-black/40 px-3 py-1 rounded-lg border border-green-500/30">
+                        <span className="text-gray-400">Võite: </span>
+                        <span className="text-green-400 font-bold">{totalWins}</span>
+                    </div>
+                    
+                    {winStreak > 0 && (
+                        <div className="bg-black/40 px-3 py-1 rounded-lg border border-yellow-500/50 animate-pulse">
+                            <span className="text-gray-400">🔥 Jada: </span>
+                            <span className="text-yellow-400 font-bold">{winStreak}</span>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* Auto Spin nupp - automaatse mängu jaoks */}
-            <div className="mt-4 flex gap-4">
+            {/* Auto Spin ja Spin nupud (Spin nupp mobiilil, kus kangi pole) */}
+            <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row gap-2 sm:gap-4 w-full items-center justify-center px-2">
+                {/* Spin nupp ainult mobiilil (kui kang on peidetud) */}
+                <button
+                    onClick={spin}
+                    disabled={spinning || bet === null || loading}
+                    className={`sm:hidden px-6 py-3 rounded-lg font-bold border-2 transition-all w-full max-w-xs ${
+                        spinning || bet === null || loading
+                            ? "bg-gray-600 text-gray-400 border-gray-500 cursor-not-allowed"
+                            : "bg-yellow-600 text-white border-yellow-400 hover:bg-yellow-700"
+                    }`}
+                >
+                    {spinning ? "⏳ Keerleb..." : "🎰 SPIN"}
+                </button>
+                
                 <button
                     onClick={toggleAutoSpin}
-                    className={`px-6 py-2 rounded-lg font-bold border-2 transition-all ${
+                    className={`px-4 py-2 sm:px-6 sm:py-2 rounded-lg font-bold border-2 text-sm sm:text-base transition-all w-full sm:w-auto max-w-xs ${
                         autoSpin
                             ? "bg-red-600 text-white border-red-400 hover:bg-red-700"
                             : "bg-green-600 text-white border-green-400 hover:bg-green-700"
@@ -287,9 +418,9 @@ export default function SlotMachine() {
             </div>
 
             {/* Tulemuse sõnum - võit/kaotus info */}
-            <div className="text-center mt-4">
+            <div className="text-center mt-3 sm:mt-4 px-4">
                 <p
-                    className={`text-2xl font-bold transition-all duration-500 ${
+                    className={`text-lg sm:text-xl md:text-2xl font-bold transition-all duration-500 ${
                         message.includes("JACKPOT")
                             ? "text-yellow-400 animate-bounce"
                             : "text-gray-300"
@@ -302,7 +433,7 @@ export default function SlotMachine() {
             {/* Hurraa efekt - animatsioon võidu puhul */}
             {winEffect && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div className="text-6xl animate-ping text-yellow-400 font-bold drop-shadow-[0_0_15px_rgba(255,235,0,0.9)]">
+                    <div className="text-3xl sm:text-4xl md:text-6xl animate-ping text-yellow-400 font-bold drop-shadow-[0_0_15px_rgba(255,235,0,0.9)]">
                         HURRAA! 🎊
                     </div>
                 </div>

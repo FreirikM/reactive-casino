@@ -21,18 +21,18 @@ export default function Slots() {
             />
 
             {/* 🔹 Slot masina sektsioon */}
-            <div className="relative z-10 flex flex-col items-center justify-start pt-24 gap-8">
-                <h2 className="text-5xl font-bold text-yellow-400 drop-shadow-lg">
+            <div className="relative z-10 flex flex-col items-center justify-start pt-20 md:pt-24 gap-4 md:gap-8 px-4">
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-yellow-400 drop-shadow-lg text-center">
                     Slots
                 </h2>
 
                 {/* SlotMachine komponent */}
-                <div className="flex flex-col items-center scale-110">
+                <div className="flex flex-col items-center w-full md:scale-110">
                     <SlotMachine />
                 </div>
 
                 {/* 🔹 Õnneratta ja info nupud */}
-                <div className="flex flex-col items-center gap-4 mt-8">
+                <div className="flex flex-col items-center gap-4 mt-4 md:mt-8 mb-8">
                     <LuckyWheelButton />
                     <SlotsInfoButton />
                 </div>

@@ -1,52 +1,105 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 
-interface RouletteWheelProps {
+const ROULETTE_ORDER = [
+    0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23,
+    10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+];
+
+const getColor = (num: number) => {
+    if (num === 0) return "bg-green-600";
+    const redNumbers = [
+        32, 19, 21, 25, 34, 27, 36, 30, 23, 5, 16, 1, 14, 9, 18, 7, 12, 3
+    ];
+    return redNumbers.includes(num) ? "bg-red-600" : "bg-black";
+};
+
+export default function RouletteWheel({
+                                          spinning,
+                                          result,
+                                          onSpin
+                                      }: {
     spinning: boolean;
     result: { number: number; color: string } | null;
     onSpin: () => void;
-}
-
-export default function RouletteWheel({ spinning, result }: RouletteWheelProps) {
-    const [rotation, setRotation] = useState(0);
+}) {
+    const [angle, setAngle] = useState(0);
 
     useEffect(() => {
         if (spinning) {
-            const randomSpin = Math.floor(Math.random() * 360) + 1800; // 5+ ringi
-            setRotation((prev) => prev + randomSpin);
+            const spinAmount = 2000 + Math.random() * 5000;
+            setAngle((prev) => prev + spinAmount);
         }
     }, [spinning]);
 
+    const anglePerSlice = 360 / ROULETTE_ORDER.length;
+
     return (
-        <div className="relative flex flex-col items-center">
-            <div className="relative w-80 h-80 rounded-full flex items-center justify-center border-[10px] border-yellow-500 shadow-[0_0_40px_rgba(255,235,0,0.6)]">
+        <div className="flex flex-col items-center mt-10">
+            <div className="relative w-[380px] h-[380px] rounded-full border-[6px] border-yellow-400 shadow-[0_0_40px_rgba(255,215,0,0.7)] overflow-hidden">
 
-                <div className="absolute inset-0 rounded-full border-[3px] border-yellow-300 animate-[pulse_1.5s_ease-in-out_infinite] opacity-70"></div>
-
-                {/* Ratas ise */}
+                {/* Wheel */}
                 <div
-                    className={`w-64 h-64 rounded-full flex items-center justify-center text-4xl font-bold transition-transform duration-[3s] ease-out`}
-                    style={{
-                        transform: `rotate(${rotation}deg)`,
-                        background: result
-                            ? result.color === "red"
-                                ? "radial-gradient(circle, #ff0000 40%, #660000 90%)"
-                                : result.color === "black"
-                                    ? "radial-gradient(circle, #000 40%, #222 90%)"
-                                    : "radial-gradient(circle, #00cc66 40%, #004422 90%)"
-                            : "radial-gradient(circle, #333 40%, #111 90%)",
-                    }}
+                    className="absolute inset-0 transition-transform duration-[4000ms] ease-out"
+                    style={{ transform: `rotate(${angle}deg)` }}
                 >
-                    🎯
+                    {ROULETTE_ORDER.map((num, i) => {
+                        const startAngle = i * anglePerSlice;
+
+                        // CHECK IF THIS NUMBER IS THE WINNER
+                        const isWinner = result?.number === num;
+
+                        return (
+                            <div
+                                key={i}
+                                className="absolute top-1/2 left-1/2 origin-top-left w-[200%] h-[200%]"
+                                style={{ transform: `rotate(${startAngle}deg)` }}
+                            >
+                                <div
+                                    className={`${getColor(num)} absolute w-[50%] h-[50%] origin-bottom-right
+                                        ${isWinner ? "winner-glow ring-4 ring-yellow-400" : ""}`}
+                                    style={{
+                                        clipPath: "polygon(100% 100%, 0 60%, 0 40%)",
+                                    }}
+                                >
+                                    <span
+                                        className={`absolute text-xs ${
+                                            isWinner
+                                                ? "text-yellow-300 font-bold drop-shadow-lg scale-125"
+                                                : "text-white"
+                                        }`}
+                                        style={{
+                                            top: "45%",
+                                            left: "10%",
+                                            transform: "rotate(90deg)"
+                                        }}
+                                    >
+                                        {num}
+                                    </span>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
 
-                <div className="absolute top-[-16px] w-0 h-0 border-l-[12px] border-r-[12px] border-b-[20px] border-l-transparent border-r-transparent border-b-yellow-400"></div>
+                {/* Pointer */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-0 h-0
+                    border-l-[12px] border-r-[12px] border-b-[18px] border-transparent border-b-yellow-300">
+                </div>
+
+                {/* Center ? */}
+                <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-white text-6xl font-bold drop-shadow-xl animate-spin-slow">?</div>
+                </div>
             </div>
 
-            {result && !spinning && (
-                <p className="mt-4 text-lg text-center text-yellow-300 font-semibold animate-[fadeIn_1s_ease-in-out]">
-                    Tulemus: {result.number} ({result.color.toUpperCase()})
-                </p>
-            )}
+            {/* Spin Button */}
+            <button
+                onClick={onSpin}
+                disabled={spinning}
+                className="mt-6 px-6 py-2 bg-yellow-500 hover:bg-yellow-600 disabled:bg-gray-600 rounded-lg text-black font-bold"
+            >
+                SPIN
+            </button>
         </div>
     );
 }

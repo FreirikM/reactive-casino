@@ -13,7 +13,7 @@ export default function RouletteInfoButton() {
                     shadow-lg hover:shadow-yellow-400/50"
                 title="Kuidas mängida Ruletti"
             >
-                ?
+                I
             </button>
 
             {/* Modaalaken */}

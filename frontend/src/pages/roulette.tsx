@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import PageHeader from "@/components/common/PageHeader";
 import BottomTicker from "@/components/common/BottomTicker";
-import RouletteInfoButton from "@/components/roulette/RouletteInfoButton"; // ← Lisa see import!
+import RouletteInfoButton from "@/components/roulette/RouletteInfoButton";
 
 import ColorSelector from "@/components/roulette/ColorSelector";
 import NumberGrid from "@/components/roulette/NumberGrid";
@@ -16,6 +16,9 @@ export default function Rulett() {
     const [selectedColor, setSelectedColor] = useState<string | null>("red");
     const [spinning, setSpinning] = useState(false);
     const [result, setResult] = useState<Sector | null>(null);
+
+    const [autoSpin, setAutoSpin] = useState(false);
+    const autoSpinRef = useRef<NodeJS.Timeout | null>(null);
 
     const colors = ["red", "black", "green"];
     const betAmounts = [5, 10, 20, 50, 100, 1000];
@@ -62,11 +65,14 @@ export default function Rulett() {
 
     const spinWheel = () => {
         if (spinning) return;
+        if (!selectedNumber && !selectedColor) return;
+
         setSpinning(true);
         setResult(null);
 
         setTimeout(() => {
-            const randomSector = wheel[Math.floor(Math.random() * wheel.length)];
+            const randomSector =
+                wheel[Math.floor(Math.random() * wheel.length)];
             setResult(randomSector);
             setSpinning(false);
         }, 3000);
@@ -82,15 +88,38 @@ export default function Rulett() {
         setSelectedNumber(null);
     };
 
+    /** AUTO SPIN */
+    const toggleAutoSpin = () => {
+        if (!selectedNumber && !selectedColor) {
+            alert("Vali number või värv enne Auto Spin'i kasutamist!");
+            return;
+        }
+
+        setAutoSpin((prev) => !prev);
+    };
+
+    /** AUTO SPIN LOOP */
+    useEffect(() => {
+        if (autoSpin) {
+            if (!spinning && (selectedNumber || selectedColor)) {
+                autoSpinRef.current = setTimeout(() => {
+                    spinWheel();
+                }, 1500);
+            }
+        } else if (autoSpinRef.current) {
+            clearTimeout(autoSpinRef.current);
+        }
+
+        return () => {
+            if (autoSpinRef.current) clearTimeout(autoSpinRef.current);
+        };
+    }, [autoSpin, spinning, selectedNumber, selectedColor]);
+
     return (
         <div className="relative min-h-screen text-white">
-            {/* Päis */}
             <PageHeader />
+            <RouletteInfoButton />
 
-            {/* Info-nupp paremas ülanurgas */}
-            <RouletteInfoButton /> {/* ← Lisa siia */}
-
-            {/* Taust */}
             <div
                 className="absolute inset-0 bg-cover bg-center brightness-50"
                 style={{
@@ -99,13 +128,12 @@ export default function Rulett() {
                 }}
             />
 
-            {/* Sisu */}
             <div className="relative z-10 flex flex-col items-center py-8">
                 <h1 className="text-5xl font-bold text-yellow-400 mb-8">
                     Roulette
                 </h1>
 
-                {/* Panuse valik */}
+                {/* Bet selection */}
                 <div className="flex gap-3 flex-wrap justify-center mb-6">
                     {betAmounts.map((amount) => (
                         <button
@@ -122,9 +150,7 @@ export default function Rulett() {
                     ))}
                 </div>
 
-                {/* Mänguala */}
                 <div className="flex flex-col md:flex-row gap-8 md:gap-16 items-start">
-                    {/* Vasakul: värvi- ja numbrivalik */}
                     <div className="flex flex-col gap-4">
                         <ColorSelector
                             colors={colors}
@@ -138,13 +164,27 @@ export default function Rulett() {
                         />
                     </div>
 
-                    {/* Paremal: ratas ja tulemus */}
                     <div className="flex flex-col items-center">
                         <RouletteWheel
                             spinning={spinning}
                             result={result}
                             onSpin={spinWheel}
                         />
+
+                        {/* AUTO SPIN BUTTON */}
+                        <button
+                            onClick={toggleAutoSpin}
+                            className={`mt-6 px-6 py-3 rounded-lg font-bold border-2 transition-all ${
+                                autoSpin
+                                    ? "bg-red-600 border-red-400 text-white"
+                                    : "bg-green-600 border-green-400 text-white"
+                            }`}
+                        >
+                            {autoSpin
+                                ? "⏹ Peata Auto Spin"
+                                : "🔁 Auto Spin"}
+                        </button>
+
                         <ResultDisplay
                             result={result}
                             selectedNumber={selectedNumber}
@@ -154,7 +194,6 @@ export default function Rulett() {
                 </div>
             </div>
 
-            {/* Alumine ticker */}
             <BottomTicker />
         </div>
     );

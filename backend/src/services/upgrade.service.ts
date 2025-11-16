@@ -224,6 +224,7 @@ export class UpgradeService {
             const stats: UserUpgradesStats = {
                 click_multiplier: 1,
                 auto_clicker_rate: 0,
+                auto_click_speed: 2.0,  // Default: 2 seconds (level 1)
                 luck_boost: 0,
                 level_boost: 0,
                 passive_income_rate: 0
@@ -240,6 +241,10 @@ export class UpgradeService {
                     case 'auto_clicker':
                         // Auto clickers stack with their levels
                         stats.auto_clicker_rate += upgrade.effect_value * ug.current_level
+                        break
+                    case 'auto_click_speed':
+                        // Take the lowest (fastest) speed - they replace each other
+                        stats.auto_click_speed = Math.min(stats.auto_click_speed, upgrade.effect_value)
                         break
                     case 'luck_boost':
                         // Take the highest luck boost (they don't stack, they replace)

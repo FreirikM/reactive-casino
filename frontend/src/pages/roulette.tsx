@@ -116,7 +116,7 @@ export default function Rulett() {
     }, [autoSpin, spinning, selectedNumber, selectedColor]);
 
     return (
-        <div className="relative min-h-screen text-white">
+        <div className="relative min-h-screen text-white flex flex-col">
             <PageHeader />
             <RouletteInfoButton />
 
@@ -128,7 +128,7 @@ export default function Rulett() {
                 }}
             />
 
-            <div className="relative z-10 flex flex-col items-center py-8">
+            <div className="relative z-10 flex flex-col items-center py-8 flex-1">
                 <h1 className="text-5xl font-bold text-yellow-400 mb-8">
                     Roulette
                 </h1>

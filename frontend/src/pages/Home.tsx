@@ -5,7 +5,7 @@ import GamesShowcase from "@/components/home/GamesShowcase.tsx"
 
 export default function Home() {
     return (
-        <div className="relative min-h-screen">
+        <div className="relative min-h-screen flex flex-col">
             {/* Background image */}
             <div
                 className="absolute inset-0 bg-cover bg-center bg-no-repeat md:bg-fixed brightness-40"
@@ -19,7 +19,7 @@ export default function Home() {
             <PageHeader/>
 
             {/* Main content with max-width */}
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pb-20 md:pb-24">
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 flex-1">
                 <HeroSection/>
                 <GamesShowcase/>
             </div>

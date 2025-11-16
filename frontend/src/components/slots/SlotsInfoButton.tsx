@@ -9,30 +9,19 @@
  * - Kasulikke näpunäiteid
  */
 
-import { useState } from "react";
+interface SlotsInfoButtonProps {
+    isOpen?: boolean
+    onClose?: () => void
+}
 
-export default function SlotsInfoButton() {
-    // Hoiab modaali seisundit (avatud/suletud)
-    const [open, setOpen] = useState(false);
-
+export default function SlotsInfoButton({ isOpen = false, onClose }: SlotsInfoButtonProps = {}) {
     return (
         <>
-            {/* Info-nupp paremas ülanurgas - kollane küsimärk */}
-            <button
-                onClick={() => setOpen(true)}
-                className="fixed top-24 sm:top-28 md:top-36 right-4 sm:right-6 z-50 bg-yellow-400 text-black w-10 h-10 sm:w-12 sm:h-12 rounded-full
-                    flex items-center justify-center text-xl sm:text-2xl font-bold hover:scale-110 transition-transform 
-                    shadow-lg hover:shadow-yellow-400/50"
-                title="Kuidas mängida Slotse"
-            >
-                ?
-            </button>
-
-            {/* Modaalaken - ilmub ainult kui open === true */}
-            {open && (
+            {/* Modaalaken - ilmub ainult kui isOpen === true */}
+            {isOpen && (
                 <div
                     className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[9999] p-2 sm:p-4 pt-20 sm:pt-24"
-                    onClick={() => setOpen(false)} // Sulge modaal kui klikitakse taustale
+                    onClick={onClose} // Sulge modaal kui klikitakse taustale
                 >
                     {/* Modaali sisu konteiner - pt-20/24 tagab, et see ei lähe header'i alla */}
                     <div
@@ -43,7 +32,7 @@ export default function SlotsInfoButton() {
                         {/* Modaali päis - sticky, et jääks nähtavaks keerimisel */}
                         <div className="sticky top-0 bg-gradient-to-r from-gray-900 to-gray-800 border-b border-yellow-500/30 p-4 sm:p-6 z-10">
                             <button
-                                onClick={() => setOpen(false)}
+                                onClick={onClose}
                                 className="absolute top-2 right-2 sm:top-4 sm:right-4 text-yellow-400 text-2xl sm:text-3xl hover:text-white 
                                     transition-colors hover:rotate-90 duration-300"
                             >

@@ -1,226 +1,187 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { TalcoinApiService, getCachedTalCoin } from "@/services/talcoin.service";
-
-// Card types
-type Suit = '♠' | '♥' | '♦' | '♣';
-type Rank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
-
-interface Card {
-    suit: Suit;
-    rank: Rank;
-    hidden?: boolean;
-}
-
-type GameStatus = 'betting' | 'playing' | 'dealer' | 'ended';
+import { BlackjackApiService } from "@/services/blackjack.service.ts";
+import type { Card, BlackjackGameState } from "@/types/blackjack.types";
 
 const BlackjackGame = () => {
-    const [deck, setDeck] = useState<Card[]>([]);
-    const [dealerHand, setDealerHand] = useState<Card[]>([]);
-    const [playerHand, setPlayerHand] = useState<Card[]>([]);
-    const [gameStatus, setGameStatus] = useState<GameStatus>('betting');
+    const [gameState, setGameState] = useState<BlackjackGameState | null>(null);
     const [message, setMessage] = useState('Vali panus alustamiseks');
-    const [balance, setBalance] = useState(1000);
+    const [talCoins, setTalCoins] = useState<number>(0);
     const [bet, setBet] = useState<number>(0);
+    const [loading, setLoading] = useState(false);
+    const [isPlaying, setIsPlaying] = useState(false);
 
-    // Create and shuffle deck
-    const createDeck = (): Card[] => {
-        const suits: Suit[] = ['♠', '♥', '♦', '♣'];
-        const ranks: Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-        const newDeck: Card[] = [];
-
-        for (let i = 0; i < 6; i++) { // 6 decks
-            for (const suit of suits) {
-                for (const rank of ranks) {
-                    newDeck.push({ suit, rank });
-                }
-            }
-        }
-
-        // Shuffle
-        for (let i = newDeck.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [newDeck[i], newDeck[j]] = [newDeck[j], newDeck[i]];
-        }
-
-        return newDeck;
-    };
-
+    // Laadi kasutaja TalCoini saldo kui komponent laetakse
     useEffect(() => {
-        setDeck(createDeck());
+        const fetchBalance = async () => {
+            try {
+                const cachedBalance = getCachedTalCoin();
+                setTalCoins(cachedBalance);
+
+                const stats = await TalcoinApiService.getStats();
+                setTalCoins(stats.talCoinAmount);
+            } catch (error) {
+                console.error("Failed to fetch TalCoin balance:", error);
+                setMessage("❌ Viga TalCoin saldo laadimisel");
+            }
+        };
+
+        fetchBalance();
+
+        const handleTalcoinUpdate = async () => {
+            const stats = await TalcoinApiService.getStats();
+            setTalCoins(stats.talCoinAmount);
+        };
+
+        window.addEventListener('talcoin-update', handleTalcoinUpdate);
+
+        return () => window.removeEventListener('talcoin-update', handleTalcoinUpdate);
     }, []);
 
-    // Calculate hand value
-    const calculateHandValue = (hand: Card[]): number => {
-        let value = 0;
-        let aces = 0;
-
-        hand.forEach(card => {
-            if (card.hidden) return;
-
-            if (card.rank === 'A') {
-                aces += 1;
-                value += 11;
-            } else if (['J', 'Q', 'K'].includes(card.rank)) {
-                value += 10;
-            } else {
-                value += parseInt(card.rank);
-            }
-        });
-
-        while (value > 21 && aces > 0) {
-            value -= 10;
-            aces -= 1;
-        }
-
-        return value;
-    };
-
-    // Handle bet selection
     const handleBet = (amount: number) => {
-        if (gameStatus === 'betting') {
-            if (amount > balance) {
+        if (!isPlaying) {
+            if (amount > talCoins) {
                 setMessage('Ebapiisav saldo!');
                 return;
             }
             setBet(amount);
-            setMessage(`Panus: $${amount} - Vajuta "Alusta mängu"`);
+            setMessage(`Panus: ${amount} TalCoini - Vajuta "Alusta mängu"`);
         }
     };
 
-    // Deal initial cards
-    const dealCards = () => {
+    const startGame = async () => {
         if (bet <= 0) {
             setMessage('Palun vali panus!');
             return;
         }
 
-        if (bet > balance) {
+        if (bet > talCoins) {
             setMessage('Ebapiisav saldo!');
             return;
         }
 
-        const newDeck = [...deck];
-        const newPlayerHand = [newDeck.pop()!, newDeck.pop()!];
-        const newDealerHand = [newDeck.pop()!, { ...newDeck.pop()!, hidden: true }];
+        setLoading(true);
+        setIsPlaying(true);
 
-        setDeck(newDeck);
-        setPlayerHand(newPlayerHand);
-        setDealerHand(newDealerHand);
-        setGameStatus('playing');
-        setMessage('Sinu kord');
+        try {
+            const response = await BlackjackApiService.startGame(bet);
 
-        // Check for blackjack
-        if (calculateHandValue(newPlayerHand) === 21) {
-            setTimeout(() => finishGame(newPlayerHand, newDealerHand, newDeck), 500);
+            if (response.success) {
+                setGameState(response.gameState);
+                setTalCoins(response.gameState.balance);
+                setMessage(response.message);
+
+                window.dispatchEvent(new Event('talcoin-update'));
+            } else {
+                setMessage('❌ Mängu alustamine ebaõnnestus');
+                setIsPlaying(false);
+            }
+        } catch (error: any) {
+            console.error('Start game error:', error);
+            if (error.message.includes('Insufficient TalCoins')) {
+                setMessage('❌ Ebapiisav saldo!');
+            } else {
+                setMessage('❌ Viga mängu alustamisel');
+            }
+            setIsPlaying(false);
+        } finally {
+            setLoading(false);
         }
     };
 
-    // Hit
-    const hit = () => {
-        const newDeck = [...deck];
-        const newPlayerHand = [...playerHand, newDeck.pop()!];
+    const hit = async () => {
+        if (!gameState || !gameState.canHit) return;
 
-        setDeck(newDeck);
-        setPlayerHand(newPlayerHand);
+        setLoading(true);
 
-        const playerValue = calculateHandValue(newPlayerHand);
-        if (playerValue > 21) {
-            setMessage('Bust! Sa kaotasid.');
-            endGame('lose');
-        } else if (playerValue === 21) {
-            stand();
+        try {
+            const response = await BlackjackApiService.hit(gameState.gameId);
+
+            if (response.success) {
+                setGameState(response.gameState);
+                setTalCoins(response.gameState.balance);
+                setMessage(response.message);
+
+                if (!response.gameState.canHit && !response.gameState.canStand) {
+                    window.dispatchEvent(new Event('talcoin-update'));
+                    setIsPlaying(false);
+                }
+            }
+        } catch (error) {
+            console.error('Hit error:', error);
+            setMessage('❌ Viga kaardi võtmisel');
+        } finally {
+            setLoading(false);
         }
     };
 
-    // Stand
-    const stand = () => {
-        setGameStatus('dealer');
-        setMessage("Diileri kord");
+    const stand = async () => {
+        if (!gameState || !gameState.canStand) return;
 
-        setTimeout(() => {
-            finishGame(playerHand, dealerHand, deck);
-        }, 500);
-    };
+        setLoading(true);
+        setMessage("Diileri kord...");
 
-    // Dealer plays
-    const finishGame = (pHand: Card[], dHand: Card[], currentDeck: Card[]) => {
-        let newDealerHand = dHand.map(card => ({ ...card, hidden: false }));
-        let newDeck = [...currentDeck];
+        try {
+            await new Promise(resolve => setTimeout(resolve, 500));
 
-        while (calculateHandValue(newDealerHand) < 17) {
-            newDealerHand.push(newDeck.pop()!);
-        }
+            const response = await BlackjackApiService.stand(gameState.gameId);
 
-        setDealerHand(newDealerHand);
-        setDeck(newDeck);
+            if (response.success) {
+                setGameState(response.gameState);
+                setTalCoins(response.gameState.balance);
+                setMessage(response.message);
 
-        const playerValue = calculateHandValue(pHand);
-        const dealerValue = calculateHandValue(newDealerHand);
-
-        if (dealerValue > 21) {
-            setMessage('Diiler läks üle! Sa võitsid!');
-            endGame('win');
-        } else if (playerValue > dealerValue) {
-            setMessage('Sa võitsid!');
-            endGame('win');
-        } else if (playerValue < dealerValue) {
-            setMessage('Diiler võitis!');
-            endGame('lose');
-        } else {
-            setMessage('Viik! Panus tagastatud.');
-            endGame('push');
+                window.dispatchEvent(new Event('talcoin-update'));
+                setIsPlaying(false);
+            }
+        } catch (error) {
+            console.error('Stand error:', error);
+            setMessage('❌ Viga mängu lõpetamisel');
+        } finally {
+            setLoading(false);
         }
     };
 
-    // End game
-    const endGame = (result: 'win' | 'lose' | 'push') => {
-        setGameStatus('ended');
+    const doubleDown = async () => {
+        if (!gameState || !gameState.canDoubleDown) return;
 
-        if (result === 'win') {
-            const winAmount = calculateHandValue(playerHand) === 21 && playerHand.length === 2
-                ? bet * 2.5
-                : bet * 2;
-            setBalance(balance + winAmount);
-        } else if (result === 'push') {
-            setBalance(balance + bet);
-        } else {
-            setBalance(balance - bet);
+        setLoading(true);
+
+        try {
+            const response = await BlackjackApiService.doubleDown(gameState.gameId);
+
+            if (response.success) {
+                setGameState(response.gameState);
+                setTalCoins(response.gameState.balance);
+                setMessage(response.message);
+
+                window.dispatchEvent(new Event('talcoin-update'));
+                setIsPlaying(false);
+            }
+        } catch (error: any) {
+            console.error('Double down error:', error);
+            if (error.message.includes('Insufficient TalCoins')) {
+                setMessage('❌ Ebapiisav saldo double down jaoks!');
+            } else {
+                setMessage('❌ Viga double down teostamisel');
+            }
+        } finally {
+            setLoading(false);
         }
     };
 
-    // New game
     const newGame = () => {
-        if (balance <= 0) {
-            setBalance(1000);
-            setMessage('Saldo lähtestatud! Vali panus.');
-        } else {
-            setMessage('Vali panus alustamiseks');
-        }
-
-        setPlayerHand([]);
-        setDealerHand([]);
-        setGameStatus('betting');
+        setGameState(null);
+        setMessage('Vali panus alustamiseks');
         setBet(0);
-
-        if (deck.length < 52) {
-            setDeck(createDeck());
-        }
+        setIsPlaying(false);
     };
 
-    // Render card
     const CardComponent = ({ card }: { card: Card }) => {
         const isRed = card.suit === '♥' || card.suit === '♦';
 
-        if (card.hidden) {
-            return (
-                <div className="w-16 h-24 bg-blue-900 border-2 border-white rounded-lg flex items-center justify-center">
-                    <div className="text-white text-2xl">🂠</div>
-                </div>
-            );
-        }
-
         return (
-            <div className="w-16 h-24 bg-white border-2 border-gray-800 rounded-lg flex flex-col items-center justify-between p-1">
+            <div className="w-16 h-24 bg-white border-2 border-gray-800 rounded-lg flex flex-col items-center justify-between p-1 shadow-lg">
                 <div className={`text-xl font-bold ${isRed ? 'text-red-600' : 'text-black'}`}>
                     {card.rank}
                 </div>
@@ -234,121 +195,160 @@ const BlackjackGame = () => {
         );
     };
 
-    return (
-            <div className="flex flex-col items-center justify-center min-h-screen space-y-6 p-4">
-                {/* Balance and Message */}
-                <div className="text-center space-y-2">
-                    <div className="text-yellow-400 text-3xl font-bold">
-                        Saldo: ${balance}
-                    </div>
-                    {bet > 0 && (
-                        <div className="text-green-400 text-2xl">
-                            Valitud panus: ${bet}
-                        </div>
-                    )}
-                    <div className="text-white text-xl">
-                        {message}
-                    </div>
-                </div>
+    const HiddenCard = () => (
+        <div className="w-16 h-24 bg-blue-900 border-2 border-white rounded-lg flex items-center justify-center shadow-lg">
+            <div className="text-white text-2xl">🂠</div>
+        </div>
+    );
 
-                {/* Game Board */}
+    return (
+        <div className="flex flex-col items-center justify-center min-h-screen space-y-6 p-4">
+            {/* Balance and Message */}
+            <div className="text-center space-y-2">
+                <div className="text-yellow-400 text-3xl font-bold">
+                    Saldo: {talCoins} TalCoini
+                </div>
+                {bet > 0 && !isPlaying && (
+                    <div className="text-green-400 text-2xl">
+                        Valitud panus: {bet} TalCoini
+                    </div>
+                )}
+                {gameState && (
+                    <div className="text-blue-400 text-xl">
+                        Praegune panus: {gameState.bet} TalCoini
+                    </div>
+                )}
+                <div className="text-white text-xl font-semibold">
+                    {message}
+                </div>
+            </div>
+
+            {/* Game Board */}
+            {gameState && (
                 <div className="w-full max-w-4xl bg-black/70 rounded-lg shadow-lg backdrop-blur-sm p-8">
                     {/* Dealer's Hand */}
                     <div className="mb-12">
                         <div className="flex items-center gap-4 mb-4">
-                            <h2 className="text-3xl text-white">Diiler:</h2>
-                            <span className="text-2xl text-yellow-400">
-                {gameStatus !== 'betting' && calculateHandValue(dealerHand)}
-              </span>
+                            <h2 className="text-3xl text-white font-bold">Diiler:</h2>
+                            <span className="text-2xl text-yellow-400 font-semibold">
+                                {gameState.dealerHandValue > 0 ? gameState.dealerHandValue : '?'}
+                            </span>
                         </div>
                         <div className="flex gap-2 flex-wrap">
-                            {dealerHand.map((card, idx) => (
+                            {gameState.dealerHand.map((card, idx) => (
                                 <CardComponent key={idx} card={card} />
                             ))}
+                            {gameState.status === 'playing' && gameState.dealerHand.length === 1 && (
+                                <HiddenCard />
+                            )}
                         </div>
                     </div>
 
                     {/* Player's Hand */}
                     <div>
                         <div className="flex items-center gap-4 mb-4">
-                            <h2 className="text-3xl text-white">Sina:</h2>
-                            <span className="text-2xl text-yellow-400">
-                {gameStatus !== 'betting' && calculateHandValue(playerHand)}
-              </span>
+                            <h2 className="text-3xl text-white font-bold">Sina:</h2>
+                            <span className="text-2xl text-yellow-400 font-semibold">
+                                {gameState.playerHandValue}
+                            </span>
                         </div>
                         <div className="flex gap-2 flex-wrap">
-                            {playerHand.map((card, idx) => (
+                            {gameState.playerHand.map((card, idx) => (
                                 <CardComponent key={idx} card={card} />
                             ))}
                         </div>
                     </div>
                 </div>
+            )}
 
-                {/* Betting Controls */}
-                {gameStatus === 'betting' && (
-                    <div className="flex flex-col items-center gap-2 mt-4 sm:mt-6 md:mt-8 w-full px-2">
-                        <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
-                            {[5, 10, 20, 50, 100, 1000].map((amount) => (
-                                <button
-                                    key={amount}
-                                    onClick={() => handleBet(amount)}
-                                    disabled={amount > balance}
-                                    className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border-2 text-sm sm:text-base md:text-lg font-semibold transition-all ${
-                                        bet === amount
-                                            ? "bg-yellow-400 text-black border-yellow-500"
-                                            : amount > balance
-                                                ? "bg-gray-600 text-gray-400 border-gray-500 cursor-not-allowed opacity-50"
-                                                : "bg-black/50 text-yellow-400 border-yellow-500 hover:bg-yellow-400 hover:text-black"
-                                    }`}
-                                >
-                                    ${amount}
-                                </button>
-                            ))}
-                        </div>
+            {/* Betting Controls */}
+            {!isPlaying && !gameState && (
+                <div className="flex flex-col items-center gap-4 mt-4 w-full px-2">
+                    <div className="flex flex-wrap justify-center gap-2 sm:gap-3">
+                        {[10, 25, 50, 100, 500, 1000].map((amount) => (
+                            <button
+                                key={amount}
+                                onClick={() => handleBet(amount)}
+                                disabled={amount > talCoins || loading}
+                                className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border-2 text-sm sm:text-base md:text-lg font-semibold transition-all ${
+                                    bet === amount
+                                        ? "bg-yellow-400 text-black border-yellow-500"
+                                        : amount > talCoins
+                                            ? "bg-gray-600 text-gray-400 border-gray-500 cursor-not-allowed opacity-50"
+                                            : "bg-black/50 text-yellow-400 border-yellow-500 hover:bg-yellow-400 hover:text-black"
+                                }`}
+                            >
+                                {amount}
+                            </button>
+                        ))}
+                    </div>
+                    <button
+                        onClick={startGame}
+                        disabled={bet === 0 || loading}
+                        className={`mt-2 px-8 py-3 rounded-lg text-xl font-bold transition-all ${
+                            bet === 0 || loading
+                                ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                : "bg-green-600 hover:bg-green-700 text-white shadow-lg"
+                        }`}
+                    >
+                        {loading ? 'Laen...' : 'Alusta mängu'}
+                    </button>
+                </div>
+            )}
+
+            {/* Game Controls */}
+            <div className="flex justify-center gap-4 flex-wrap">
+                {gameState && gameState.status === 'playing' && (
+                    <>
                         <button
-                            onClick={dealCards}
-                            disabled={bet === 0}
-                            className={`mt-4 px-8 py-3 rounded-lg text-xl font-bold transition-all ${
-                                bet === 0
+                            onClick={hit}
+                            disabled={!gameState.canHit || loading}
+                            className={`text-2xl px-12 py-4 rounded-lg font-bold shadow-lg transition-all ${
+                                !gameState.canHit || loading
                                     ? "bg-gray-600 text-gray-400 cursor-not-allowed"
-                                    : "bg-green-600 hover:bg-green-700 text-white"
+                                    : "bg-yellow-500 hover:bg-yellow-600 text-black"
                             }`}
                         >
-                            Alusta mängu
+                            {loading ? '...' : 'Hit'}
                         </button>
-                    </div>
+                        <button
+                            onClick={stand}
+                            disabled={!gameState.canStand || loading}
+                            className={`text-2xl px-12 py-4 rounded-lg font-bold shadow-lg transition-all ${
+                                !gameState.canStand || loading
+                                    ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                    : "bg-red-600 hover:bg-red-700 text-white"
+                            }`}
+                        >
+                            {loading ? '...' : 'Stand'}
+                        </button>
+                        {gameState.canDoubleDown && (
+                            <button
+                                onClick={doubleDown}
+                                disabled={!gameState.canDoubleDown || loading}
+                                className={`text-2xl px-12 py-4 rounded-lg font-bold shadow-lg transition-all ${
+                                    !gameState.canDoubleDown || loading
+                                        ? "bg-gray-600 text-gray-400 cursor-not-allowed"
+                                        : "bg-purple-600 hover:bg-purple-700 text-white"
+                                }`}
+                            >
+                                {loading ? '...' : 'Double Down'}
+                            </button>
+                        )}
+                    </>
                 )}
 
-                {/* Game Controls */}
-                <div className="flex justify-center gap-4 flex-wrap">
-                    {gameStatus === 'playing' && (
-                        <>
-                            <button
-                                onClick={hit}
-                                className="bg-yellow-500 hover:bg-yellow-600 text-black text-2xl px-12 py-4 rounded-lg font-bold"
-                            >
-                                Hit
-                            </button>
-                            <button
-                                onClick={stand}
-                                className="bg-red-600 hover:bg-red-700 text-white text-2xl px-12 py-4 rounded-lg font-bold"
-                            >
-                                Stand
-                            </button>
-                        </>
-                    )}
-
-                    {gameStatus === 'ended' && (
-                        <button
-                            onClick={newGame}
-                            className="bg-blue-600 hover:bg-blue-700 text-white text-2xl px-12 py-4 rounded-lg font-bold"
-                        >
-                            Uus mäng
-                        </button>
-                    )}
-                </div>
+                {gameState && gameState.status !== 'playing' && (
+                    <button
+                        onClick={newGame}
+                        className="bg-blue-600 hover:bg-blue-700 text-white text-2xl px-12 py-4 rounded-lg font-bold shadow-lg"
+                    >
+                        Uus mäng
+                    </button>
+                )}
             </div>
-    )
-}
+        </div>
+    );
+};
 
-export default BlackjackGame
+export default BlackjackGame;

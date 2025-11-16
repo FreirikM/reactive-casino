@@ -1,31 +1,36 @@
 import { useEffect, useState, useRef } from 'react'
 import PageHeader from "@/components/common/PageHeader.tsx"
 import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
-import PlayerStatistics from "@/components/talcoin/PlayerStatistics.tsx"
 import ClickableCoin from "@/components/talcoin/ClickableCoin.tsx"
 import ActiveUpgrades from "@/components/talcoin/ActiveUpgrades.tsx"
 import UpgradesShopModal from "@/components/talcoin/UpgradesShopModal.tsx"
 import AutoClickerControls from "@/components/talcoin/AutoClickerControls.tsx"
-import { getCachedStats } from "@/services/talcoin.service"
+import { getCachedStats, TalcoinApiService } from "@/services/talcoin.service"
+import { TalcoinStats } from "@/types/talcoin.types"
 
 export default function TalCoin() {
     const [initialized, setInitialized] = useState(false)
     const [refreshKey, setRefreshKey] = useState(0)
     const [isShopOpen, setIsShopOpen] = useState(false)
     const [userLevel, setUserLevel] = useState(1)
+    const [stats, setStats] = useState<TalcoinStats | null>(null)
     const clickableCoinRef = useRef<{ triggerClick: () => void } | null>(null)
 
     useEffect(() => {
         const initializeTalCoin = async () => {
             try {
-                
                 // Get user level from cache
-                const stats = getCachedStats()
-                if (stats) {
-                    setUserLevel(stats.coinLevel)
+                const cachedStats = getCachedStats()
+                if (cachedStats) {
+                    setUserLevel(cachedStats.coinLevel)
+                    setStats(cachedStats)
                 }
                 
-                // Kui stats on cache'is, näita kohe
+                // Fetch fresh stats
+                const freshStats = await TalcoinApiService.getStats()
+                setStats(freshStats)
+                setUserLevel(freshStats.coinLevel)
+                
                 setInitialized(true)
             } catch (error) {
                 console.error('TalCoin initialization error:', error)
@@ -38,10 +43,11 @@ export default function TalCoin() {
 
     const handleStatsUpdate = () => {
         setRefreshKey(prev => prev + 1)
-        // Update user level
-        const stats = getCachedStats()
-        if (stats) {
-            setUserLevel(stats.coinLevel)
+        // Update stats
+        const cachedStats = getCachedStats()
+        if (cachedStats) {
+            setUserLevel(cachedStats.coinLevel)
+            setStats(cachedStats)
         }
         // Trigger header update
         window.dispatchEvent(new Event('talcoin-update'))
@@ -61,59 +67,118 @@ export default function TalCoin() {
 
     return (
         <ProtectedRoute>
-            <div className="relative min-h-screen text-white">
-                <div
-                    className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50 -z-10"
-                    style={{
-                        backgroundImage: "url(/images/Dashboard.png)",
-                    }}
-                />
+            <div className="relative min-h-screen text-white overflow-hidden">
+                {/* Animated Background */}
+                <div className="absolute inset-0 -z-10">
+                    <div
+                        className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-40"
+                        style={{
+                            backgroundImage: "url(/images/Dashboard.png)",
+                        }}
+                    />
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/80"></div>
+                </div>
 
-                <div className="relative z-10">
-                    <PageHeader />
+                <PageHeader />
 
-                    <div className="max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 pb-24">
-                        <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 md:mb-8 text-[#FFEB00]">
-                            Tal-Coin
-                        </h2>
-
-                        {initialized ? (
-                            <div className="space-y-6 sm:space-y-8">
-                                {/* Statistics */}
-                                <PlayerStatistics refreshTrigger={refreshKey} />
-
-                                {/* Main Content: 3-Column Grid Layout (Desktop) / Stacked (Mobile) */}
-                                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-                                    {/* Center Column: Clickable Coin (50% on desktop, first on mobile) */}
-                                    <div className="lg:col-span-6 lg:col-start-4 lg:order-2 order-1 flex justify-center items-start">
-                                        <ClickableCoin ref={clickableCoinRef} onStatsUpdate={handleStatsUpdate} />
+                <div className="max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 pb-24">
+                    {initialized ? (
+                        <div className="space-y-6">
+                            {/* Compact Stats Row */}
+                            {stats && (
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                                    {/* Coin Level */}
+                                    <div className="bg-gradient-to-br from-[#FFEB00]/20 to-[#FFD700]/10 backdrop-blur-sm border border-[#FFEB00]/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                        <div className="flex items-center gap-3">
+                                            <div className="text-3xl">⚡</div>
+                                            <div>
+                                                <div className="text-xs text-gray-400">Level</div>
+                                                <div className="text-2xl font-bold text-[#FFEB00]">{stats.coinLevel}</div>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    {/* Left Column: Active Upgrades (25% on desktop, below coin on mobile) */}
-                                    <div className="lg:col-span-3 lg:col-start-1 lg:order-1 order-2 lg:row-start-1">
-                                        <ActiveUpgrades 
-                                            onOpenShop={() => setIsShopOpen(true)}
-                                            refreshTrigger={refreshKey}
-                                            userLevel={userLevel}
-                                        />
+                                    {/* Total Clicks */}
+                                    <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/10 backdrop-blur-sm border border-blue-400/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                        <div className="flex items-center gap-3">
+                                            <div className="text-3xl">👆</div>
+                                            <div>
+                                                <div className="text-xs text-gray-400">Klikke</div>
+                                                <div className="text-2xl font-bold text-white">{stats.totalClicks.toLocaleString()}</div>
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    {/* Right Column: Auto Clicker (25% on desktop, below upgrades on mobile) */}
-                                    <div className="lg:col-span-3 lg:order-3 order-3">
-                                        <AutoClickerControls 
-                                            onAutoClick={handleAutoClick}
-                                            refreshTrigger={refreshKey}
+                                    {/* TalCoin Balance */}
+                                    <div className="bg-gradient-to-br from-green-500/20 to-green-600/10 backdrop-blur-sm border border-green-400/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                        <div className="flex items-center gap-3">
+                                            <img 
+                                                src="/images/TalCoin.png" 
+                                                alt="TalCoin" 
+                                                className="w-10 h-10 object-contain drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]"
+                                            />
+                                            <div>
+                                                <div className="text-xs text-gray-400">Saldo</div>
+                                                <div className="text-2xl font-bold text-green-400">{stats.talCoinAmount.toLocaleString()}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Next Level */}
+                                    <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/10 backdrop-blur-sm border border-purple-400/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                        <div className="flex items-center gap-3">
+                                            <div className="text-3xl">🎯</div>
+                                            <div>
+                                                <div className="text-xs text-gray-400">Järgmiseni</div>
+                                                <div className="text-2xl font-bold text-purple-400">{stats.clicksToNextLevel}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Main Layout */}
+                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+                                {/* Left Sidebar - Active Upgrades */}
+                                <div className="lg:col-span-3 order-3 lg:order-1">
+                                    <ActiveUpgrades 
+                                        onOpenShop={() => setIsShopOpen(true)}
+                                        refreshTrigger={refreshKey}
+                                        userLevel={userLevel}
+                                    />
+                                </div>
+
+                                {/* Center - Hero Coin */}
+                                <div className="lg:col-span-6 order-1 lg:order-2">
+                                    <div className="flex justify-center items-center">
+                                        <ClickableCoin 
+                                            ref={clickableCoinRef} 
+                                            onStatsUpdate={handleStatsUpdate}
                                         />
                                     </div>
                                 </div>
+
+                                {/* Right Sidebar - Auto Clicker */}
+                                <div className="lg:col-span-3 order-2 lg:order-3">
+                                    <AutoClickerControls 
+                                        onAutoClick={handleAutoClick}
+                                        refreshTrigger={refreshKey}
+                                    />
+                                </div>
                             </div>
-                        ) : (
-                            <div className="text-center text-white py-12">
-                                <div className="animate-spin w-12 h-12 border-4 border-[#FFEB00] border-t-transparent rounded-full mx-auto mb-4"></div>
-                                <p>Initsialiseeritakse...</p>
+                        </div>
+                    ) : (
+                        <div className="flex items-center justify-center min-h-[60vh]">
+                            <div className="text-center">
+                                <div className="relative w-20 h-20 mx-auto mb-6">
+                                    <div className="absolute inset-0 border-4 border-[#FFEB00]/20 rounded-full"></div>
+                                    <div className="absolute inset-0 border-4 border-[#FFEB00] border-t-transparent rounded-full animate-spin"></div>
+                                </div>
+                                <p className="text-xl text-[#FFEB00] font-bold">Laadimine...</p>
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Upgrades Shop Modal */}

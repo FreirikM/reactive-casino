@@ -81,57 +81,75 @@ export default function AutoClickerControls({ onAutoClick, refreshTrigger }: Aut
 
     if (loading) {
         return (
-            <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-4 sm:p-6 w-full">
-                <h3 className="text-lg sm:text-xl font-bold text-[#FFEB00] mb-4">Auto Clicker</h3>
-                <div className="text-center text-white/70">Laadimine...</div>
+            <div className="bg-gradient-to-br from-black/80 via-black/70 to-black/60 backdrop-blur-xl border-2 border-[#FFEB00]/30 rounded-2xl p-4 w-full h-full max-h-[600px] flex flex-col">
+                <h3 className="text-base font-bold text-[#FFEB00] mb-4">Auto Clicker</h3>
+                <div className="flex items-center justify-center py-12">
+                    <div className="relative w-12 h-12">
+                        <div className="absolute inset-0 border-3 border-[#FFEB00]/20 rounded-full"></div>
+                        <div className="absolute inset-0 border-3 border-[#FFEB00] border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                </div>
             </div>
         )
     }
 
     return (
-        <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-4 sm:p-6 w-full">
-            <h3 className="text-lg sm:text-xl font-bold text-[#FFEB00] mb-4">Auto Clicker</h3>
-            
-            <div className="space-y-4">
-                {/* Auto Clicker Level Info */}
-                <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-2">
-                        <span className="text-sm text-white/70">Tase</span>
-                        <span className="text-xl font-bold text-[#FFEB00]">{getDisplayLevel()}</span>
+        <div className="bg-gradient-to-br from-black/80 via-black/70 to-black/60 backdrop-blur-xl border-2 border-[#FFEB00]/30 rounded-2xl shadow-2xl w-full h-full max-h-[600px] flex flex-col hover:border-[#FFEB00]/50 transition-all overflow-hidden">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-[#FFEB00]/20 via-[#FFD700]/15 to-transparent border-b-2 border-[#FFEB00]/20 p-4">
+                <div className="flex items-center gap-2">
+                    <span className="text-2xl">⚡</span>
+                    <div>
+                        <h3 className="text-base font-bold text-[#FFEB00]">Auto Clicker</h3>
+                        <p className="text-xs text-gray-400">Tase {getDisplayLevel()}</p>
                     </div>
+                </div>
+            </div>
+            
+            <div className="p-4 space-y-4 flex-1">
+                {/* Speed Info Card */}
+                <div className="bg-gradient-to-r from-blue-500/20 to-transparent border border-blue-400/30 rounded-xl p-4">
                     <div className="flex items-center justify-between">
-                        <span className="text-sm text-white/70">Kiirus</span>
-                        <span className="text-sm text-white">1 klikk/{clickSpeed.toFixed(1)}s</span>
+                        <div className="flex items-center gap-2">
+                            <span className="text-2xl">⚡</span>
+                            <span className="text-sm text-gray-300">Kiirus</span>
+                        </div>
+                        <span className="text-lg font-bold text-blue-400">
+                            {clickSpeed.toFixed(1)}s
+                        </span>
                     </div>
                 </div>
 
                 {/* Toggle Button */}
                 <button
                     onClick={toggleAutoClicker}
-                    className={`w-full py-3 px-4 rounded-lg font-bold text-lg transition-all duration-200 ${
+                    className={`w-full py-4 px-6 rounded-xl font-bold text-base transition-all duration-300 transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3 ${
                         isActive
-                            ? 'bg-red-600 hover:bg-red-700 text-white'
-                            : 'bg-[#FFEB00] hover:bg-[#FFD700] text-black'
+                            ? 'bg-gradient-to-r from-red-500 to-red-600 hover:shadow-[0_0_20px_rgba(239,68,68,0.5)] text-white'
+                            : 'bg-gradient-to-r from-[#FFEB00] via-[#FFD700] to-[#FFEB00] hover:shadow-[0_0_20px_rgba(255,235,0,0.5)] text-black'
                     }`}
                 >
-                    {isActive ? '⏸️ Peata' : '▶️ Aktiveeri'}
+                    <span className="text-2xl">{isActive ? '⏸️' : '▶️'}</span>
+                    <span>{isActive ? 'PEATA' : 'AKTIVEERI'}</span>
                 </button>
 
                 {/* Status Indicator */}
-                <div className="text-center">
-                    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${
-                        isActive ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                <div className="flex items-center justify-center">
+                    <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border-2 ${
+                        isActive 
+                            ? 'bg-green-500/20 border-green-400/50 text-green-400' 
+                            : 'bg-gray-500/20 border-gray-600/50 text-gray-400'
                     }`}>
-                        <div className={`w-2 h-2 rounded-full ${isActive ? 'bg-green-400 animate-pulse' : 'bg-gray-400'}`}></div>
-                        <span className="text-sm font-medium">
-                            {isActive ? 'Aktiivne' : 'Mitteaktiivne'}
+                        <div className={`w-3 h-3 rounded-full ${isActive ? 'bg-green-400 animate-pulse' : 'bg-gray-400'}`}></div>
+                        <span className="text-sm font-bold">
+                            {isActive ? 'AKTIIVNE' : 'VÄLJAS'}
                         </span>
                     </div>
                 </div>
 
                 {/* Info Text */}
-                <div className="text-xs text-white/50 text-center mt-4 p-3 bg-white/5 rounded-lg">
-                    Auto clicker klikib münti automaatselt. Tulevikus saad osta uuendusi, et suurendada kiirust!
+                <div className="text-xs text-gray-400 text-center p-3 bg-black/40 rounded-xl border border-[#FFEB00]/10">
+                    💡 Osta uuendusi poest, et suurendada kiirust!
                 </div>
             </div>
         </div>

@@ -89,37 +89,56 @@ const ClickableCoin = forwardRef<ClickableCoinRef, ClickableCoinProps>(({ onStat
     }, [pendingClicks, onStatsUpdate])
 
     return (
-        <div className="flex flex-col items-center justify-center gap-4 sm:gap-6 py-4 sm:py-6 md:py-8 w-full">
-            {/* Level up sõnum */}
+        <div className="relative w-full flex flex-col items-center justify-center py-8">
+            {/* Level up message */}
             {message && (
-                <div className="bg-[#FFEB00] text-black px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-bold text-base sm:text-lg md:text-xl animate-bounce">
+                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-[#FFEB00] to-[#FFD700] text-black px-6 py-3 rounded-full font-bold text-lg md:text-xl animate-bounce shadow-2xl z-50 border-2 border-[#FFD700]">
                     {message}
                 </div>
             )}
 
-            {/* Tume taust mündi ümber */}
-            <div className="bg-black/70 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-xl sm:rounded-2xl p-6 sm:p-8 md:p-12 shadow-2xl">
-                {/* Klõpsatav münt */}
-                <button
-                    onClick={handleClick}
-                    className={`transform transition-all duration-100 hover:scale-110 active:scale-95 cursor-pointer ${
-                        isClicking ? 'scale-95' : ''
-                    }`}
-                >
-                    <img
-                        src="/images/TalCoin.png"
-                        alt="TalCoin"
-                        className="w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 object-contain"
-                    />
-                </button>
+            {/* Hero Coin Container */}
+            <div className="relative group">
+                {/* Glow Effect */}
+                <div className="absolute inset-0 bg-[#FFEB00]/30 rounded-full blur-3xl group-hover:bg-[#FFEB00]/50 transition-all duration-300 scale-90"></div>
+                
+                {/* Coin Box */}
+                <div className="relative bg-gradient-to-br from-black/80 via-black/70 to-black/60 backdrop-blur-xl border-2 border-[#FFEB00]/40 rounded-3xl p-8 md:p-12 shadow-2xl hover:shadow-[0_0_40px_rgba(255,235,0,0.3)] transition-all duration-300">
+                    {/* Decorative corners */}
+                    <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#FFEB00]/60 rounded-tl-lg"></div>
+                    <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#FFEB00]/60 rounded-tr-lg"></div>
+                    <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-[#FFEB00]/60 rounded-bl-lg"></div>
+                    <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-[#FFEB00]/60 rounded-br-lg"></div>
+                    
+                    {/* Clickable Coin */}
+                    <button
+                        onClick={handleClick}
+                        className={`relative transform transition-all duration-150 hover:scale-110 active:scale-90 cursor-pointer focus:outline-none ${
+                            isClicking ? 'scale-90' : ''
+                        }`}
+                    >
+                        {/* Rotating ring */}
+                        <div className="absolute inset-0 border-4 border-dashed border-[#FFEB00]/20 rounded-full animate-spin-slow"></div>
+                        
+                        <img
+                            src="/images/TalCoin.png"
+                            alt="TalCoin"
+                            className="relative w-56 h-56 sm:w-64 sm:h-64 md:w-80 md:h-80 object-contain drop-shadow-[0_0_30px_rgba(255,235,0,0.5)] hover:drop-shadow-[0_0_50px_rgba(255,235,0,0.8)] transition-all duration-300"
+                        />
+                    </button>
+                </div>
             </div>
 
-            {/* Juhend kasutajale */}
-            <div className="text-white text-sm sm:text-base md:text-lg font-medium text-center px-4">
+            {/* Instructions */}
+            <div className="mt-6 text-center">
                 {pendingClicks > 0 ? (
-                    <span className="text-[#FFEB00]">Töötlen {pendingClicks} klikki...</span>
+                    <p className="text-sm text-gray-400 bg-black/40 px-4 py-2 rounded-full border border-[#FFEB00]/20">
+                        Töötlen {pendingClicks} klikki...
+                    </p>
                 ) : (
-                    'Kliki münti, et teenida TalCoin\'e!'
+                    <p className="text-[#FFEB00] text-lg md:text-xl font-bold animate-pulse">
+                        ⬇️ Kliki münti! ⬇️
+                    </p>
                 )}
             </div>
         </div>

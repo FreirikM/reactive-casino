@@ -100,7 +100,10 @@ export default function TalCoin() {
 
                                     {/* Right Column: Auto Clicker (25% on desktop, below upgrades on mobile) */}
                                     <div className="lg:col-span-3 lg:order-3 order-3">
-                                        <AutoClickerControls onAutoClick={handleAutoClick} />
+                                        <AutoClickerControls 
+                                            onAutoClick={handleAutoClick}
+                                            refreshTrigger={refreshKey}
+                                        />
                                     </div>
                                 </div>
                             </div>

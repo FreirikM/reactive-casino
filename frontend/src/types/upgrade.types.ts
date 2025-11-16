@@ -5,6 +5,7 @@
 export type UpgradeEffectType = 
     | 'click_multiplier'
     | 'auto_clicker'
+    | 'auto_click_speed'
     | 'passive_income'
     | 'luck_boost'
     | 'level_boost'
@@ -56,6 +57,7 @@ export interface PurchaseUpgradeResponse {
 export interface UserUpgradesStats {
     click_multiplier: number
     auto_clicker_rate: number
+    auto_click_speed: number  // seconds between auto clicks (lower = faster)
     luck_boost: number
     level_boost: number
     passive_income_rate: number

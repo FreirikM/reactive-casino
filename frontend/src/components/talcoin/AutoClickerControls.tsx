@@ -2,33 +2,53 @@
  * AutoClickerControls Component
  *
  * Allows users to activate/deactivate automatic clicking
- * Level 1: 1 click per 2 seconds
+ * Speed is determined by purchased upgrades from database
  */
 
 import { useState, useEffect, useRef } from 'react'
+import { UpgradeApiService } from '@/services/upgrade.service'
 
 interface AutoClickerControlsProps {
     onAutoClick: () => void  // Function to call when auto clicker fires
+    refreshTrigger?: number  // Trigger to refresh when upgrades are purchased
 }
 
-export default function AutoClickerControls({ onAutoClick }: AutoClickerControlsProps) {
+export default function AutoClickerControls({ onAutoClick, refreshTrigger }: AutoClickerControlsProps) {
     const [isActive, setIsActive] = useState(false)
-    const [autoClickerLevel] = useState(1)  // Default level 1, will be upgradeable later
+    const [clickSpeed, setClickSpeed] = useState(2.0)  // Default: 2 seconds per click
+    const [loading, setLoading] = useState(true)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
 
-    // Calculate click interval based on level
-    // Level 1: 2000ms (1 click per 2 seconds)
-    const getClickInterval = (level: number): number => {
-        switch (level) {
-            case 1:
-                return 2000  // 2 seconds
-            case 2:
-                return 1500  // 1.5 seconds (for future upgrade)
-            case 3:
-                return 1000  // 1 second (for future upgrade)
-            default:
-                return 2000
+    // Load auto clicker speed from user's upgrades
+    useEffect(() => {
+        const loadAutoClickerSpeed = async () => {
+            try {
+                const stats = await UpgradeApiService.getUpgradeStats()
+                setClickSpeed(stats.auto_click_speed)
+            } catch (error) {
+                console.error('Failed to load auto clicker speed:', error)
+                // Keep default 2.0 seconds on error
+            } finally {
+                setLoading(false)
+            }
         }
+
+        loadAutoClickerSpeed()
+    }, [refreshTrigger])  // Refresh when upgrades are purchased
+
+    // Convert seconds to milliseconds
+    const getClickInterval = (): number => {
+        return clickSpeed * 1000
+    }
+
+    // Calculate level display based on speed
+    const getDisplayLevel = (): number => {
+        if (clickSpeed <= 0.6) return 6
+        if (clickSpeed <= 0.8) return 5
+        if (clickSpeed <= 1.1) return 4
+        if (clickSpeed <= 1.4) return 3
+        if (clickSpeed <= 1.7) return 2
+        return 1  // Default level
     }
 
     const toggleAutoClicker = () => {
@@ -37,9 +57,9 @@ export default function AutoClickerControls({ onAutoClick }: AutoClickerControls
 
     // Handle auto clicker interval
     useEffect(() => {
-        if (isActive) {
+        if (isActive && !loading) {
             // Start the auto clicker
-            const interval = getClickInterval(autoClickerLevel)
+            const interval = getClickInterval()
             intervalRef.current = setInterval(() => {
                 onAutoClick()
             }, interval)
@@ -51,13 +71,22 @@ export default function AutoClickerControls({ onAutoClick }: AutoClickerControls
             }
         }
 
-        // Cleanup on unmount or when isActive changes
+        // Cleanup on unmount or when isActive or clickSpeed changes
         return () => {
             if (intervalRef.current) {
                 clearInterval(intervalRef.current)
             }
         }
-    }, [isActive, autoClickerLevel, onAutoClick])
+    }, [isActive, clickSpeed, loading, onAutoClick])
+
+    if (loading) {
+        return (
+            <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-4 sm:p-6 w-full">
+                <h3 className="text-lg sm:text-xl font-bold text-[#FFEB00] mb-4">Auto Clicker</h3>
+                <div className="text-center text-white/70">Laadimine...</div>
+            </div>
+        )
+    }
 
     return (
         <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-lg p-4 sm:p-6 w-full">
@@ -68,11 +97,11 @@ export default function AutoClickerControls({ onAutoClick }: AutoClickerControls
                 <div className="bg-white/5 border border-[#FFEB00]/20 rounded-lg p-4">
                     <div className="flex items-center justify-between mb-2">
                         <span className="text-sm text-white/70">Tase</span>
-                        <span className="text-xl font-bold text-[#FFEB00]">{autoClickerLevel}</span>
+                        <span className="text-xl font-bold text-[#FFEB00]">{getDisplayLevel()}</span>
                     </div>
                     <div className="flex items-center justify-between">
                         <span className="text-sm text-white/70">Kiirus</span>
-                        <span className="text-sm text-white">1 klikk/{getClickInterval(autoClickerLevel) / 1000}s</span>
+                        <span className="text-sm text-white">1 klikk/{clickSpeed.toFixed(1)}s</span>
                     </div>
                 </div>
 

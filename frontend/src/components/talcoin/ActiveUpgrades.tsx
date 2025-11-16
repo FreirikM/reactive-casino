@@ -35,90 +35,68 @@ export default function ActiveUpgrades({ onOpenShop, refreshTrigger, userLevel }
         }
     }
 
-    const getEffectDescription = (upgrade: UserUpgrade) => {
-        switch (upgrade.effect_type) {
-            case 'click_multiplier':
-                return `${upgrade.effect_value}x münti klikist`
-            case 'luck_boost':
-                return `${upgrade.effect_value * 100}% võimalus kahekordseteks müntideks`
-            case 'auto_clicker':
-                return `${upgrade.effect_value * upgrade.current_level}/s automaatselt`
-            case 'level_boost':
-                return `-${upgrade.effect_value * upgrade.current_level * 100}% klikke`
-            case 'passive_income':
-                return `${upgrade.effect_value * upgrade.current_level}/h passiivne`
-            default:
-                return 'Tundmatu efekt'
-        }
-    }
-
     return (
-        <div className="flex flex-col w-full h-full">
+        <div className="flex flex-col w-full h-full max-h-[600px]">
             {/* Card Container */}
-            <div className="bg-black/60 backdrop-blur-[10px] border border-[#FFEB00]/30 rounded-xl shadow-2xl overflow-hidden h-full flex flex-col">
+            <div className="bg-gradient-to-br from-black/80 via-black/70 to-black/60 backdrop-blur-xl border-2 border-[#FFEB00]/30 rounded-2xl shadow-2xl overflow-hidden h-full flex flex-col hover:border-[#FFEB00]/50 transition-all">
                 {/* Header */}
-                <div className="bg-gradient-to-r from-[#FFEB00]/20 to-[#FFD700]/20 border-b border-[#FFEB00]/30 p-4">
-                    <h3 className="text-xl sm:text-2xl font-bold text-[#FFEB00] flex items-center gap-2">
-                        <span>⚡</span>
-                        <span>Sinu Uuendused</span>
-                    </h3>
-                    <p className="text-xs sm:text-sm text-gray-400 mt-1">
-                        {upgrades.length > 0 ? `${upgrades.length} aktiivset uuendust` : 'Pole veel uuendusi'}
-                    </p>
+                <div className="bg-gradient-to-r from-[#FFEB00]/20 via-[#FFD700]/15 to-transparent border-b-2 border-[#FFEB00]/20 p-4">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <span className="text-2xl">⚡</span>
+                            <div>
+                                <h3 className="text-base font-bold text-[#FFEB00]">Uuendused</h3>
+                                <p className="text-xs text-gray-400">
+                                    {upgrades.length > 0 ? `${upgrades.length} aktiivne` : 'Pole veel'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Upgrades List */}
-                <div className="p-4 flex-1 overflow-y-auto custom-scrollbar">
+                <div className="p-3 flex-1 overflow-y-auto custom-scrollbar">
                     {loading ? (
-                        <div className="text-center text-white py-8">
-                            <div className="animate-spin w-8 h-8 border-4 border-[#FFEB00] border-t-transparent rounded-full mx-auto"></div>
-                            <p className="mt-2 text-sm">Laadin...</p>
+                        <div className="flex items-center justify-center py-12">
+                            <div className="relative w-12 h-12">
+                                <div className="absolute inset-0 border-3 border-[#FFEB00]/20 rounded-full"></div>
+                                <div className="absolute inset-0 border-3 border-[#FFEB00] border-t-transparent rounded-full animate-spin"></div>
+                            </div>
                         </div>
                     ) : upgrades.length === 0 ? (
-                        <div className="text-center py-8">
-                            <div className="text-5xl mb-3">🎮</div>
-                            <p className="text-gray-400 text-sm sm:text-base mb-1">Pole veel uuendusi</p>
-                            <p className="text-gray-500 text-xs sm:text-sm">
+                        <div className="text-center py-8 px-3">
+                            <div className="text-5xl mb-3 opacity-50">🎮</div>
+                            <p className="text-gray-400 text-sm mb-1">Pole veel uuendusi</p>
+                            <p className="text-gray-500 text-xs">
                                 {userLevel >= 2 
-                                    ? 'Vajuta nuppu all, et osta oma esimene uuendus!'
-                                    : `Jõua tasemele 2, et avada uuendused pood (praegu tase ${userLevel})`
+                                    ? 'Vajuta allpool olevat nuppu!'
+                                    : `Jõua tasemele 2 (praegu ${userLevel})`
                                 }
                             </p>
                         </div>
                     ) : (
-                        <div className="space-y-3">
+                        <div className="space-y-2">
                             {upgrades.map((upgrade) => (
                                 <div
                                     key={upgrade.id}
-                                    className="relative bg-gradient-to-br from-black/60 to-black/40 border border-[#FFEB00]/20 rounded-lg p-3 sm:p-4 hover:border-[#FFEB00]/40 transition-all duration-300 group"
+                                    className="relative bg-gradient-to-r from-black/60 to-transparent border border-[#FFEB00]/20 rounded-xl p-3 hover:border-[#FFEB00]/50 hover:bg-black/70 transition-all duration-200 group"
                                 >
-                                    {/* Glow effect on hover */}
-                                    <div className="absolute inset-0 bg-gradient-to-br from-[#FFEB00]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg"></div>
-                                    
-                                    <div className="relative z-10 flex items-start gap-3">
+                                    <div className="flex items-center gap-3">
                                         {/* Icon */}
-                                        <div className="text-3xl sm:text-4xl flex-shrink-0">
+                                        <div className="text-2xl flex-shrink-0 group-hover:scale-110 transition-transform">
                                             {upgrade.icon}
                                         </div>
                                         
                                         {/* Info */}
                                         <div className="flex-1 min-w-0">
-                                            <div className="flex items-center justify-between gap-2 mb-1">
-                                                <h4 className="text-sm sm:text-base font-bold text-white truncate">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <h4 className="text-sm font-bold text-white truncate">
                                                     {upgrade.upgrade_name}
                                                 </h4>
-                                                <span className="text-xs sm:text-sm font-bold text-[#FFEB00] bg-[#FFEB00]/10 px-2 py-0.5 rounded-full whitespace-nowrap">
-                                                    Lv.{upgrade.current_level}
+                                                <span className="text-xs font-bold text-black bg-[#FFEB00] px-2 py-0.5 rounded-full whitespace-nowrap">
+                                                    {upgrade.current_level}
                                                 </span>
                                             </div>
-                                            
-                                            <p className="text-xs sm:text-sm text-[#FFEB00] font-medium">
-                                                {getEffectDescription(upgrade)}
-                                            </p>
-                                            
-                                            <p className="text-xs text-gray-400 mt-1 line-clamp-2">
-                                                {upgrade.description}
-                                            </p>
                                         </div>
                                     </div>
                                 </div>
@@ -128,24 +106,21 @@ export default function ActiveUpgrades({ onOpenShop, refreshTrigger, userLevel }
                 </div>
 
                 {/* Shop Button */}
-                <div className="p-4 border-t border-[#FFEB00]/30">
+                <div className="p-3 border-t-2 border-[#FFEB00]/20 bg-black/40">
                     {userLevel >= 2 ? (
                         <button
                             onClick={onOpenShop}
-                            className="w-full bg-gradient-to-r from-[#FFEB00] to-[#FFD700] hover:from-[#FFD700] hover:to-[#FFEB00] text-black font-bold py-3 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 hover:shadow-xl shadow-[#FFEB00]/50 text-sm sm:text-base"
+                            className="w-full bg-gradient-to-r from-[#FFEB00] via-[#FFD700] to-[#FFEB00] hover:shadow-[0_0_20px_rgba(255,235,0,0.5)] text-black font-bold py-3 px-4 rounded-xl transition-all duration-300 transform hover:scale-[1.02] active:scale-95 text-sm flex items-center justify-center gap-2 group"
                         >
-                            🛒 Osta uuendusi
+                            <span className="text-lg group-hover:scale-110 transition-transform">🛒</span>
+                            <span>OSTA UUENDUSI</span>
                         </button>
                     ) : (
-                        <div className="text-center">
-                            <div className="bg-gray-800/50 border border-gray-700 rounded-lg py-3 px-4">
-                                <p className="text-gray-400 text-xs sm:text-sm">
-                                    🔒 Lukustatud
-                                </p>
-                                <p className="text-gray-500 text-xs mt-1">
-                                    Jõua tasemele 2
-                                </p>
-                            </div>
+                        <div className="text-center bg-gray-800/50 border border-gray-700 rounded-xl py-3 px-4">
+                            <p className="text-gray-400 text-xs flex items-center justify-center gap-2">
+                                <span>🔒</span>
+                                <span>Jõua tasemele 2</span>
+                            </p>
                         </div>
                     )}
                 </div>

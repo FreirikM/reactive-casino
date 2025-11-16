@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { TalcoinApiService, getCachedTalCoin } from "@/services/talcoin.service";
+import { useState, useEffect } from 'react';
 
 // Card types
 type Suit = '♠' | '♥' | '♦' | '♣';
@@ -148,7 +147,8 @@ const BlackjackGame = () => {
         let newDeck = [...currentDeck];
 
         while (calculateHandValue(newDealerHand) < 17) {
-            newDealerHand.push(newDeck.pop()!);
+            const card = newDeck.pop()!;
+            newDealerHand.push({ ...card, hidden: false });
         }
 
         setDealerHand(newDealerHand);

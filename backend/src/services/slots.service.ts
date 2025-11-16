@@ -275,5 +275,68 @@ export class SlotsService {
 
         return reels
     }
+
+    /**
+     * Hangi kasutaja slots mängu statistika
+     * 
+     * Võtab kokku kasutaja kõik slots_log kirjed ja arvutab statistika:
+     * - Kokku mängitud mänge
+     * - Kokku võite
+     * - Suurim võit
+     * - Kokku võidetud münte
+     * 
+     * @param userId - Kasutaja ID
+     * @returns Statistika objekt
+     */
+    static async getUserStats(userId: string): Promise<{
+        totalGamesPlayed: number
+        totalWins: number
+        biggestWin: number
+        totalCoinsWon: number
+    }> {
+        try {
+            // Päri kõik kasutaja slots mängu kirjed
+            const { data: games, error } = await supabase
+                .from('slots_log')
+                .select('game_status, winnings, balance_change')
+                .eq('user_id', userId)
+
+            if (error) throw error
+
+            // Kui ühtegi mängu pole, tagasta 0-d
+            if (!games || games.length === 0) {
+                return {
+                    totalGamesPlayed: 0,
+                    totalWins: 0,
+                    biggestWin: 0,
+                    totalCoinsWon: 0
+                }
+            }
+
+            // Arvuta statistika
+            const totalGamesPlayed = games.length
+            
+            // Loe võitude arv (kõik mängud, kus game_status ei ole 'loss')
+            const totalWins = games.filter(g => g.game_status !== 'loss').length
+            
+            // Leia suurim võit
+            const biggestWin = Math.max(...games.map(g => g.winnings || 0))
+            
+            // Arvuta kokku võidetud mündid (summa kõigist positiivsetest balance_change'dest)
+            const totalCoinsWon = games
+                .filter(g => g.balance_change > 0)
+                .reduce((sum, g) => sum + g.balance_change, 0)
+
+            return {
+                totalGamesPlayed,
+                totalWins,
+                biggestWin,
+                totalCoinsWon
+            }
+        } catch (error: any) {
+            console.error('Failed to fetch user stats:', error)
+            throw new Error(`Failed to fetch statistics: ${error.message || JSON.stringify(error)}`)
+        }
+    }
 }
 

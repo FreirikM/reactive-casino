@@ -14,7 +14,12 @@
 import { useState, useEffect, useRef } from "react";
 import { TalcoinApiService, getCachedTalCoin } from "@/services/talcoin.service";
 
-export default function SlotMachine() {
+interface SlotMachineProps {
+    onGameComplete?: () => void
+    onOpenGuide?: () => void
+}
+
+export default function SlotMachine({ onGameComplete, onOpenGuide }: SlotMachineProps = {}) {
     // Võimalikud sümbolid slots'i rullikutel
     const symbols = ["🍒", "🍋", "🍉", "⭐", "💎", "7️⃣"];
     
@@ -92,6 +97,11 @@ export default function SlotMachine() {
                 setTimeout(() => setWinEffect(false), 2000); // Efekt kestab 2 sekundit
             } else {
                 setWinStreak(0); // Nullita jada kui kaotad
+            }
+
+            // Notify parent component that game is complete
+            if (onGameComplete) {
+                onGameComplete();
             }
 
             setSpinning(false); // Lõpeta keerutamine
@@ -414,6 +424,17 @@ export default function SlotMachine() {
                     }`}
                 >
                     {autoSpin ? "⏹ Peata Auto Spin" : "🔁 Käivita Auto Spin"}
+                </button>
+            </div>
+
+            {/* Slots Guide Button */}
+            <div className="mt-10 flex justify-center">
+                <button
+                    onClick={onOpenGuide}
+                    className="text-yellow-400 hover:text-yellow-300 underline text-sm font-medium transition-colors"
+                    title="Kuidas mängida Slotse"
+                >
+                    📖 Slots juhend
                 </button>
             </div>
 

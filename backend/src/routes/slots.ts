@@ -12,6 +12,33 @@ import { SlotsService } from '../services/slots.service.js'
 const router = express.Router()
 
 /**
+ * GET /api/slots/stats
+ * 
+ * Tagastab kasutaja slots mängu statistika.
+ * 
+ * Vastuse näide:
+ * {
+ *   totalGamesPlayed: 150,
+ *   totalWins: 65,
+ *   biggestWin: 5000,
+ *   totalCoinsWon: 12500
+ * }
+ */
+router.get('/stats', authenticateUser, async (req, res) => {
+    try {
+        const userId = req.user!.id
+        const stats = await SlotsService.getUserStats(userId)
+        res.status(200).json(stats)
+    } catch (error: any) {
+        console.error('Failed to fetch slots stats:', error)
+        res.status(500).json({
+            error: 'Failed to fetch statistics',
+            message: error.message
+        })
+    }
+})
+
+/**
  * POST /api/slots/play
  * 
  * Mängib slots mängu turvaliselt serveripoolse valideerimisega.

@@ -31,10 +31,10 @@ export default function Leaderboard() {
     });
 
     return (
-        <div className="min-h-screen bg-black text-yellow-400 relative">
+        <div className="min-h-screen bg-black text-yellow-400 relative flex flex-col">
             <PageHeader />
 
-            <div className="container mx-auto px-6 py-10 max-w-[1400px] pt-24">
+            <div className="container mx-auto px-6 py-10 max-w-[1400px] pt-24 flex-1">
                 <div className="flex justify-between items-center mb-6">
                     <h2 className="text-3xl font-bold text-white">🏆 Leaderboard</h2>
 

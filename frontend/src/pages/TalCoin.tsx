@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import PageHeader from "@/components/common/PageHeader.tsx"
 import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
 import PlayerStatistics from "@/components/talcoin/PlayerStatistics.tsx"
 import ClickableCoin from "@/components/talcoin/ClickableCoin.tsx"
 import ActiveUpgrades from "@/components/talcoin/ActiveUpgrades.tsx"
 import UpgradesShopModal from "@/components/talcoin/UpgradesShopModal.tsx"
+import AutoClickerControls from "@/components/talcoin/AutoClickerControls.tsx"
 import { getCachedStats } from "@/services/talcoin.service"
 
 export default function TalCoin() {
@@ -12,6 +13,7 @@ export default function TalCoin() {
     const [refreshKey, setRefreshKey] = useState(0)
     const [isShopOpen, setIsShopOpen] = useState(false)
     const [userLevel, setUserLevel] = useState(1)
+    const clickableCoinRef = useRef<{ triggerClick: () => void } | null>(null)
 
     useEffect(() => {
         const initializeTalCoin = async () => {
@@ -50,6 +52,13 @@ export default function TalCoin() {
         handleStatsUpdate()
     }
 
+    const handleAutoClick = () => {
+        // Trigger a click from the auto clicker
+        if (clickableCoinRef.current) {
+            clickableCoinRef.current.triggerClick()
+        }
+    }
+
     return (
         <ProtectedRoute>
             <div className="relative min-h-screen text-white">
@@ -63,7 +72,7 @@ export default function TalCoin() {
                 <div className="relative z-10">
                     <PageHeader />
 
-                    <div className="max-w-[1600px] mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 pb-24">
+                    <div className="max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 pb-24">
                         <h2 className="text-2xl sm:text-3xl font-bold mb-4 sm:mb-6 md:mb-8 text-[#FFEB00]">
                             Tal-Coin
                         </h2>
@@ -77,7 +86,7 @@ export default function TalCoin() {
                                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
                                     {/* Center Column: Clickable Coin (50% on desktop, first on mobile) */}
                                     <div className="lg:col-span-6 lg:col-start-4 lg:order-2 order-1 flex justify-center items-start">
-                                        <ClickableCoin onStatsUpdate={handleStatsUpdate} />
+                                        <ClickableCoin ref={clickableCoinRef} onStatsUpdate={handleStatsUpdate} />
                                     </div>
 
                                     {/* Left Column: Active Upgrades (25% on desktop, below coin on mobile) */}
@@ -89,9 +98,9 @@ export default function TalCoin() {
                                         />
                                     </div>
 
-                                    {/* Right Column: Empty (25% on desktop, hidden on mobile) */}
-                                    <div className="hidden lg:block lg:col-span-3 lg:order-3">
-                                        {/* Reserved for future features */}
+                                    {/* Right Column: Auto Clicker (25% on desktop, below upgrades on mobile) */}
+                                    <div className="lg:col-span-3 lg:order-3 order-3">
+                                        <AutoClickerControls onAutoClick={handleAutoClick} />
                                     </div>
                                 </div>
                             </div>

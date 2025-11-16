@@ -7,14 +7,18 @@
  * See hoiab ära race condition'id (kui klikid liiga kiiresti).
  */
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
 import { TalcoinApiService } from '@/services/talcoin.service'
 
 interface ClickableCoinProps {
     onStatsUpdate: () => void
 }
 
-export default function ClickableCoin({ onStatsUpdate }: ClickableCoinProps) {
+export interface ClickableCoinRef {
+    triggerClick: () => void
+}
+
+const ClickableCoin = forwardRef<ClickableCoinRef, ClickableCoinProps>(({ onStatsUpdate }, ref) => {
     // isClicking näitab animatsiooni
     const [isClicking, setIsClicking] = useState(false)
     const [message, setMessage] = useState<string | null>(null)
@@ -39,6 +43,11 @@ export default function ClickableCoin({ onStatsUpdate }: ClickableCoinProps) {
         // Lisa klikk järjekorda
         setPendingClicks(prev => prev + 1)
     }
+
+    // Expose triggerClick method to parent component via ref
+    useImperativeHandle(ref, () => ({
+        triggerClick: handleClick
+    }))
 
     // useEffect jälgib pendingClicks muutusi ja töötleb järjekorda
     useEffect(() => {
@@ -115,4 +124,8 @@ export default function ClickableCoin({ onStatsUpdate }: ClickableCoinProps) {
             </div>
         </div>
     )
-}
+})
+
+ClickableCoin.displayName = 'ClickableCoin'
+
+export default ClickableCoin

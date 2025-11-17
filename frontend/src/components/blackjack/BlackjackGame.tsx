@@ -13,7 +13,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { TalcoinApiService, getCachedTalCoin } from "@/services/talcoin.service";
+import { TalcoinApiService, getCachedTalCoin, setCachedTalCoin } from "@/services/talcoin.service";
 import { BlackjackApiService } from "@/services/blackjack.service.ts";
 import type { BlackjackGameState } from "@/types/blackjack.types";
 import { Card, HiddenCard } from "./Card";
@@ -33,9 +33,11 @@ const BlackjackGame = () => {
      * Uuenda saldot ja dispatchi event
      * 
      * Konsolideeritud funktsioon, et vältida korduvat koodi.
+     * Uuendab nii lokaalselt kui ka localStorage cache'is.
      */
     const updateBalance = useCallback((newBalance: number) => {
         setTalCoins(newBalance);
+        setCachedTalCoin(newBalance); // Uuenda cache, et PageHeader näeks muutust
         window.dispatchEvent(new Event('talcoin-update'));
     }, []);
 
@@ -145,13 +147,15 @@ const BlackjackGame = () => {
 
             if (response.success) {
                 setGameState(response.gameState);
-                setTalCoins(response.gameState.balance);
                 setMessage(response.message);
 
                 // Kui mäng lõppes (bust või automaatne stand), uuenda globaalset saldot
                 if (!response.gameState.canHit && !response.gameState.canStand) {
                     updateBalance(response.gameState.balance);
                     setIsPlaying(false);
+                } else {
+                    // Kui mäng jätkub, uuenda ainult lokaalselt (ilma event'ita)
+                    setTalCoins(response.gameState.balance);
                 }
             }
         } catch (error) {

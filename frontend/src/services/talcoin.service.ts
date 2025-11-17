@@ -66,6 +66,13 @@ const updateCache = (amount: number) => {
 }
 
 /**
+ * Eksportitud funktsioon cache'i uuendamiseks (teiste mängude jaoks)
+ */
+export const setCachedTalCoin = (amount: number) => {
+    updateCache(amount)
+}
+
+/**
  * Uuenda cache'is kogu statistika objekt
  *
  * Salvestab kogu TalcoinStats objekti localStorage'sse JSON stringina.

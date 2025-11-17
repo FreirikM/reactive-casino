@@ -1,23 +1,60 @@
-import { useState, useEffect } from 'react';
+/**
+ * Blackjack Mängu Komponent
+ *
+ * Peamine Blackjack mängu UI komponent.
+ * Haldab mängu olekut, kommunikeerib API-ga ja näitab kasutajaliidest.
+ *
+ * OPTIMISEERINGUD:
+ * - Memoized Card components (väldi tarbetuid uuesti renderdamisi)
+ * - Konsolideeritud talcoin-update dispatches
+ * - Parandatud loading states
+ * - Kaartide deal animatsioonid
+ * - Responsive kaardi suurused
+ */
+
+import { useState, useEffect, useCallback } from 'react';
 import { TalcoinApiService, getCachedTalCoin } from "@/services/talcoin.service";
 import { BlackjackApiService } from "@/services/blackjack.service.ts";
-import type { Card, BlackjackGameState } from "@/types/blackjack.types";
+import type { BlackjackGameState } from "@/types/blackjack.types";
+import { Card, HiddenCard } from "./Card";
+
+// Laadimise tüübid (parendatud UX)
+type LoadingAction = 'starting' | 'hitting' | 'standing' | 'doubling' | null;
 
 const BlackjackGame = () => {
     const [gameState, setGameState] = useState<BlackjackGameState | null>(null);
     const [message, setMessage] = useState('Vali panus alustamiseks');
     const [talCoins, setTalCoins] = useState<number>(0);
     const [bet, setBet] = useState<number>(0);
-    const [loading, setLoading] = useState(false);
+    const [loadingAction, setLoadingAction] = useState<LoadingAction>(null);
     const [isPlaying, setIsPlaying] = useState(false);
 
-    // Laadi kasutaja TalCoini saldo kui komponent laetakse
+    /**
+     * Uuenda saldot ja dispatchi event
+     * 
+     * Konsolideeritud funktsioon, et vältida korduvat koodi.
+     */
+    const updateBalance = useCallback((newBalance: number) => {
+        setTalCoins(newBalance);
+        window.dispatchEvent(new Event('talcoin-update'));
+    }, []);
+
+    /**
+     * Laadi kasutaja TalCoini saldo kui komponent laetakse
+     * 
+     * OPTIM ISATSIOON: Kasuta alguses cached väärtust,
+     * siis fetchi värske väärtus taustal.
+     */
     useEffect(() => {
         const fetchBalance = async () => {
             try {
+                // Kasuta cached väärtust koheseks kuvamiseks
                 const cachedBalance = getCachedTalCoin();
-                setTalCoins(cachedBalance);
+                if (cachedBalance > 0) {
+                    setTalCoins(cachedBalance);
+                }
 
+                // Fetchi värske väärtus taustal
                 const stats = await TalcoinApiService.getStats();
                 setTalCoins(stats.talCoinAmount);
             } catch (error) {
@@ -28,9 +65,14 @@ const BlackjackGame = () => {
 
         fetchBalance();
 
+        // Kuula talcoin-update events teistelt komponentidelt
         const handleTalcoinUpdate = async () => {
-            const stats = await TalcoinApiService.getStats();
-            setTalCoins(stats.talCoinAmount);
+            try {
+                const stats = await TalcoinApiService.getStats();
+                setTalCoins(stats.talCoinAmount);
+            } catch (error) {
+                console.error("Failed to update TalCoin balance:", error);
+            }
         };
 
         window.addEventListener('talcoin-update', handleTalcoinUpdate);
@@ -49,6 +91,9 @@ const BlackjackGame = () => {
         }
     };
 
+    /**
+     * Alusta uut mängu
+     */
     const startGame = async () => {
         if (bet <= 0) {
             setMessage('Palun vali panus!');
@@ -60,7 +105,7 @@ const BlackjackGame = () => {
             return;
         }
 
-        setLoading(true);
+        setLoadingAction('starting');
         setIsPlaying(true);
 
         try {
@@ -68,10 +113,8 @@ const BlackjackGame = () => {
 
             if (response.success) {
                 setGameState(response.gameState);
-                setTalCoins(response.gameState.balance);
+                updateBalance(response.gameState.balance);
                 setMessage(response.message);
-
-                window.dispatchEvent(new Event('talcoin-update'));
             } else {
                 setMessage('❌ Mängu alustamine ebaõnnestus');
                 setIsPlaying(false);
@@ -85,14 +128,17 @@ const BlackjackGame = () => {
             }
             setIsPlaying(false);
         } finally {
-            setLoading(false);
+            setLoadingAction(null);
         }
     };
 
+    /**
+     * HIT - Võta veel üks kaart
+     */
     const hit = async () => {
         if (!gameState || !gameState.canHit) return;
 
-        setLoading(true);
+        setLoadingAction('hitting');
 
         try {
             const response = await BlackjackApiService.hit(gameState.gameId);
@@ -102,8 +148,9 @@ const BlackjackGame = () => {
                 setTalCoins(response.gameState.balance);
                 setMessage(response.message);
 
+                // Kui mäng lõppes (bust või automaatne stand), uuenda globaalset saldot
                 if (!response.gameState.canHit && !response.gameState.canStand) {
-                    window.dispatchEvent(new Event('talcoin-update'));
+                    updateBalance(response.gameState.balance);
                     setIsPlaying(false);
                 }
             }
@@ -111,51 +158,54 @@ const BlackjackGame = () => {
             console.error('Hit error:', error);
             setMessage('❌ Viga kaardi võtmisel');
         } finally {
-            setLoading(false);
+            setLoadingAction(null);
         }
     };
 
+    /**
+     * STAND - Lõpeta oma käik
+     */
     const stand = async () => {
         if (!gameState || !gameState.canStand) return;
 
-        setLoading(true);
+        setLoadingAction('standing');
         setMessage("Diileri kord...");
 
         try {
+            // Väike viivitus, et mängija näeks, et diiler hakkab mängima
             await new Promise(resolve => setTimeout(resolve, 500));
 
             const response = await BlackjackApiService.stand(gameState.gameId);
 
             if (response.success) {
                 setGameState(response.gameState);
-                setTalCoins(response.gameState.balance);
+                updateBalance(response.gameState.balance);
                 setMessage(response.message);
-
-                window.dispatchEvent(new Event('talcoin-update'));
                 setIsPlaying(false);
             }
         } catch (error) {
             console.error('Stand error:', error);
             setMessage('❌ Viga mängu lõpetamisel');
         } finally {
-            setLoading(false);
+            setLoadingAction(null);
         }
     };
 
+    /**
+     * DOUBLE DOWN - Kahekordista panus
+     */
     const doubleDown = async () => {
         if (!gameState || !gameState.canDoubleDown) return;
 
-        setLoading(true);
+        setLoadingAction('doubling');
 
         try {
             const response = await BlackjackApiService.doubleDown(gameState.gameId);
 
             if (response.success) {
                 setGameState(response.gameState);
-                setTalCoins(response.gameState.balance);
+                updateBalance(response.gameState.balance);
                 setMessage(response.message);
-
-                window.dispatchEvent(new Event('talcoin-update'));
                 setIsPlaying(false);
             }
         } catch (error: any) {
@@ -166,10 +216,13 @@ const BlackjackGame = () => {
                 setMessage('❌ Viga double down teostamisel');
             }
         } finally {
-            setLoading(false);
+            setLoadingAction(null);
         }
     };
 
+    /**
+     * Uus mäng - reseti olek
+     */
     const newGame = () => {
         setGameState(null);
         setMessage('Vali panus alustamiseks');
@@ -177,29 +230,23 @@ const BlackjackGame = () => {
         setIsPlaying(false);
     };
 
-    const CardComponent = ({ card }: { card: Card }) => {
-        const isRed = card.suit === '♥' || card.suit === '♦';
-
-        return (
-            <div className="w-16 h-24 bg-white border-2 border-gray-800 rounded-lg flex flex-col items-center justify-between p-1 shadow-lg">
-                <div className={`text-xl font-bold ${isRed ? 'text-red-600' : 'text-black'}`}>
-                    {card.rank}
-                </div>
-                <div className={`text-3xl ${isRed ? 'text-red-600' : 'text-black'}`}>
-                    {card.suit}
-                </div>
-                <div className={`text-xl font-bold ${isRed ? 'text-red-600' : 'text-black'}`}>
-                    {card.rank}
-                </div>
-            </div>
-        );
+    // Lae laadimise sõnumid vastavalt tegevusele
+    const getLoadingMessage = () => {
+        switch (loadingAction) {
+            case 'starting':
+                return 'Alustan mängu...';
+            case 'hitting':
+                return 'Võtan kaarti...';
+            case 'standing':
+                return 'Diileri kord...';
+            case 'doubling':
+                return 'Kahekordistan panust...';
+            default:
+                return '';
+        }
     };
 
-    const HiddenCard = () => (
-        <div className="w-16 h-24 bg-blue-900 border-2 border-white rounded-lg flex items-center justify-center shadow-lg">
-            <div className="text-white text-2xl">🂠</div>
-        </div>
-    );
+    const isLoading = loadingAction !== null;
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen space-y-6 p-4">
@@ -236,10 +283,10 @@ const BlackjackGame = () => {
                         </div>
                         <div className="flex gap-2 flex-wrap">
                             {gameState.dealerHand.map((card, idx) => (
-                                <CardComponent key={idx} card={card} />
+                                <Card key={`dealer-${idx}`} card={card} index={idx} />
                             ))}
                             {gameState.status === 'playing' && gameState.dealerHand.length === 1 && (
-                                <HiddenCard />
+                                <HiddenCard index={1} />
                             )}
                         </div>
                     </div>
@@ -254,7 +301,7 @@ const BlackjackGame = () => {
                         </div>
                         <div className="flex gap-2 flex-wrap">
                             {gameState.playerHand.map((card, idx) => (
-                                <CardComponent key={idx} card={card} />
+                                <Card key={`player-${idx}`} card={card} index={idx} />
                             ))}
                         </div>
                     </div>
@@ -269,7 +316,7 @@ const BlackjackGame = () => {
                             <button
                                 key={amount}
                                 onClick={() => handleBet(amount)}
-                                disabled={amount > talCoins || loading}
+                                disabled={amount > talCoins || isLoading}
                                 className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border-2 text-sm sm:text-base md:text-lg font-semibold transition-all ${
                                     bet === amount
                                         ? "bg-yellow-400 text-black border-yellow-500"
@@ -284,14 +331,14 @@ const BlackjackGame = () => {
                     </div>
                     <button
                         onClick={startGame}
-                        disabled={bet === 0 || loading}
+                        disabled={bet === 0 || isLoading}
                         className={`mt-2 px-8 py-3 rounded-lg text-xl font-bold transition-all ${
-                            bet === 0 || loading
+                            bet === 0 || isLoading
                                 ? "bg-gray-600 text-gray-400 cursor-not-allowed"
                                 : "bg-green-600 hover:bg-green-700 text-white shadow-lg"
                         }`}
                     >
-                        {loading ? 'Laen...' : 'Alusta mängu'}
+                        {isLoading ? getLoadingMessage() : 'Alusta mängu'}
                     </button>
                 </div>
             )}
@@ -302,37 +349,37 @@ const BlackjackGame = () => {
                     <>
                         <button
                             onClick={hit}
-                            disabled={!gameState.canHit || loading}
+                            disabled={!gameState.canHit || isLoading}
                             className={`text-2xl px-12 py-4 rounded-lg font-bold shadow-lg transition-all ${
-                                !gameState.canHit || loading
+                                !gameState.canHit || isLoading
                                     ? "bg-gray-600 text-gray-400 cursor-not-allowed"
                                     : "bg-yellow-500 hover:bg-yellow-600 text-black"
                             }`}
                         >
-                            {loading ? '...' : 'Hit'}
+                            {loadingAction === 'hitting' ? 'Võtan...' : 'Hit'}
                         </button>
                         <button
                             onClick={stand}
-                            disabled={!gameState.canStand || loading}
+                            disabled={!gameState.canStand || isLoading}
                             className={`text-2xl px-12 py-4 rounded-lg font-bold shadow-lg transition-all ${
-                                !gameState.canStand || loading
+                                !gameState.canStand || isLoading
                                     ? "bg-gray-600 text-gray-400 cursor-not-allowed"
                                     : "bg-red-600 hover:bg-red-700 text-white"
                             }`}
                         >
-                            {loading ? '...' : 'Stand'}
+                            {loadingAction === 'standing' ? 'Ootan...' : 'Stand'}
                         </button>
                         {gameState.canDoubleDown && (
                             <button
                                 onClick={doubleDown}
-                                disabled={!gameState.canDoubleDown || loading}
+                                disabled={!gameState.canDoubleDown || isLoading}
                                 className={`text-2xl px-12 py-4 rounded-lg font-bold shadow-lg transition-all ${
-                                    !gameState.canDoubleDown || loading
+                                    !gameState.canDoubleDown || isLoading
                                         ? "bg-gray-600 text-gray-400 cursor-not-allowed"
                                         : "bg-purple-600 hover:bg-purple-700 text-white"
                                 }`}
                             >
-                                {loading ? '...' : 'Double Down'}
+                                {loadingAction === 'doubling' ? 'Kahekordistan...' : 'Double Down'}
                             </button>
                         )}
                     </>

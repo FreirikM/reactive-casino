@@ -90,6 +90,7 @@ app.listen(PORT, () => {
     console.log('   ✓ talcoin.ts     → /api/talcoin')
     console.log('   ✓ upgrades.ts    → /api/upgrades')
     console.log('   ✓ slots.ts       → /api/slots')
+    console.log('   ✓ blackjack.ts   → /api/blackjack')
     
     console.log('\n🔒 Turvafunktsioonid:')
     console.log('   - Rate limiting (5 req/15min)')

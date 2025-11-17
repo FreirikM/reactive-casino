@@ -17,11 +17,17 @@ import { TalcoinApiService, getCachedTalCoin, setCachedTalCoin } from "@/service
 import { BlackjackApiService } from "@/services/blackjack.service.ts";
 import type { BlackjackGameState } from "@/types/blackjack.types";
 import { Card, HiddenCard } from "./Card";
+import { GiCardAceSpades, GiCardKingHearts } from "react-icons/gi";
 
 // Laadimise tüübid (parendatud UX)
 type LoadingAction = 'starting' | 'hitting' | 'standing' | 'doubling' | null;
 
-const BlackjackGame = () => {
+interface BlackjackGameProps {
+    onGameComplete?: () => void;
+    onOpenGuide?: () => void;
+}
+
+const BlackjackGame = ({ onGameComplete, onOpenGuide }: BlackjackGameProps) => {
     const [gameState, setGameState] = useState<BlackjackGameState | null>(null);
     const [message, setMessage] = useState('Vali panus alustamiseks');
     const [talCoins, setTalCoins] = useState<number>(0);
@@ -153,6 +159,7 @@ const BlackjackGame = () => {
                 if (!response.gameState.canHit && !response.gameState.canStand) {
                     updateBalance(response.gameState.balance);
                     setIsPlaying(false);
+                    onGameComplete?.(); // Uuenda statistikat
                 } else {
                     // Kui mäng jätkub, uuenda ainult lokaalselt (ilma event'ita)
                     setTalCoins(response.gameState.balance);
@@ -186,6 +193,7 @@ const BlackjackGame = () => {
                 updateBalance(response.gameState.balance);
                 setMessage(response.message);
                 setIsPlaying(false);
+                onGameComplete?.(); // Uuenda statistikat
             }
         } catch (error) {
             console.error('Stand error:', error);
@@ -211,6 +219,7 @@ const BlackjackGame = () => {
                 updateBalance(response.gameState.balance);
                 setMessage(response.message);
                 setIsPlaying(false);
+                onGameComplete?.(); // Uuenda statistikat
             }
         } catch (error: any) {
             console.error('Double down error:', error);
@@ -253,12 +262,35 @@ const BlackjackGame = () => {
     const isLoading = loadingAction !== null;
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen space-y-6 p-4">
-            {/* Balance and Message */}
-            <div className="text-center space-y-2">
-                <div className="text-yellow-400 text-3xl font-bold">
-                    Saldo: {talCoins} TalCoini
+        <div className="bg-black/10 backdrop-blur-sm border border-white/20 rounded-3xl shadow-2xl p-6 md:p-8 hover:border-yellow-400/40 transition-all w-full">
+            {/* Decorative corners */}
+            <div className="relative">
+                <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-yellow-400/40 rounded-tl-xl"></div>
+                <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-yellow-400/40 rounded-tr-xl"></div>
+                <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-yellow-400/40 rounded-bl-xl"></div>
+                <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-yellow-400/40 rounded-br-xl"></div>
+
+                {/* Title Section */}
+                <div className="text-center mb-6 md:mb-8">
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-3 flex items-center justify-center gap-4">
+                        <GiCardAceSpades className="text-yellow-400 drop-shadow-[0_0_20px_rgba(250,204,21,0.5)]" />
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-500 drop-shadow-[0_0_20px_rgba(250,204,21,0.5)]">
+                            BLACKJACK
+                        </span>
+                        <GiCardKingHearts className="text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]" />
+                    </h1>
+                    <p className="text-gray-300 text-sm md:text-base">
+                        Võida diilerit ja teenige suured võidud!
+                    </p>
                 </div>
+
+                {/* Game Content */}
+                <div className="flex flex-col items-center justify-center space-y-6 py-2">
+                    {/* Balance and Message */}
+                    <div className="text-center space-y-2">
+                        <div className="text-yellow-400 text-3xl font-bold">
+                            Saldo: {talCoins} TalCoini
+                        </div>
                 {bet > 0 && !isPlaying && (
                     <div className="text-green-400 text-2xl">
                         Valitud panus: {bet} TalCoini
@@ -344,6 +376,17 @@ const BlackjackGame = () => {
                     >
                         {isLoading ? getLoadingMessage() : 'Alusta mängu'}
                     </button>
+
+                    {/* Blackjack Guide Button */}
+                    <div className="mt-6 flex justify-center">
+                        <button
+                            onClick={onOpenGuide}
+                            className="text-yellow-400 hover:text-yellow-300 underline text-sm font-medium transition-colors"
+                            title="Kuidas mängida Blackjacki"
+                        >
+                            📖 Blackjack juhend
+                        </button>
+                    </div>
                 </div>
             )}
 
@@ -397,6 +440,8 @@ const BlackjackGame = () => {
                         Uus mäng
                     </button>
                 )}
+            </div>
+                </div>
             </div>
         </div>
     );

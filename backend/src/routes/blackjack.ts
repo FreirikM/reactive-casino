@@ -18,6 +18,33 @@ import { BlackjackService } from "../services/blackjack.service";
 const router = express.Router();
 
 /**
+ * GET /api/blackjack/stats
+ * 
+ * Tagastab kasutaja blackjack mängu statistika
+ * 
+ * Vastuse näide:
+ * {
+ *   totalGamesPlayed: 45,
+ *   totalWins: 22,
+ *   biggestWin: 1000,
+ *   totalCoinsWon: 5500
+ * }
+ */
+router.get('/stats', authenticateUser, async (req, res) => {
+    try {
+        const userId = req.user!.id;
+        const stats = await BlackjackService.getUserStats(userId);
+        res.status(200).json(stats);
+    } catch (error: any) {
+        console.error('Failed to fetch blackjack stats:', error);
+        res.status(500).json({
+            error: 'Failed to fetch statistics',
+            message: error.message
+        });
+    }
+});
+
+/**
  * POST /api/blackjack/start
  *
  * Alusta uut Blackjack mängu

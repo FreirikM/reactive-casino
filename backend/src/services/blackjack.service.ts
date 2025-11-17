@@ -398,4 +398,59 @@ export class BlackjackService {
     static async cleanupStaleGames(olderThanHours: number = 1): Promise<number> {
         return cleanup(olderThanHours);
     }
+
+    /**
+     * Hangi kasutaja blackjack mängu statistika
+     */
+    static async getUserStats(userId: string): Promise<{
+        totalGamesPlayed: number
+        totalWins: number
+        biggestWin: number
+        totalCoinsWon: number
+    }> {
+        try {
+            // Päri kõik kasutaja blackjack mängu kirjed
+            const { data: games, error } = await supabase
+                .from('blackjack_log')
+                .select('game_status, winnings, balance_change')
+                .eq('user_id', userId);
+
+            if (error) throw error;
+
+            // Kui ühtegi mängu pole, tagasta 0-d
+            if (!games || games.length === 0) {
+                return {
+                    totalGamesPlayed: 0,
+                    totalWins: 0,
+                    biggestWin: 0,
+                    totalCoinsWon: 0
+                };
+            }
+
+            // Arvuta statistika
+            const totalGamesPlayed = games.length;
+            
+            // Loe võitude arv (player_win, dealer_bust, player_blackjack)
+            const winStatuses = ['player_win', 'dealer_bust', 'player_blackjack'];
+            const totalWins = games.filter(g => winStatuses.includes(g.game_status)).length;
+            
+            // Leia suurim võit
+            const biggestWin = Math.max(...games.map(g => g.winnings || 0));
+            
+            // Arvuta kokku võidetud mündid (positiivsed balance_change'id)
+            const totalCoinsWon = games
+                .filter(g => g.balance_change > 0)
+                .reduce((sum, g) => sum + g.balance_change, 0);
+
+            return {
+                totalGamesPlayed,
+                totalWins,
+                biggestWin,
+                totalCoinsWon
+            };
+        } catch (error: any) {
+            console.error('Failed to fetch blackjack stats:', error);
+            throw new Error(`Failed to fetch statistics: ${error.message}`);
+        }
+    }
 }

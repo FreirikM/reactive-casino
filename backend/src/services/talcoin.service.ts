@@ -63,12 +63,22 @@ export class TalcoinService {
         try {
             // OPTIMEERITUD: Tee kõik 3 päringut paralleelselt
             const [userData, progressData] = await Promise.all([
-                supabase.from('user_data').select('talcoin').eq('user_id', userId).single(),
-                supabase.from('user_talcoin_data').select('talcoin_level, overall_clicks').eq('user_id', userId).single()
+                supabase.from('user_data').select('talcoin').eq('user_id', userId).maybeSingle(),
+                supabase.from('user_talcoin_data').select('talcoin_level, overall_clicks').eq('user_id', userId).maybeSingle()
             ])
 
             if (userData.error) throw userData.error
             if (progressData.error) throw progressData.error
+
+            // Kui kasutajal pole kirjeid, tagasta vaikeväärtused
+            if (!userData.data || !progressData.data) {
+                return {
+                    coinLevel: 1,
+                    clicksToNextLevel: 10,
+                    totalClicks: 0,
+                    talCoinAmount: 0
+                }
+            }
 
             // Loe level info (võib olla cache'is tulevikus)
             const {data: currentLevel, error: levelError} = await supabase
@@ -107,7 +117,7 @@ export class TalcoinService {
                 supabase.from('user_talcoin_data')
                     .select('talcoin_level, overall_clicks')
                     .eq('user_id', userId)
-                    .single(),
+                    .maybeSingle(), // Kasuta maybeSingle() et vältida PGRST116 viga
                 supabase.from('talcoin_levels')
                     .select('level, clicks_to_next_level')
                     .order('level', { ascending: true }),
@@ -116,6 +126,26 @@ export class TalcoinService {
 
             if (currentProgress.error) throw currentProgress.error
             if (currentLevelInfo.error) throw currentLevelInfo.error
+
+            // Kui kasutajal pole user_talcoin_data kirjet, loo see
+            let progressData = currentProgress.data
+            if (!progressData) {
+                const { error: insertError } = await supabase
+                    .from('user_talcoin_data')
+                    .insert({
+                        user_id: userId,
+                        talcoin_level: 1,
+                        overall_clicks: 0
+                    })
+                
+                if (insertError) throw insertError
+
+                // Alusta esimesest klikist
+                progressData = {
+                    talcoin_level: 1,
+                    overall_clicks: 0
+                }
+            }
 
             // Calculate coins to add (1 * click_multiplier from upgrades)
             let coinsToAdd = Math.floor(1 * upgradeStats.click_multiplier)
@@ -131,17 +161,17 @@ export class TalcoinService {
             }
 
             // Arvuta uued väärtused
-            const newOverallClicks = currentProgress.data.overall_clicks + 1
-            let newLevel = currentProgress.data.talcoin_level
+            const newOverallClicks = progressData.overall_clicks + 1
+            let newLevel = progressData.talcoin_level
             let leveledUp = false
 
             // Leia praeguse level info (cache'ime kõik levelid mälus)
-            const currentLevel = currentLevelInfo.data.find(l => l.level === currentProgress.data.talcoin_level)
+            const currentLevel = currentLevelInfo.data.find(l => l.level === progressData.talcoin_level)
             if (!currentLevel) throw new Error('Level info not found')
 
             // Kas jõudsime järgmise tasemeni?
             if (newOverallClicks >= currentLevel.clicks_to_next_level) {
-                newLevel = currentProgress.data.talcoin_level + 1
+                newLevel = progressData.talcoin_level + 1
                 leveledUp = true
             }
 
@@ -176,15 +206,18 @@ export class TalcoinService {
                 .from('user_data')
                 .select('talcoin')
                 .eq('user_id', userId)
-                .single()
+                .maybeSingle() // Kasuta maybeSingle() et vältida PGRST116 viga
 
             if (userDataError) throw userDataError
+
+            // Kui kasutajal pole user_data kirjet, tagasta 0 (see peaks olema haruldane)
+            const talCoinAmount = updatedUserData?.talcoin ?? 0
 
             return {
                 coinLevel: newLevel,
                 clicksToNextLevel: Math.max(0, clicksToNextLevel),
                 totalClicks: newOverallClicks,
-                talCoinAmount: updatedUserData.talcoin,
+                talCoinAmount: talCoinAmount,
                 leveledUp: leveledUp
             }
         } catch (error: any) {

@@ -3,6 +3,13 @@ import type {
     BlackjackActionResponse
 } from '@/types/blackjack.types';
 
+export interface BlackjackStats {
+    totalGamesPlayed: number;
+    totalWins: number;
+    biggestWin: number;
+    totalCoinsWon: number;
+}
+
 export class BlackjackApiService {
     private static API_BASE = `${import.meta.env.VITE_API_URL}/api/blackjack`;
 
@@ -94,4 +101,25 @@ export class BlackjackApiService {
             throw error;
         }
     }
+
+    static async getStats(): Promise<BlackjackStats> {
+        try {
+            const response = await fetch(`${this.API_BASE}/stats`, {
+                method: 'GET',
+                headers: this.getAuthHeaders()
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.message || 'Failed to fetch stats');
+            }
+
+            return await response.json();
+        } catch (error: any) {
+            console.error('Get stats error:', error);
+            throw error;
+        }
+    }
 }
+
+export { BlackjackApiService as default };

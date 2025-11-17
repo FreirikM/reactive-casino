@@ -12,8 +12,8 @@
  */
 
 import express from 'express';
-import { authenticateUser } from '../middleware/auth';
-import { BlackjackService } from "../services/blackjack.service";
+import { authenticateUser } from '../middleware/auth.js';
+import { BlackjackService } from "../services/blackjack.service.js";
 
 const router = express.Router();
 

@@ -128,7 +128,8 @@ export class TalcoinService {
             if (currentLevelInfo.error) throw currentLevelInfo.error
 
             // Kui kasutajal pole user_talcoin_data kirjet, loo see
-            if (!currentProgress.data) {
+            let progressData = currentProgress.data
+            if (!progressData) {
                 const { error: insertError } = await supabase
                     .from('user_talcoin_data')
                     .insert({
@@ -140,7 +141,7 @@ export class TalcoinService {
                 if (insertError) throw insertError
 
                 // Alusta esimesest klikist
-                currentProgress.data = {
+                progressData = {
                     talcoin_level: 1,
                     overall_clicks: 0
                 }
@@ -160,17 +161,17 @@ export class TalcoinService {
             }
 
             // Arvuta uued väärtused
-            const newOverallClicks = currentProgress.data.overall_clicks + 1
-            let newLevel = currentProgress.data.talcoin_level
+            const newOverallClicks = progressData.overall_clicks + 1
+            let newLevel = progressData.talcoin_level
             let leveledUp = false
 
             // Leia praeguse level info (cache'ime kõik levelid mälus)
-            const currentLevel = currentLevelInfo.data.find(l => l.level === currentProgress.data.talcoin_level)
+            const currentLevel = currentLevelInfo.data.find(l => l.level === progressData.talcoin_level)
             if (!currentLevel) throw new Error('Level info not found')
 
             // Kas jõudsime järgmise tasemeni?
             if (newOverallClicks >= currentLevel.clicks_to_next_level) {
-                newLevel = currentProgress.data.talcoin_level + 1
+                newLevel = progressData.talcoin_level + 1
                 leveledUp = true
             }
 

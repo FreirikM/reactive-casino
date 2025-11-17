@@ -24,12 +24,15 @@ Veebilehe pool:
  - Andmebaas
  - "Talcoin" clicker
  - Lehe unikaalne valuuta
+ - Blackjack mäng
+ - Rulett ilma backendita
+ - Slots mäng
+ - Leaderboard leht ilma backendita
 
 ## Mis on antud projektis tulemas?
 
-- Blackjack
-- Rulett
-- Slots
+- Rulett backend
+- Leaderboardi ühendus andmebaasiga
 - (Asjad, mille peale Talcoine kulutada)
 
 ## Kasutatud tehnoloogiate loetelu

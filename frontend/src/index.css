@@ -225,3 +225,24 @@ button, .button {
     z-index: 10;
 }
 
+/* Blackjack Card Deal Animation */
+@keyframes dealCard {
+    0% {
+        opacity: 0;
+        transform: translateY(-50px) translateX(-20px) rotate(-15deg) scale(0.8);
+    }
+    60% {
+        opacity: 1;
+        transform: translateY(5px) translateX(0) rotate(2deg) scale(1.05);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) translateX(0) rotate(0) scale(1);
+    }
+}
+
+.animate-dealCard {
+    animation: dealCard 0.5s ease-out forwards;
+    opacity: 0; /* Start invisible */
+}
+

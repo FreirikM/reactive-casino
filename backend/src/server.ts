@@ -17,6 +17,9 @@ dotenv.config()
 const app = express()
 const PORT = process.env.PORT || 4000
 
+// Usalda proxyd (vajalik tootmiskeskkonnas nagu Render)
+app.set('trust proxy', 1)
+
 // Helmet lisab turvapäised (XSS, clickjacking, MIME sniffing kaitse)
 app.use(helmet({
     contentSecurityPolicy: {

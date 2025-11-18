@@ -47,6 +47,9 @@ export default function LoginModal({isOpen, onClose}: LoginModalProps) {
                 // Success! Store tokens
                 localStorage.setItem('access_token', data.session.access_token)
                 localStorage.setItem('refresh_token', data.session.refresh_token)
+                
+                // Store user data for ProtectedRoute
+                localStorage.setItem('user', JSON.stringify(data.user))
 
                 // UNIFIED DATA: Initialize ALL user data with one API call!
                 try {

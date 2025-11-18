@@ -47,19 +47,32 @@ export default function RouletteWheel({ spinning, result, onSpin }: RouletteWhee
              * peame arvutama täpse nurga, et õige number jõuaks osuti alla.
              * 
              * - targetIndex * anglePerSlice annab meile numbri positsiooni kraadides
-             * - Pöörame VASTUPÄEVA (negatiivne nurk), sest ratas pöörleb päripäeva
-             * - Lisame 5-7 täispööret (1800-2520°) et animatsioon oleks piisavalt pikk
+             * - Pöörame VASTUPÄEVA (negatiivne nurk)
+             * - Lisame 5-7 täispööret et animatsioon oleks piisavalt pikk
+             * - Arvestame praegust positsiooni, et alati saavutada õige tulemus
              */
+            
+            // Normaliseeri praegune nurk vahemikku 0-360
+            const normalizedCurrentAngle = ((angle % 360) + 360) % 360;
             
             // Arvuta sihtmärk nurk (negatiivne = vastupäeva)
             const targetAngle = -(targetIndex * anglePerSlice);
             
+            // Normaliseeri sihtmärk vahemikku 0-360
+            const normalizedTargetAngle = ((targetAngle % 360) + 360) % 360;
+            
+            // Arvuta lühim tee sihtmärgini (vastupäeva)
+            let angleDiff = normalizedCurrentAngle - normalizedTargetAngle;
+            if (angleDiff < 0) {
+                angleDiff += 360;
+            }
+            
             // Lisa 5-7 täispööret (vastupäeva)
             const fullRotations = 5 + Math.floor(Math.random() * 3);
-            const extraRotation = -(fullRotations * 360);
+            const extraRotation = fullRotations * 360;
             
-            // Lõplik nurk = praegune nurk + lisapöörded + sihtmärk
-            const finalAngle = angle + extraRotation + targetAngle;
+            // Lõplik nurk = praegune nurk - (lühim tee + lisapöörded)
+            const finalAngle = angle - (angleDiff + extraRotation);
             
             setAngle(finalAngle);
             

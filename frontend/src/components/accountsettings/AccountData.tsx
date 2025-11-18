@@ -388,7 +388,8 @@ function DeleteAccount() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
 
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const userData = UserDataService.getCurrentData()
+    const user = userData?.profile || { username: '', email: '' }
 
     const handleDelete = async () => {
         setError('')

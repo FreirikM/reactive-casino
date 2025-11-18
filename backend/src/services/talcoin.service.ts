@@ -201,13 +201,31 @@ export class TalcoinService {
             let leveledUp = false
 
             // Leia praeguse level info (cache'ime kõik levelid mälus)
-            const currentLevel = currentLevelInfo.data.find(l => l.level === progressData!.talcoin_level)
-            if (!currentLevel) throw new Error('Level info not found')
+            let currentLevel = currentLevelInfo.data.find(l => l.level === progressData!.talcoin_level)
+            
+            if (!currentLevel) {
+                // Kasutaja on jõudnud max levelini - kasuta viimast level'it
+                const maxLevel = currentLevelInfo.data[currentLevelInfo.data.length - 1]
+                if (!maxLevel) throw new Error('No levels found in talcoin_levels table')
+                
+                console.log(`⚠️ User ${userId} reached beyond max level (${progressData!.talcoin_level}), capping at ${maxLevel.level}`)
+                
+                // Cap kasutaja level'it max level'ile
+                progressData!.talcoin_level = maxLevel.level
+                newLevel = maxLevel.level
+                currentLevel = maxLevel
+            }
 
-            // Kas jõudsime järgmise tasemeni?
-            if (newOverallClicks >= currentLevel.clicks_to_next_level) {
-                newLevel = progressData.talcoin_level + 1
-                leveledUp = true
+            // Kas jõudsime järgmise tasemeni? (ainult kui pole juba max level'il)
+            if (currentLevel && newOverallClicks >= currentLevel.clicks_to_next_level) {
+                const nextLevel = currentLevelInfo.data.find(l => l.level === progressData!.talcoin_level + 1)
+                if (nextLevel) {
+                    newLevel = progressData.talcoin_level + 1
+                    leveledUp = true
+                } else {
+                    // Jõudis max levelini
+                    console.log(`🏆 User ${userId} reached MAX LEVEL ${progressData!.talcoin_level}!`)
+                }
             }
 
             // OPTIMEERITUD: Uuenda mõlemat tabelit paralleelselt

@@ -1,9 +1,8 @@
 /**
  * Active Upgrades Component
  * 
- * Displays user's currently owned upgrades and their levels
- * Positioned to the left of clickable coin on desktop
- * Stacked on mobile
+ * Näitab kasutaja ostetud uuendusi
+ * Andmed loetakse UserDataService'st (cache)
  */
 
 import { useState, useEffect } from 'react'
@@ -20,6 +19,7 @@ export default function ActiveUpgrades({ onOpenShop, refreshTrigger, userLevel }
     const [upgrades, setUpgrades] = useState<UserUpgrade[]>([])
     const [loading, setLoading] = useState(true)
 
+    // Lae uuendused refresh trigger muutusel
     useEffect(() => {
         loadUpgrades()
     }, [refreshTrigger])

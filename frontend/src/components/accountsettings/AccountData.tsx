@@ -5,6 +5,7 @@
  */
 
 import { useState, useEffect } from 'react'
+import { UserDataService } from '@/services/userData.service'
 
 export default function AccountData() {
     const [user, setUser] = useState<any>(null)
@@ -18,19 +19,19 @@ export default function AccountData() {
     const [email, setEmail] = useState('')
     const [phoneNumber, setPhoneNumber] = useState('')
 
-    // Laadi kasutaja andmed localStorage'ist
+    // UNIFIED DATA: Laadi kasutaja andmed cache'ist
     useEffect(() => {
-        const userData = localStorage.getItem('user')
+        const userData = UserDataService.getCurrentData()
         if (userData) {
-            const parsedUser = JSON.parse(userData)
-            setUser(parsedUser)
+            const profile = userData.profile
+            setUser(profile)
 
             // Täida vormid praeguste andmetega
-            setUsername(parsedUser.username || '')
-            setFirstName(parsedUser.first_name || '')
-            setLastName(parsedUser.last_name || '')
-            setEmail(parsedUser.email || '')
-            setPhoneNumber(parsedUser.phone_number || '')
+            setUsername(profile.username || '')
+            setFirstName(profile.first_name || '')
+            setLastName(profile.last_name || '')
+            setEmail(profile.email || '')
+            setPhoneNumber(profile.phone_number || '')
         }
     }, [])
 

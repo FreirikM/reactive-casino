@@ -1,8 +1,11 @@
 /**
  * Slots API Service
- *
- * Handles all API communication related to Slots game.
+ * 
+ * Slots mängu API kutsed
+ * Cache haldamine toimub UserDataService kaudu
  */
+
+import { UserDataService } from './userData.service'
 
 export interface SlotsStats {
     totalGamesPlayed: number
@@ -11,11 +14,17 @@ export interface SlotsStats {
     totalCoinsWon: number
 }
 
+export interface SlotsGameResponse {
+    reels: string[]
+    winnings: number
+    newBalance: number
+    message: string
+    winType: 'loss' | 'small' | 'medium' | 'big' | 'mega'
+}
+
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/slots`
 
-/**
- * Get auth headers with JWT token
- */
+// Loo autentimise päised
 const getAuthHeaders = (): HeadersInit => {
     const token = localStorage.getItem('access_token')
     return {
@@ -25,30 +34,50 @@ const getAuthHeaders = (): HeadersInit => {
 }
 
 /**
- * Slots API Service class
+ * Slots API teenused
  */
 export class SlotsApiService {
-    /**
-     * Get user's slots statistics
-     */
+    
+    // Hangi slots statistika
     static async getStats(): Promise<SlotsStats> {
-        try {
-            const response = await fetch(`${API_BASE_URL}/stats`, {
-                method: 'GET',
-                headers: getAuthHeaders()
-            })
+        const response = await fetch(`${API_BASE_URL}/stats`, {
+            method: 'GET',
+            headers: getAuthHeaders()
+        })
 
-            if (!response.ok) {
-                const errorData = await response.json()
-                throw new Error(errorData.message || 'Failed to fetch statistics')
-            }
-
-            const data = await response.json()
-            return data
-        } catch (error) {
-            console.error('Failed to fetch slots stats:', error)
-            throw error
+        if (!response.ok) {
+            const errorData = await response.json()
+            throw new Error(errorData.message || 'Failed to fetch statistics')
         }
+
+        return await response.json()
+    }
+
+    // Mängi slots mängu
+    static async play(betAmount: number): Promise<SlotsGameResponse> {
+        if (betAmount <= 0) {
+            throw new Error('Bet amount must be positive')
+        }
+
+        const response = await fetch(`${API_BASE_URL}/play`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({ betAmount })
+        })
+
+        if (!response.ok) {
+            const errorData = await response.json()
+            throw new Error(errorData.message || 'Failed to play slots game')
+        }
+
+        const data = await response.json()
+
+        // Uuenda saldot
+        if (data.newBalance !== undefined) {
+            UserDataService.updateTalCoin(data.newBalance)
+        }
+
+        return data
     }
 }
 

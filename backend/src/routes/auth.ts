@@ -181,6 +181,22 @@ router.post('/register', async (req, res) => {
             throw userError
         }
 
+        // UUENDUS: Initialiseeri TalCoin andmed kohe registreerimisel
+        try {
+            await supabase.from('user_data').upsert(
+                { user_id: userData.id, talcoin: 100 },  // Algus bonus: 100 TalCoini
+                { onConflict: 'user_id', ignoreDuplicates: true }
+            )
+            
+            await supabase.from('user_talcoin_data').upsert(
+                { user_id: userData.id, talcoin_level: 1, overall_clicks: 0 },
+                { onConflict: 'user_id', ignoreDuplicates: true }
+            )
+        } catch (initError: any) {
+            console.error('Viga TalCoin initsialiseerim isel:', initError)
+            // Jätka edasi - kasutaja on loodud, TalCoin andmed luuakse hiljem
+        }
+
         // Logi registreerimise sündmus
         console.log(`Uus kasutaja registreeritud: ${userData.username} (${userData.id})`)
 
@@ -287,6 +303,22 @@ router.post('/login', async (req, res) => {
         if (userError) {
             console.error('Viga kasutaja andmete hankimisel:', userError)
             throw new Error('Kasutaja andmete hankimine ebaõnnestus')
+        }
+
+        // UUENDUS: Veendu, et TalCoin andmed eksisteerivad (vanematele kasutajatele)
+        try {
+            await supabase.from('user_data').upsert(
+                { user_id: userData.id, talcoin: 0 },
+                { onConflict: 'user_id', ignoreDuplicates: true }
+            )
+            
+            await supabase.from('user_talcoin_data').upsert(
+                { user_id: userData.id, talcoin_level: 1, overall_clicks: 0 },
+                { onConflict: 'user_id', ignoreDuplicates: true }
+            )
+        } catch (initError: any) {
+            console.error('Viga TalCoin andmete kontrollimisel:', initError)
+            // Jätka edasi - andmed luuakse hiljem
         }
 
         // Logi õnnestunud sisselogimine

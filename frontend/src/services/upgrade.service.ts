@@ -1,18 +1,16 @@
 /**
- * TalCoin Upgrades API Service (Frontend)
+ * Upgrades API Service
+ * 
+ * TalCoin upgrade'ide ostmine ja haldamine
+ * Cache haldamine toimub UserDataService kaudu
  */
 
 import { UpgradeWithUserData, UserUpgrade, PurchaseUpgradeResponse, UserUpgradesStats } from '@/types/upgrade.types'
+import { UserDataService } from './userData.service'
 
-/**
- * API baasiURL - kõik Upgrade endpointid algavad sellega
- *
- * Kasutab environment variable'it:
- * - Development (localhost): http://localhost:4000
- * - Production (Vercel): https://reactive-casino-backend.onrender.com
- */
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/talcoin/upgrades`
 
+// Loo autentimise päised
 const getAuthHeaders = (): HeadersInit => {
     const token = localStorage.getItem('access_token')
     return {
@@ -21,10 +19,12 @@ const getAuthHeaders = (): HeadersInit => {
     }
 }
 
+/**
+ * Upgrade API teenused
+ */
 export class UpgradeApiService {
-    /**
-     * Get all available upgrades with user's purchase data
-     */
+    
+    // Hangi kõik saadaolevad upgrade'id
     static async getAvailableUpgrades(): Promise<{
         upgrades: UpgradeWithUserData[]
         user_level: number
@@ -42,9 +42,7 @@ export class UpgradeApiService {
         return await response.json()
     }
 
-    /**
-     * Get user's purchased upgrades
-     */
+    // Hangi kasutaja ostetud upgrade'id
     static async getPurchasedUpgrades(): Promise<{ upgrades: UserUpgrade[] }> {
         const response = await fetch(`${API_BASE_URL}/purchased`, {
             headers: getAuthHeaders(),
@@ -58,25 +56,23 @@ export class UpgradeApiService {
         return await response.json()
     }
 
-    /**
-     * Get user's combined upgrade stats
-     */
-    static async getUpgradeStats(): Promise<UserUpgradesStats> {
-        const response = await fetch(`${API_BASE_URL}/stats`, {
-            headers: getAuthHeaders(),
-        })
-
-        if (!response.ok) {
-            const errorData = await response.json()
-            throw new Error(errorData.message || 'Failed to fetch upgrade stats')
+    // Hangi upgrade statistika (UserDataService'st)
+    static getUpgradeStats(): UserUpgradesStats {
+        const userData = UserDataService.getCurrentData()
+        if (!userData) {
+            return {
+                click_multiplier: 1,
+                auto_clicker_rate: 0,
+                auto_click_speed: 0,
+                luck_boost: 0,
+                level_boost: 0,
+                passive_income_rate: 0
+            }
         }
-
-        return await response.json()
+        return userData.upgrades
     }
 
-    /**
-     * Purchase an upgrade
-     */
+    // Osta upgrade
     static async purchaseUpgrade(upgradeId: number): Promise<PurchaseUpgradeResponse> {
         const response = await fetch(`${API_BASE_URL}/purchase`, {
             method: 'POST',
@@ -89,7 +85,17 @@ export class UpgradeApiService {
             throw new Error(errorData.message || 'Failed to purchase upgrade')
         }
 
-        return await response.json()
+        const data = await response.json()
+
+        // Uuenda saldot ja upgrade statistikat
+        if (data.newBalance !== undefined) {
+            UserDataService.updateTalCoin(data.newBalance)
+        }
+        
+        // Refresh userData (upgrade stats muutusid)
+        await UserDataService.refresh()
+
+        return data
     }
 }
 

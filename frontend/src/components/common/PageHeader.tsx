@@ -7,7 +7,7 @@ import RegisterModal from './RegisterModal'
 import BurgerMenu from './BurgerMenu'
 import LuckyWheelButton from './LuckyWheelButton'
 import AuthButtons from './AuthButtons'
-import { getCachedTalCoin } from '@/services/talcoin.service'
+import { UserDataService } from '@/services/userData.service'
 
 export default function PageHeader() {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -18,26 +18,31 @@ export default function PageHeader() {
     const [menuOpen, setMenuOpen] = useState(false)
     const navigate = useNavigate()
 
-    // Load cached TalCoin immediately on mount
+    // Load cached user data immediately on mount
     useEffect(() => {
-        const userData = localStorage.getItem('user')
         const token = localStorage.getItem('access_token')
 
-        if (userData && token) {
-            setIsAuthenticated(true)
-            setUser(JSON.parse(userData))
-
-            // Load from cache instantly (no loading delay)
-            setTalCoinAmount(getCachedTalCoin())
-
-            // Listen for updates from clicks
-            const handleUpdate = () => {
-                setTalCoinAmount(getCachedTalCoin())
+        if (token) {
+            // UNIFIED DATA: Loe cache'ist
+            const userData = UserDataService.getCurrentData()
+            
+            if (userData) {
+                setIsAuthenticated(true)
+                setUser(userData.profile)
+                setTalCoinAmount(userData.talcoin.amount)
             }
-            window.addEventListener('talcoin-update', handleUpdate)
+
+            // Listen for updates (from games, clicks, etc.)
+            const handleUpdate = (e: Event) => {
+                const customEvent = e as CustomEvent
+                const updatedData = customEvent.detail
+                setUser(updatedData.profile)
+                setTalCoinAmount(updatedData.talcoin.amount)
+            }
+            window.addEventListener('user-data-update', handleUpdate)
 
             return () => {
-                window.removeEventListener('talcoin-update', handleUpdate)
+                window.removeEventListener('user-data-update', handleUpdate)
             }
         } else {
             setIsAuthenticated(false)
@@ -61,10 +66,10 @@ export default function PageHeader() {
         } catch (error) {
             console.error('Logout error:', error)
         } finally {
-            localStorage.removeItem('user')
+            // UNIFIED DATA: Clear all storage including userData cache
+            UserDataService.clearCache()
             localStorage.removeItem('access_token')
             localStorage.removeItem('refresh_token')
-            localStorage.removeItem('talcoin_amount')
 
             setIsAuthenticated(false)
             setUser(null)

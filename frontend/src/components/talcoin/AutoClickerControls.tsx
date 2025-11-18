@@ -21,19 +21,15 @@ export default function AutoClickerControls({ onAutoClick, refreshTrigger }: Aut
 
     // Load auto clicker speed from user's upgrades
     useEffect(() => {
-        const loadAutoClickerSpeed = async () => {
-            try {
-                const stats = await UpgradeApiService.getUpgradeStats()
-                setClickSpeed(stats.auto_click_speed)
-            } catch (error) {
-                console.error('Failed to load auto clicker speed:', error)
-                // Keep default 2.0 seconds on error
-            } finally {
-                setLoading(false)
-            }
+        try {
+            const stats = UpgradeApiService.getUpgradeStats()
+            setClickSpeed(stats.auto_click_speed)
+        } catch (error) {
+            console.error('Failed to load auto clicker speed:', error)
+            // Keep default 2.0 seconds on error
+        } finally {
+            setLoading(false)
         }
-
-        loadAutoClickerSpeed()
     }, [refreshTrigger])  // Refresh when upgrades are purchased
 
     // Convert seconds to milliseconds

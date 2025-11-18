@@ -1,5 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
+/**
+ * RULETI RATTA KOMPONENT
+ * 
+ * Euroopa ruleti numbrite järjekord (päripäeva suunas)
+ * See järjekord vastab standardsele Euroopa ruletile
+ */
 const ROULETTE_ORDER = [
     0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27,
     13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33,
@@ -7,116 +13,130 @@ const ROULETTE_ORDER = [
     35, 3, 26
 ];
 
-const getColor = (num: number) => {
-    if (num === 0) return "bg-green-600";
-    const red = [
-        32, 19, 21, 25, 34, 27, 36, 30,
-        23, 5, 16, 1, 14, 9, 18, 7,
-        12, 3
-    ];
-    return red.includes(num) ? "bg-red-600" : "bg-black";
-};
+interface RouletteWheelProps {
+    spinning: boolean;
+    result: { number: number; color: string } | null;
+    onSpin: () => void;
+}
 
-export default function RouletteWheel() {
+export default function RouletteWheel({ spinning, result, onSpin }: RouletteWheelProps) {
+    // Alusta nii, et 0 (esimene number) on ülaosas osuti all
     const [angle, setAngle] = useState(0);
-    const [spinning, setSpinning] = useState(false);
-    const [winner, setWinner] = useState<number | null>(null);
+    const [displayWinner, setDisplayWinner] = useState<number | null>(null);
 
-    const anglePerSlice = 360 / ROULETTE_ORDER.length;
-    const rotationOffset = anglePerSlice / 2;
+    const anglePerSlice = 360 / ROULETTE_ORDER.length; // ~9.73 kraadi per sektor
 
-    const onSpin = () => {
-        if (spinning) return;
-
-        setSpinning(true);
-        const spinAmount = 2000 + Math.random() * 5000;
-        const finalAngle = angle + spinAmount;
-
-        setAngle(finalAngle);
-
-        setTimeout(() => {
-            // NORMALISEERITUD NURK
-            const normalized = (360 - (finalAngle % 360)) % 360;
-
-            // LEIA SEKTORI INDEKS
-            const index = Math.floor(normalized / anglePerSlice);
-            const winNum = ROULETTE_ORDER[index];
-
-            setWinner(winNum);
-            setSpinning(false);
-        }, 4000);
-    };
+    /**
+     * Kui tulemus on olemas ja spinning on true, arvuta täpne nurk
+     * kuhu ratas peaks pöörlema, et osuti (üleval) näitaks õiget numbrit
+     */
+    useEffect(() => {
+        if (spinning && result) {
+            // Leia võiduarvu indeks ROULETTE_ORDER massiivis
+            const targetIndex = ROULETTE_ORDER.indexOf(result.number);
+            
+            if (targetIndex === -1) {
+                console.error("Number not found in roulette order:", result.number);
+                return;
+            }
+            
+            /**
+             * OLULINE: Arvutus osuti (üleval) jaoks
+             * 
+             * Kuna osuti on üleval (12 o'clock positsioonil) ja ratas pöörleb,
+             * peame arvutama täpse nurga, et õige number jõuaks osuti alla.
+             * 
+             * - targetIndex * anglePerSlice annab meile numbri positsiooni kraadides
+             * - Pöörame VASTUPÄEVA (negatiivne nurk)
+             * - Lisame 5-7 täispööret et animatsioon oleks piisavalt pikk
+             * - Arvestame praegust positsiooni, et alati saavutada õige tulemus
+             */
+            
+            // Normaliseeri praegune nurk vahemikku 0-360
+            const normalizedCurrentAngle = ((angle % 360) + 360) % 360;
+            
+            // Arvuta sihtmärk nurk (negatiivne = vastupäeva)
+            const targetAngle = -(targetIndex * anglePerSlice);
+            
+            // Normaliseeri sihtmärk vahemikku 0-360
+            const normalizedTargetAngle = ((targetAngle % 360) + 360) % 360;
+            
+            // Arvuta lühim tee sihtmärgini (vastupäeva)
+            let angleDiff = normalizedCurrentAngle - normalizedTargetAngle;
+            if (angleDiff < 0) {
+                angleDiff += 360;
+            }
+            
+            // Lisa 5-7 täispööret (vastupäeva)
+            const fullRotations = 5 + Math.floor(Math.random() * 3);
+            const extraRotation = fullRotations * 360;
+            
+            // Lõplik nurk = praegune nurk - (lühim tee + lisapöörded)
+            const finalAngle = angle - (angleDiff + extraRotation);
+            
+            setAngle(finalAngle);
+            
+            // Näita võitjat pärast 4-sekundist animatsiooni
+            setTimeout(() => {
+                setDisplayWinner(result.number);
+            }, 4000);
+        } else if (!spinning) {
+            setDisplayWinner(null);
+        }
+    }, [spinning, result]);
 
     return (
-        <div className="flex flex-col items-center mt-10">
-            <div className="relative w-[380px] h-[380px] rounded-full border-[6px] border-yellow-400 shadow-[0_0_40px_rgba(255,215,0,0.7)] overflow-hidden">
-
-                {/* RING MIS PÖÖRLEB */}
-                <div
-                    className="absolute inset-0 transition-transform duration-[4000ms] ease-out"
-                    style={{ transform: `rotate(${angle}deg)` }}
-                >
-                    {ROULETTE_ORDER.map((num, i) => {
-                        const rotation = i * anglePerSlice + rotationOffset;
-                        const isWinner = winner === num;
-
-                        return (
-                            <div
-                                key={i}
-                                className="absolute top-1/2 left-1/2"
-                                style={{
-                                    width: "190px",
-                                    height: "190px",
-                                    transform: `rotate(${rotation}deg)`,
-                                    transformOrigin: "0% 0%"
-                                }}
-                            >
-                                <div
-                                    className={`${getColor(num)} ${isWinner ? "ring-4 ring-yellow-300" : ""} absolute`}
-                                    style={{
-                                        width: "100%",
-                                        height: "100%",
-                                        clipPath: "polygon(0 0, 100% 50%, 0 100%)"
-                                    }}
-                                >
-                                    <span
-                                        className={`absolute text-sm font-bold ${
-                                            isWinner ? "text-yellow-300 scale-125" : "text-white"
-                                        }`}
-                                        style={{
-                                            left: "75%",
-                                            top: "50%",
-                                            transform: `translate(-50%, -50%) rotate(${-rotation}deg)`
-                                        }}
-                                    >
-                                        {num}
-                                    </span>
-                                </div>
+        <div className="flex flex-col items-center">
+            {/* Ruletiratta konteiner */}
+            <div className="relative w-[420px] h-[420px] flex items-center justify-center">
+                {/* Välimine dekoratiivne raam */}
+                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-800 via-amber-900 to-amber-950 shadow-2xl" />
+                
+                {/* Kuldne serv */}
+                <div className="absolute inset-2 rounded-full border-[8px] border-yellow-500 shadow-[0_0_30px_rgba(234,179,8,0.6)]" />
+                
+                {/* PÖÖRLUV RULETI PILT */}
+                <div className="absolute w-[380px] h-[380px] rounded-full overflow-hidden shadow-inner">
+                    <img
+                        src="/images/roulette-wheel.png"
+                        alt="Roulette Wheel"
+                        className="absolute inset-0 w-full h-full transition-transform duration-[4000ms]"
+                        style={{ 
+                            transform: `rotate(${angle}deg)`,
+                            transitionTimingFunction: spinning ? 'cubic-bezier(0.17, 0.67, 0.12, 0.99)' : 'ease-out'
+                        }}
+                    />
+                    
+                    {/* Võidunumbri kuvamine keskele */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="bg-yellow-500/90 backdrop-blur-sm rounded-full w-20 h-20 flex items-center justify-center border-4 border-yellow-400 shadow-xl">
+                            <div className={`text-3xl font-black transition-all duration-500 ${
+                                displayWinner !== null ? 'text-amber-950 scale-110' : 'text-amber-900/50'
+                            }`}>
+                                {displayWinner ?? '?'}
                             </div>
-                        );
-                    })}
+                        </div>
+                    </div>
                 </div>
 
-                {/* POINTER */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-0 h-0
-                    border-l-[12px] border-r-[12px] border-b-[18px]
-                    border-transparent border-b-yellow-300"
-                />
-
-                {/* CENTER ICON */}
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-white text-5xl font-bold drop-shadow-xl">
-                        {winner ?? "?"}
-                    </div>
+                {/* Fikseeritud osutaja (ülaosas) - TÄHTIS: See näitab võidunumbrit */}
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-2xl">
+                    {/* Kolmnurkne osuti */}
+                    <div className="w-0 h-0 border-l-[20px] border-r-[20px] border-t-[36px] border-transparent border-t-red-600 drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)]" />
                 </div>
             </div>
 
+            {/* Kerutamise nupp */}
             <button
                 onClick={onSpin}
                 disabled={spinning}
-                className="mt-6 px-6 py-2 bg-yellow-500 hover:bg-yellow-600 disabled:bg-gray-600 rounded-lg text-black font-bold"
+                className={`mt-8 px-8 py-3 rounded-xl font-bold text-lg transition-all shadow-lg ${
+                    spinning
+                        ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-yellow-500 to-yellow-600 text-black hover:from-yellow-400 hover:to-yellow-500 hover:scale-105 hover:shadow-xl active:scale-95'
+                }`}
             >
-                SPIN
+                {spinning ? '⏳ Keerutamine...' : '🎰 KEERUTA'}
             </button>
         </div>
     );

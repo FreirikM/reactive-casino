@@ -6,7 +6,7 @@
  */
 
 import {useState} from 'react'
-import { TalcoinApiService } from '@/services/talcoin.service'
+import { UserDataService } from '@/services/userData.service'
 
 interface LoginModalProps {
     isOpen: boolean
@@ -44,17 +44,20 @@ export default function LoginModal({isOpen, onClose}: LoginModalProps) {
 
             // Check if login was successful
             if (response.ok) {
-                // Success! Store user data and tokens
-                localStorage.setItem('user', JSON.stringify(data.user))
+                // Success! Store tokens
                 localStorage.setItem('access_token', data.session.access_token)
                 localStorage.setItem('refresh_token', data.session.refresh_token)
+                
+                // Store user data for ProtectedRoute
+                localStorage.setItem('user', JSON.stringify(data.user))
 
-                // Initialize TalCoin data and load stats immediately
+                // UNIFIED DATA: Initialize ALL user data with one API call!
                 try {
-                    await TalcoinApiService.initialize()
-                    await TalcoinApiService.getStats() // This will cache the amount
-                } catch (talcoinError) {
-                    console.error('TalCoin initialization error:', talcoinError)
+                    console.log('🚀 Loading unified user data...')
+                    await UserDataService.initialize()
+                    console.log('✅ User data loaded successfully!')
+                } catch (userDataError) {
+                    console.error('❌ User data initialization error:', userDataError)
                     // Continue anyway - user can still use the app
                 }
 

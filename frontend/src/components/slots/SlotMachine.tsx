@@ -12,7 +12,8 @@
  */
 
 import { useState, useEffect, useRef } from "react";
-import { TalcoinApiService, getCachedTalCoin } from "@/services/talcoin.service";
+import { UserDataService } from "@/services/userData.service";
+import { SlotsApiService } from "@/services/slots.service";
 
 interface SlotMachineProps {
     onGameComplete?: () => void
@@ -36,39 +37,25 @@ export default function SlotMachine({ onGameComplete, onOpenGuide }: SlotMachine
     const [winStreak, setWinStreak] = useState(0); // Võitude jada (sessiooni põhine)
     const [totalWins, setTotalWins] = useState(0); // Kokku võite selles sessioonis
 
-    // Laadi kasutaja TalCoini saldo kui komponent laetakse (mount)
+    // UNIFIED DATA: Laadi kasutaja TalCoini saldo cache'ist
     useEffect(() => {
-        const fetchBalance = async () => {
-            try {
-                // Esiteks lae kiirelt cache'ist (kohene kuvamine)
-                const cachedBalance = getCachedTalCoin();
-                setTalCoins(cachedBalance);
+        // Loe cached userData'st (kohene kuvamine)
+        const cachedBalance = UserDataService.getTalCoin();
+        setTalCoins(cachedBalance);
+        setLoading(false);
 
-                // Siis lae värske andmed serverist
-                const stats = await TalcoinApiService.getStats();
-                setTalCoins(stats.talCoinAmount);
-                setLoading(false);
-            } catch (error) {
-                console.error("Failed to fetch TalCoin balance:", error);
-                setMessage("❌ Viga TalCoin saldo laadimisel");
-                setLoading(false);
-            }
+        // Kuula user-data-update events (kõik komponendid kasutavad seda)
+        const handleDataUpdate = (e: Event) => {
+            const customEvent = e as CustomEvent;
+            const userData = customEvent.detail;
+            setTalCoins(userData.talcoin.amount);
         };
 
-        fetchBalance();
-
-        // Kuula TalCoini uuendusi teistest komponentidest (nt. clicker)
-        const handleTalcoinUpdate = async () => {
-            const stats = await TalcoinApiService.getStats();
-            setTalCoins(stats.talCoinAmount);
-        };
-
-        // Registreeri event listener
-        window.addEventListener('talcoin-update', handleTalcoinUpdate);
+        window.addEventListener('user-data-update', handleDataUpdate);
         
-        // Cleanup: eemalda listener kui komponent eemaldatakse (unmount)
-        return () => window.removeEventListener('talcoin-update', handleTalcoinUpdate);
-    }, []); // Tühi array [] = käivita ainult korra komponendi laadimisel
+        // Cleanup: eemalda listener kui komponent eemaldatakse
+        return () => window.removeEventListener('user-data-update', handleDataUpdate);
+    }, []);
 
     /**
      * Lõpeta spin - küsi tulemust serverist ja kuva see
@@ -82,12 +69,15 @@ export default function SlotMachine({ onGameComplete, onOpenGuide }: SlotMachine
     const finalizeSpin = async () => {
         try {
             // Küsi tulemust serverist (TURVALISELT - server kontrollib kõike)
-            const result = await TalcoinApiService.playSlots(bet!);
+            const result = await SlotsApiService.play(bet!);
 
             // Kuva serveri genereeritud tulemused
             setReels(result.reels); // Rullikute sümbolid
             setTalCoins(result.newBalance); // Uus saldo
             setMessage(result.message); // Võidu/kaotuse sõnum
+            
+            // UNIFIED DATA: Uuenda cache't
+            UserDataService.updateTalCoin(result.newBalance);
 
             // Kui võitsid, käivita võidu efekt ja uuenda statistikat
             if (result.winType !== 'loss') {
@@ -112,13 +102,9 @@ export default function SlotMachine({ onGameComplete, onOpenGuide }: SlotMachine
             setSpinning(false);
             setAutoSpin(false); // Peata Auto Spin
             
-            // Värskenda saldot juhuks kui midagi läks valesti
-            try {
-                const stats = await TalcoinApiService.getStats();
-                setTalCoins(stats.talCoinAmount);
-            } catch (refreshError) {
-                console.error("Failed to refresh balance:", refreshError);
-            }
+            // UNIFIED DATA: Värskenda saldot cache'ist juhuks kui midagi läks valesti
+            const cachedBalance = UserDataService.getTalCoin();
+            setTalCoins(cachedBalance);
         }
     };
 

@@ -1,9 +1,8 @@
 /**
  * Active Upgrades Component
  * 
- * Displays user's currently owned upgrades and their levels
- * Positioned to the left of clickable coin on desktop
- * Stacked on mobile
+ * Näitab kasutaja ostetud uuendusi
+ * Andmed loetakse UserDataService'st (cache)
  */
 
 import { useState, useEffect } from 'react'
@@ -20,6 +19,7 @@ export default function ActiveUpgrades({ onOpenShop, refreshTrigger, userLevel }
     const [upgrades, setUpgrades] = useState<UserUpgrade[]>([])
     const [loading, setLoading] = useState(true)
 
+    // Lae uuendused refresh trigger muutusel
     useEffect(() => {
         loadUpgrades()
     }, [refreshTrigger])
@@ -27,7 +27,30 @@ export default function ActiveUpgrades({ onOpenShop, refreshTrigger, userLevel }
     const loadUpgrades = async () => {
         try {
             const data = await UpgradeApiService.getPurchasedUpgrades()
-            setUpgrades(data.upgrades)
+            
+            // Grupeeri uuendused effect_type järgi ja loe kategooria upgrade'ide arvu
+            const upgradeMap = new Map<string, { upgrade: UserUpgrade, count: number }>()
+            
+            data.upgrades.forEach(upgrade => {
+                const existing = upgradeMap.get(upgrade.effect_type)
+                
+                if (!existing) {
+                    // Esimene selle kategooria upgrade
+                    upgradeMap.set(upgrade.effect_type, { upgrade, count: 1 })
+                } else {
+                    // Uuenda count'i ja võta kõrgeim effect_value
+                    const newCount = existing.count + 1
+                    const bestUpgrade = upgrade.effect_value > existing.upgrade.effect_value ? upgrade : existing.upgrade
+                    upgradeMap.set(upgrade.effect_type, { upgrade: bestUpgrade, count: newCount })
+                }
+            })
+            
+            // Muuda tagasi massiiviks, lisa count info ja sorteeri
+            const uniqueUpgrades = Array.from(upgradeMap.values())
+                .map(item => ({ ...item.upgrade, categoryLevel: item.count }))
+                .sort((a, b) => a.upgrade_name.localeCompare(b.upgrade_name))
+            
+            setUpgrades(uniqueUpgrades)
         } catch (error) {
             console.error('Failed to load upgrades:', error)
         } finally {
@@ -94,7 +117,7 @@ export default function ActiveUpgrades({ onOpenShop, refreshTrigger, userLevel }
                                                     {upgrade.upgrade_name}
                                                 </h4>
                                                 <span className="text-xs font-bold text-black bg-[#FFEB00] px-2 py-0.5 rounded-full whitespace-nowrap">
-                                                    {upgrade.current_level}
+                                                    {(upgrade as any).categoryLevel || 1}
                                                 </span>
                                             </div>
                                         </div>

@@ -1,30 +1,31 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { getCachedTalCoin } from "@/services/talcoin.service"
+import { UserDataService } from "@/services/userData.service"
 
 export default function PlayerProfileCard() {
     const [user, setUser] = useState<any>(null)
     const [talcoinAmount, setTalcoinAmount] = useState<number>(0)
     const navigate = useNavigate()
 
+    // UNIFIED DATA: Laadi kasutaja andmed cache'ist
     useEffect(() => {
-        const storedUser = localStorage.getItem("user")
-        if (storedUser) {
-            setUser(JSON.parse(storedUser))
+        const userData = UserDataService.getCurrentData()
+        if (userData) {
+            setUser(userData.profile)
+            setTalcoinAmount(userData.talcoin.amount)
         }
         
-        // Load TalCoin amount from cache
-        const cachedTalCoin = getCachedTalCoin()
-        setTalcoinAmount(cachedTalCoin)
-        
-        // Listen for TalCoin updates
-        const handleTalCoinUpdate = () => {
-            setTalcoinAmount(getCachedTalCoin())
+        // Listen for user-data-update events
+        const handleDataUpdate = (e: Event) => {
+            const customEvent = e as CustomEvent
+            const data = customEvent.detail
+            setUser(data.profile)
+            setTalcoinAmount(data.talcoin.amount)
         }
-        window.addEventListener('talcoin-update', handleTalCoinUpdate)
+        window.addEventListener('user-data-update', handleDataUpdate)
         
         return () => {
-            window.removeEventListener('talcoin-update', handleTalCoinUpdate)
+            window.removeEventListener('user-data-update', handleDataUpdate)
         }
     }, [])
 

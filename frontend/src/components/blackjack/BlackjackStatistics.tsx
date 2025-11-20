@@ -20,12 +20,12 @@ export default function BlackjackStatistics({ refreshTrigger }: BlackjackStatist
         loadStats()
     }, [refreshTrigger])
 
-    const loadStats = async () => {
+    const loadStats = () => {
         try {
             if (isInitialLoad) {
                 setLoading(true)
             }
-            const data = await BlackjackApiService.getStats()
+            const data = BlackjackApiService.getStats()
             setStats(data)
         } catch (error) {
             console.error('Failed to load blackjack statistics:', error)

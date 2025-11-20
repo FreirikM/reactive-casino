@@ -1,13 +1,14 @@
 /**
  * Upgrades Shop Modal
  * 
- * Modal overlay that shows all available upgrades
- * Users can purchase upgrades here
+ * Näitab kõiki saadaolevaid uuendusi
+ * Kasutab UserDataService cache'i saldo ja taseme jaoks
  */
 
 import { useState, useEffect } from 'react'
 import { UpgradeWithUserData } from '@/types/upgrade.types'
 import { UpgradeApiService } from '@/services/upgrade.service'
+import { UserDataService } from '@/services/userData.service'
 
 interface UpgradesShopModalProps {
     isOpen: boolean
@@ -35,8 +36,13 @@ export default function UpgradesShopModal({ isOpen, onClose, onPurchaseSuccess }
         try {
             const data = await UpgradeApiService.getAvailableUpgrades()
             setUpgrades(data.upgrades)
-            setUserLevel(data.user_level)
-            setUserTalcoin(data.user_talcoin)
+            
+            // Loe tase ja saldo UserDataService'st
+            const userData = UserDataService.getCurrentData()
+            if (userData) {
+                setUserLevel(userData.talcoin.level)
+                setUserTalcoin(userData.talcoin.amount)
+            }
         } catch (err: any) {
             setError(err.message)
         } finally {
@@ -49,18 +55,21 @@ export default function UpgradesShopModal({ isOpen, onClose, onPurchaseSuccess }
         setError(null)
         
         try {
-            const response = await UpgradeApiService.purchaseUpgrade(upgradeId)
+            await UpgradeApiService.purchaseUpgrade(upgradeId)
             
-            // Update local state
-            setUserTalcoin(response.new_talcoin_amount)
+            // Loe uuendatud saldo UserDataService'st (juba uuendatud purchaseUpgrade poolt)
+            const userData = UserDataService.getCurrentData()
+            if (userData) {
+                setUserTalcoin(userData.talcoin.amount)
+            }
             
-            // Refresh upgrades list
+            // Uuenda uuenduste nimekirja
             await loadUpgrades()
             
-            // Notify parent
+            // Teavita parent komponenti
             onPurchaseSuccess()
             
-            // Show success message briefly
+            // Näita õnnestumise märki
             setTimeout(() => {
                 setPurchasing(null)
             }, 1000)

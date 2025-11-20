@@ -1,10 +1,33 @@
 import express from 'express'
 import { supabase } from '../lib/supabase.js'
 import { authenticateUser } from '../middleware/auth.js'
+import { UserService } from '../services/user.service.js'
 
 const router = express.Router()
 
-// Get current user profile (protected route)
+/**
+ * GET /api/user/profile-full
+ * UNIFIED ENDPOINT - Tagastab KÕIK kasutaja andmed ühes päringus!
+ */
+router.get('/profile-full', authenticateUser, async (req, res) => {
+    try {
+        const userId = req.user!.id
+        const userData = await UserService.getFullUserData(userId)
+
+        res.status(200).json({
+            success: true,
+            data: userData
+        })
+    } catch (error: any) {
+        console.error('Get full profile error:', error)
+        res.status(500).json({
+            error: 'Failed to get full profile',
+            message: error.message
+        })
+    }
+})
+
+// Get current user profile (protected route) - LEGACY, kasuta profile-full'i
 router.get('/me', authenticateUser, async (req, res) => {
     try {
         const { data: userData, error } = await supabase

@@ -13,7 +13,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { TalcoinApiService, getCachedTalCoin, setCachedTalCoin } from "@/services/talcoin.service";
+import { UserDataService } from "@/services/userData.service";
 import { BlackjackApiService } from "@/services/blackjack.service.ts";
 import type { BlackjackGameState } from "@/types/blackjack.types";
 import { Card, HiddenCard } from "./Card";
@@ -38,13 +38,11 @@ const BlackjackGame = ({ onGameComplete, onOpenGuide }: BlackjackGameProps) => {
     /**
      * Uuenda saldot ja dispatchi event
      * 
-     * Konsolideeritud funktsioon, et vältida korduvat koodi.
-     * Uuendab nii lokaalselt kui ka localStorage cache'is.
+     * UNIFIED DATA: Kasuta UserDataService'i cache uuendamiseks
      */
     const updateBalance = useCallback((newBalance: number) => {
         setTalCoins(newBalance);
-        setCachedTalCoin(newBalance); // Uuenda cache, et PageHeader näeks muutust
-        window.dispatchEvent(new Event('talcoin-update'));
+        UserDataService.updateTalCoin(newBalance); // Uuenda unified cache
     }, []);
 
     /**
@@ -54,38 +52,22 @@ const BlackjackGame = ({ onGameComplete, onOpenGuide }: BlackjackGameProps) => {
      * siis fetchi värske väärtus taustal.
      */
     useEffect(() => {
-        const fetchBalance = async () => {
-            try {
-                // Kasuta cached väärtust koheseks kuvamiseks
-                const cachedBalance = getCachedTalCoin();
-                if (cachedBalance > 0) {
-                    setTalCoins(cachedBalance);
-                }
+        // UNIFIED DATA: Loe cached userData'st
+        const cachedBalance = UserDataService.getTalCoin();
+        setTalCoins(cachedBalance);
 
-                // Fetchi värske väärtus taustal
-                const stats = await TalcoinApiService.getStats();
-                setTalCoins(stats.talCoinAmount);
-            } catch (error) {
-                console.error("Failed to fetch TalCoin balance:", error);
-                setMessage("❌ Viga TalCoin saldo laadimisel");
-            }
+        // Kuula user-data-update events
+        const handleDataUpdate = (e: Event) => {
+            const customEvent = e as CustomEvent;
+            const userData = customEvent.detail;
+            setTalCoins(userData.talcoin.amount);
         };
 
-        fetchBalance();
+        window.addEventListener('user-data-update', handleDataUpdate);
 
-        // Kuula talcoin-update events teistelt komponentidelt
-        const handleTalcoinUpdate = async () => {
-            try {
-                const stats = await TalcoinApiService.getStats();
-                setTalCoins(stats.talCoinAmount);
-            } catch (error) {
-                console.error("Failed to update TalCoin balance:", error);
-            }
+        return () => {
+            window.removeEventListener('user-data-update', handleDataUpdate);
         };
-
-        window.addEventListener('talcoin-update', handleTalcoinUpdate);
-
-        return () => window.removeEventListener('talcoin-update', handleTalcoinUpdate);
     }, []);
 
     const handleBet = (amount: number) => {

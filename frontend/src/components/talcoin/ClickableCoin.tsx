@@ -28,13 +28,6 @@ const ClickableCoin = forwardRef<ClickableCoinRef, ClickableCoinProps>(({ onStat
     const isProcessingRef = useRef(false)
 
     const handleClick = () => {
-        /**
-         * PARANDATUD KLIKKIMISSÜSTEEM:
-         * 1. Lubab kiired klikid (ei blokeeri nuppu)
-         * 2. Paneb klikid järjekorda
-         * 3. Töötleb järjekorda ükshaaval
-         * 4. Tagab 1 klikk = 1 coin
-         */
         
         // Näita animatsiooni
         setIsClicking(true)
@@ -66,16 +59,12 @@ const ClickableCoin = forwardRef<ClickableCoinRef, ClickableCoinProps>(({ onStat
                 // Vähenda järjekorda
                 setPendingClicks(prev => Math.max(0, prev - 1))
 
-                /**
-                 * Näita level up sõnumit, kui kasutaja jõudis uuele tasemele
-                 */
+                // Näita level up sõnumit
                 if (data.leveledUp) {
                     setMessage(`🎉 Level Up! Tase ${data.coinLevel}!`)
                     setTimeout(() => setMessage(null), 2000)
+                    onStatsUpdate()
                 }
-
-                // Uuenda statistikat parent komponendis (TalCoin.tsx)
-                onStatsUpdate()
             } catch (error) {
                 console.error('Click error:', error)
                 // Vähenda järjekorda isegi vea korral

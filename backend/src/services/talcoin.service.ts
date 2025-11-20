@@ -15,42 +15,63 @@ import {UpgradeService} from './upgrade.service.js'
 export class TalcoinService {
     /**
      * Initialize user TalCoin data if it doesn't exist
-     * OPTIMEERITUD: Tagastab ka statistika kohe
+     * PARANDATUD: Kasutab upsert ja service_role õigusi
      */
     static async initializeUserData(userId: string): Promise<{ initialized: boolean, stats: TalcoinStats }> {
         try {
             let initialized = false
 
-            // OPTIMEERITUD: Kontrolli mõlemat tabelit paralleelselt
-            const [userData, talcoinData] = await Promise.all([
-                supabase.from('user_data').select('user_id, talcoin').eq('user_id', userId).single(),
-                supabase.from('user_talcoin_data').select('user_id, talcoin_level, overall_clicks').eq('user_id', userId).single()
-            ])
+            // PARANDATUD: Kasuta UPSERT (insert + update) et vältida RLS konflikte
+            // Service role key peaks RLS'i ignoreerima, aga mõnikord on vaja eksplitsiitset loogikad
+            
+            // Loo/uuenda user_data (talcoin balance)
+            const {data: userData, error: userDataError} = await supabase
+                .from('user_data')
+                .upsert(
+                    { user_id: userId, talcoin: 0 },
+                    { 
+                        onConflict: 'user_id',
+                        ignoreDuplicates: true  // Kui rida eksisteerib, ära uuenda
+                    }
+                )
+                .select()
+                .maybeSingle()
 
-            // Loo user_data kui puudub
-            if (!userData.data) {
-                const {error: insertError} = await supabase
-                    .from('user_data')
-                    .insert({ user_id: userId, talcoin: 0 })
-                if (insertError) throw insertError
-                initialized = true
+            if (userDataError && userDataError.code !== '23505') {  // 23505 = unique violation (OK)
+                console.error('user_data upsert error:', userDataError)
+                throw userDataError
             }
 
-            // Loo user_talcoin_data kui puudub
-            if (!talcoinData.data) {
-                const {error: insertError} = await supabase
-                    .from('user_talcoin_data')
-                    .insert({ user_id: userId, talcoin_level: 1, overall_clicks: 0 })
-                if (insertError) throw insertError
-                initialized = true
+            // Loo/uuenda user_talcoin_data (level, clicks)
+            const {data: talcoinData, error: talcoinDataError} = await supabase
+                .from('user_talcoin_data')
+                .upsert(
+                    { 
+                        user_id: userId, 
+                        talcoin_level: 1, 
+                        overall_clicks: 0 
+                    },
+                    { 
+                        onConflict: 'user_id',
+                        ignoreDuplicates: true  // Kui rida eksisteerib, ära uuenda
+                    }
+                )
+                .select()
+                .maybeSingle()
+
+            if (talcoinDataError && talcoinDataError.code !== '23505') {
+                console.error('user_talcoin_data upsert error:', talcoinDataError)
+                throw talcoinDataError
             }
 
-            // OPTIMEERITUD: Hangi ja tagasta statistika kohe
+            initialized = !userData || !talcoinData
+
+            // Hangi statistika (nüüd on andmed kindlasti olemas)
             const stats = await this.getUserStats(userId)
 
             return { initialized, stats }
         } catch (error: any) {
-            console.error('Detailed error:', error)
+            console.error('Detailed initialization error:', error)
             throw new Error(`Failed to initialize user data: ${error.message || JSON.stringify(error)}`)
         }
     }
@@ -127,24 +148,38 @@ export class TalcoinService {
             if (currentProgress.error) throw currentProgress.error
             if (currentLevelInfo.error) throw currentLevelInfo.error
 
-            // Kui kasutajal pole user_talcoin_data kirjet, loo see
+            // Kui kasutajal pole user_talcoin_data kirjet, loo see UPSERT'iga
             let progressData = currentProgress.data
             if (!progressData) {
-                const { error: insertError } = await supabase
+                // PARANDATUD: Kasuta UPSERT et vältida RLS konflikte
+                const { data: newData, error: insertError } = await supabase
                     .from('user_talcoin_data')
-                    .insert({
-                        user_id: userId,
-                        talcoin_level: 1,
-                        overall_clicks: 0
-                    })
+                    .upsert(
+                        {
+                            user_id: userId,
+                            talcoin_level: 1,
+                            overall_clicks: 0
+                        },
+                        {
+                            onConflict: 'user_id',
+                            ignoreDuplicates: false  // Kui eksisteerib, tagasta olemasolev
+                        }
+                    )
+                    .select()
+                    .maybeSingle()
                 
-                if (insertError) throw insertError
+                if (insertError && insertError.code !== '23505') throw insertError
 
                 // Alusta esimesest klikist
-                progressData = {
+                progressData = newData || {
                     talcoin_level: 1,
                     overall_clicks: 0
                 }
+            }
+
+            // TypeScript null check - progressData on nüüd kindlasti määratud
+            if (!progressData) {
+                throw new Error('Failed to initialize user_talcoin_data')
             }
 
             // Calculate coins to add (1 * click_multiplier from upgrades)
@@ -166,13 +201,31 @@ export class TalcoinService {
             let leveledUp = false
 
             // Leia praeguse level info (cache'ime kõik levelid mälus)
-            const currentLevel = currentLevelInfo.data.find(l => l.level === progressData.talcoin_level)
-            if (!currentLevel) throw new Error('Level info not found')
+            let currentLevel = currentLevelInfo.data.find(l => l.level === progressData!.talcoin_level)
+            
+            if (!currentLevel) {
+                // Kasutaja on jõudnud max levelini - kasuta viimast level'it
+                const maxLevel = currentLevelInfo.data[currentLevelInfo.data.length - 1]
+                if (!maxLevel) throw new Error('No levels found in talcoin_levels table')
+                
+                console.log(`⚠️ User ${userId} reached beyond max level (${progressData!.talcoin_level}), capping at ${maxLevel.level}`)
+                
+                // Cap kasutaja level'it max level'ile
+                progressData!.talcoin_level = maxLevel.level
+                newLevel = maxLevel.level
+                currentLevel = maxLevel
+            }
 
-            // Kas jõudsime järgmise tasemeni?
-            if (newOverallClicks >= currentLevel.clicks_to_next_level) {
-                newLevel = progressData.talcoin_level + 1
-                leveledUp = true
+            // Kas jõudsime järgmise tasemeni? (ainult kui pole juba max level'il)
+            if (currentLevel && newOverallClicks >= currentLevel.clicks_to_next_level) {
+                const nextLevel = currentLevelInfo.data.find(l => l.level === progressData!.talcoin_level + 1)
+                if (nextLevel) {
+                    newLevel = progressData.talcoin_level + 1
+                    leveledUp = true
+                } else {
+                    // Jõudis max levelini
+                    console.log(`🏆 User ${userId} reached MAX LEVEL ${progressData!.talcoin_level}!`)
+                }
             }
 
             // OPTIMEERITUD: Uuenda mõlemat tabelit paralleelselt

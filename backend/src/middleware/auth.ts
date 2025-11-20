@@ -97,32 +97,11 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
         const token = authHeader.split(' ')[1]
 
         /**
-         * STEP 4: Verify the token with Supabase Auth using admin API
+         * STEP 4: Verify the JWT token properly with Supabase
          *
-         * Since we use persistSession: false, we need to use the admin API
-         * to verify tokens. This bypasses the session requirement.
-         * 
-         * First, decode the JWT to get the user ID, then verify with admin API
+         * Use getUser() which validates JWT signature AND expiration
          */
-        let user = null
-        let error = null
-        
-        try {
-            // Decode JWT to extract user ID (basic JWT structure: header.payload.signature)
-            const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString('utf-8'))
-            const userId = payload.sub // 'sub' claim contains the user ID
-            
-            // Verify the user exists using admin API
-            const { data: adminUser, error: adminError } = await supabase.auth.admin.getUserById(userId)
-            
-            if (adminError || !adminUser) {
-                error = adminError || new Error('User not found')
-            } else {
-                user = adminUser.user
-            }
-        } catch (decodeError: any) {
-            error = new Error('Invalid token format')
-        }
+        const { data, error } = await supabase.auth.getUser(token)
 
         /**
          * STEP 5: Check if token verification failed
@@ -134,7 +113,7 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * - Token belongs to a deleted user
          * - Token format is invalid
          */
-        if (error || !user) {
+        if (error || !data?.user) {
             return res.status(401).json({
                 error: 'Unauthorized',
                 message: 'Invalid or expired token'
@@ -157,8 +136,8 @@ export const authenticateUser = async (req: Request, res: Response, next: NextFu
          * const userEmail = req.user.email
          */
         req.user = {
-            id: user.id,
-            email: user.email!
+            id: data.user.id,
+            email: data.user.email!
         }
 
         /**

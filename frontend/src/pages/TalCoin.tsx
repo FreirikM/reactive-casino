@@ -5,7 +5,7 @@ import ClickableCoin from "@/components/talcoin/ClickableCoin.tsx"
 import ActiveUpgrades from "@/components/talcoin/ActiveUpgrades.tsx"
 import UpgradesShopModal from "@/components/talcoin/UpgradesShopModal.tsx"
 import AutoClickerControls from "@/components/talcoin/AutoClickerControls.tsx"
-import { getCachedStats, TalcoinApiService } from "@/services/talcoin.service"
+import { UserDataService } from "@/services/userData.service"
 import { TalcoinStats } from "@/types/talcoin.types"
 
 export default function TalCoin() {
@@ -16,50 +16,49 @@ export default function TalCoin() {
     const [stats, setStats] = useState<TalcoinStats | null>(null)
     const clickableCoinRef = useRef<{ triggerClick: () => void } | null>(null)
 
+    // UNIFIED DATA: Laadi TalCoin andmed cache'ist
     useEffect(() => {
-        const initializeTalCoin = async () => {
-            try {
-                // Get user level from cache
-                const cachedStats = getCachedStats()
-                if (cachedStats) {
-                    setUserLevel(cachedStats.coinLevel)
-                    setStats(cachedStats)
-                }
-                
-                // Fetch fresh stats
-                const freshStats = await TalcoinApiService.getStats()
-                setStats(freshStats)
-                setUserLevel(freshStats.coinLevel)
-                
-                setInitialized(true)
-            } catch (error) {
-                console.error('TalCoin initialization error:', error)
-                setInitialized(true)
+        const userData = UserDataService.getCurrentData()
+        if (userData) {
+            setUserLevel(userData.talcoin.level)
+            const talcoinStats: TalcoinStats = {
+                coinLevel: userData.talcoin.level,
+                clicksToNextLevel: userData.talcoin.clicksToNextLevel,
+                totalClicks: userData.talcoin.totalClicks,
+                talCoinAmount: userData.talcoin.amount
             }
+            setStats(talcoinStats)
+        }
+        setInitialized(true)
+
+        // Kuula user-data-update events
+        const handleDataUpdate = (e: Event) => {
+            const customEvent = e as CustomEvent
+            const data = customEvent.detail
+            setUserLevel(data.talcoin.level)
+            const updatedStats: TalcoinStats = {
+                coinLevel: data.talcoin.level,
+                clicksToNextLevel: data.talcoin.clicksToNextLevel,
+                totalClicks: data.talcoin.totalClicks,
+                talCoinAmount: data.talcoin.amount
+            }
+            setStats(updatedStats)
         }
 
-        initializeTalCoin()
+        window.addEventListener('user-data-update', handleDataUpdate)
+        return () => window.removeEventListener('user-data-update', handleDataUpdate)
     }, [])
 
     const handleStatsUpdate = () => {
         setRefreshKey(prev => prev + 1)
-        // Update stats
-        const cachedStats = getCachedStats()
-        if (cachedStats) {
-            setUserLevel(cachedStats.coinLevel)
-            setStats(cachedStats)
-        }
-        // Trigger header update
-        window.dispatchEvent(new Event('talcoin-update'))
     }
 
     const handleShopPurchase = () => {
-        // Refresh all components after purchase
         handleStatsUpdate()
     }
 
     const handleAutoClick = () => {
-        // Trigger a click from the auto clicker
+        // Käivita klikk auto clickeri kaudu
         if (clickableCoinRef.current) {
             clickableCoinRef.current.triggerClick()
         }

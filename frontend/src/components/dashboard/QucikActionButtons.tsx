@@ -58,7 +58,7 @@ export default function QucikActionButtons() {
                     {/* Background Image with Overlay */}
                     <div
                         className="absolute inset-0 bg-cover bg-center brightness-50 transition-all duration-500 group-hover:scale-110 group-hover:brightness-75"
-                        style={{ backgroundImage: "url('/images/Roulette_header_2750x1600_jsg1ap.jpg')" }}
+                        style={{ backgroundImage: "url('/images/Roulette.png')" }}
                     />
                     {/* Dark gradient overlay for better text visibility */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent"></div>

@@ -3,15 +3,15 @@ import BottomTicker from "@/components/common/BottomTicker.tsx";
 import QucikActionButtons from "@/components/dashboard/QucikActionButtons.tsx";
 import PlayerProfileCard from "@/components/dashboard/PlayerProfileCard.tsx";
 import LuckyWheelButton from "@/components/common/LuckyWheelButton.tsx";
-import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
+import NewsSection from "@/components/dashboard/NewsSection.tsx";
+import ProtectedRoute from "@/utils/ProtectedRoute.tsx";
 
 export default function Dashboard() {
-
     return (
         /* Protected Route - takistab autentimata kasutajatel lehele pääseda */
         <ProtectedRoute>
             <div className="relative min-h-screen text-white overflow-hidden flex flex-col">
-                {/*  Background image layer */}
+                {/* Background image layer */}
                 <div
                     className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50"
                     style={{
@@ -20,14 +20,12 @@ export default function Dashboard() {
                     }}
                 />
 
-                {/* 🔹 Kogu dashboardi sisu */}
+                {/* Dashboard content */}
                 <div className="flex-1 relative z-10">
-                    {/* Taaskasutatav PageHeader */}
                     <PageHeader />
 
-                    {/* Dashboard Content */}
                     <div className="container mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8 max-w-[1400px]">
-                        {/* Welcome Section with elegant backdrop */}
+                        {/* Welcome Section */}
                         <div className="mb-6 sm:mb-8 bg-black/40 backdrop-blur-md border border-[#FFEB00]/30 rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 shadow-2xl">
                             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 text-transparent bg-clip-text bg-gradient-to-r from-[#FFEB00] to-[#FFD700]">
                                 Tere tulemast töölauale!
@@ -62,19 +60,23 @@ export default function Dashboard() {
                             </div>
                         </div>
 
+                        {/* Player profile card */}
                         <PlayerProfileCard />
 
-                        {/* Quick action buttons component */}
+                        {/* Quick action buttons */}
                         <QucikActionButtons />
+
+                        {/* News / Blog section */}
+                        <NewsSection />
                     </div>
                 </div>
 
                 {/* Bottom ticker */}
                 <BottomTicker />
 
-                {/* 🔹 Õnneratta nupp paremas ülanurgas */}
+                {/* Lucky Wheel button */}
                 <LuckyWheelButton />
             </div>
         </ProtectedRoute>
-    )
+    );
 }

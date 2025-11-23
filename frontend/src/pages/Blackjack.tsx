@@ -4,6 +4,7 @@ import PageHeader from "@/components/common/PageHeader.tsx";
 import BlackjackGame from "@/components/blackjack/BlackjackGame.tsx";
 import BlackjackStatistics from "@/components/blackjack/BlackjackStatistics.tsx";
 import BottomTicker from "@/components/common/BottomTicker.tsx";
+import ProtectedRoute from "@/utils/ProtectedRoute.tsx";
 
 export default function Blackjack() {
     const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -19,8 +20,9 @@ export default function Blackjack() {
     };
 
     return (
-        <div className="relative min-h-screen text-white overflow-hidden flex flex-col">
-            <PageHeader />
+        <ProtectedRoute>
+            <div className="relative min-h-screen text-white overflow-hidden flex flex-col">
+                <PageHeader />
 
             {/* Background */}
             <div
@@ -59,8 +61,9 @@ export default function Blackjack() {
                         isOpen={isGuideOpen} 
                         onClose={() => setIsGuideOpen(false)} 
                     />
-                </div>
-            )}
-        </div>
+                    </div>
+                )}
+            </div>
+        </ProtectedRoute>
     );
 }

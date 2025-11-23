@@ -5,6 +5,11 @@
  * Mängijad saavad panustada:
  * - Värvidele (punane/must) - 2x võit
  * - Konkreetsetele numbritele (0-36) - 36x võit
+ * 
+ * BACKEND INTEGRATSIOON:
+ * - Kõik mängu loogika ja RNG toimub serveris
+ * - TalCoin saldo uuendused on atomaarsed
+ * - Mängud logitakse andmebaasi
  */
 
 import { useState, useEffect, useRef } from "react";
@@ -17,6 +22,11 @@ import NumberGrid from "@/components/roulette/NumberGrid";
 import RouletteWheel from "@/components/roulette/RouletteWheel";
 import ResultDisplay from "@/components/roulette/ResultDisplay";
 
+// API ja teenused
+import { RouletteApiService } from "@/services/roulette.service";
+import { UserDataService } from "@/services/userData.service";
+import ProtectedRoute from "@/utils/ProtectedRoute";
+
 // Ruleti sektori tüüp (number + värv)
 type Sector = { number: number; color: string };
 
@@ -27,6 +37,9 @@ export default function Rulett() {
     const [selectedColor, setSelectedColor] = useState<string | null>("red"); // Valitud värv
     const [spinning, setSpinning] = useState(false); // Kas ratas pöörleb
     const [result, setResult] = useState<Sector | null>(null); // Mängu tulemus
+    const [message, setMessage] = useState<string>(""); // Mängu tulemuse sõnum
+    const [talCoins, setTalCoins] = useState<number>(0); // Kasutaja saldo
+    const [isGuideOpen, setIsGuideOpen] = useState(false); // Juhendi modaal
 
     const [autoSpin, setAutoSpin] = useState(false); // Auto-spin režiim
     const autoSpinRef = useRef<NodeJS.Timeout | null>(null); // Auto-spin taimeri viide
@@ -35,7 +48,8 @@ export default function Rulett() {
     const colors = ["red", "black", "green"];
     const betAmounts = [5, 10, 20, 50, 100, 1000];
 
-    // Euroopa ruleti numbrite paigutus (37 numbrit: 0-36)
+    // Euroopa ruleti numbrite paigutus (ainult UI kuvamiseks)
+    // Backend teeb kogu mängu loogika, see massiiv on lihtsalt numbrite kuvamiseks NumberGrid komponendis
     const wheel: Sector[] = [
         { number: 0, color: "green" },  // Null - kasiino eelis
         { number: 1, color: "red" },
@@ -79,42 +93,111 @@ export default function Rulett() {
     // === FUNKTSIOONID ===
     
     /**
-     * Keeruta ratast ja loo juhuslik tulemus
+     * Laadi kasutaja TalCoin saldo
      */
-    const spinWheel = () => {
+    useEffect(() => {
+        // Loe cached saldo
+        const cachedBalance = UserDataService.getTalCoin();
+        setTalCoins(cachedBalance);
+
+        // Kuula balance update events
+        const handleDataUpdate = (e: Event) => {
+            const customEvent = e as CustomEvent;
+            const userData = customEvent.detail;
+            setTalCoins(userData.talcoin.amount);
+        };
+
+        window.addEventListener('user-data-update', handleDataUpdate);
+
+        return () => {
+            window.removeEventListener('user-data-update', handleDataUpdate);
+        };
+    }, []);
+
+    /**
+     * Uuenda saldot ja dispatchi event
+     */
+    const updateBalance = (newBalance: number) => {
+        setTalCoins(newBalance);
+        UserDataService.updateTalCoin(newBalance);
+    };
+
+    /**
+     * Keeruta ratast ja mängi API kaudu
+     */
+    const spinWheel = async () => {
         // Kontrolli, kas ratas juba pöörleb
         if (spinning) return;
         
         // Kontrolli, kas valik on tehtud
         if (!selectedNumber && !selectedColor) return;
 
-        // 1. Loo juhuslik tulemus ENNE keerutamise alustamist
-        const randomSector = wheel[Math.floor(Math.random() * wheel.length)];
-        setResult(randomSector);
-        
-        // 2. Alusta keerutamist (see käivitab animatsiooni)
-        setSpinning(true);
+        // Kontrolli saldot
+        if (bet > talCoins) {
+            setMessage("❌ Ebapiisav saldo!");
+            return;
+        }
 
-        // 3. Peata keerutamine 4 sekundi pärast (peab vastama animatsiooni kestusele)
-        setTimeout(() => {
+        try {
+            // 1. Alusta keerutamist (käivitab animatsiooni)
+            setSpinning(true);
+            setMessage("🎡 Ratas keerleb...");
+
+            // 2. Kutsu backend API-t
+            const betType = selectedNumber !== null ? 'number' : 'color';
+            const response = await RouletteApiService.playGame({
+                betAmount: bet,
+                betType: betType,
+                betValueNumber: selectedNumber !== null ? selectedNumber : undefined,
+                betValueColor: selectedColor !== null ? selectedColor : undefined
+            });
+
+            // 3. Seadista tulemus API vastusest
+            const apiResult = {
+                number: response.result_number,
+                color: response.result_color
+            };
+            setResult(apiResult);
+
+            // 4. Uuenda saldot
+            updateBalance(response.newBalance);
+
+            // 5. Näita tulemust peale animatsiooni
+            setTimeout(() => {
+                setMessage(response.message);
+                setSpinning(false);
+            }, 4000); // 4 sekundit vastab animatsiooni kestusele
+
+        } catch (error: any) {
+            console.error('Roulette play error:', error);
             setSpinning(false);
-        }, 4000);
+            
+            if (error.message.includes('Insufficient')) {
+                setMessage("❌ Ebapiisav saldo!");
+            } else {
+                setMessage("❌ Viga mängu mängimisel. Proovi uuesti.");
+            }
+        }
     };
 
     /**
      * Käsitle numbri valimist
      */
     const handleNumberClick = (num: number) => {
+        if (spinning) return; // Ei luba muuta valikus kui ratas pöörleb
         setSelectedNumber(num);
         setSelectedColor(null); // Tühista värvivalik
+        setMessage(""); // Tühista eelmine sõnum
     };
 
     /**
      * Käsitle värvi valimist
      */
     const handleColorClick = (c: string) => {
+        if (spinning) return; // Ei luba muuta valikus kui ratas pöörleb
         setSelectedColor(c);
         setSelectedNumber(null); // Tühista numbri valik
+        setMessage(""); // Tühista eelmine sõnum
     };
 
     /**
@@ -122,7 +205,12 @@ export default function Rulett() {
      */
     const toggleAutoSpin = () => {
         if (!selectedNumber && !selectedColor) {
-            alert("Vali number või värv enne Auto Spin'i kasutamist!");
+            setMessage("⚠️ Vali number või värv enne Auto Spin'i kasutamist!");
+            return;
+        }
+
+        if (!autoSpin && bet > talCoins) {
+            setMessage("❌ Ebapiisav saldo Auto Spin'i jaoks!");
             return;
         }
 
@@ -134,6 +222,13 @@ export default function Rulett() {
      */
     useEffect(() => {
         if (autoSpin) {
+            // Kontrolli kas on piisavalt saldot
+            if (bet > talCoins) {
+                setAutoSpin(false);
+                setMessage("❌ Ebapiisav saldo! Auto Spin peatatud.");
+                return;
+            }
+
             if (!spinning && (selectedNumber || selectedColor)) {
                 autoSpinRef.current = setTimeout(() => {
                     spinWheel();
@@ -147,12 +242,16 @@ export default function Rulett() {
         return () => {
             if (autoSpinRef.current) clearTimeout(autoSpinRef.current);
         };
-    }, [autoSpin, spinning, selectedNumber, selectedColor]);
+    }, [autoSpin, spinning, selectedNumber, selectedColor, talCoins, bet]);
+
+    const handleOpenGuide = () => {
+        setIsGuideOpen(true);
+    };
 
     return (
-        <div className="relative min-h-screen text-white flex flex-col">
-            <PageHeader />
-            <RouletteInfoButton />
+        <ProtectedRoute>
+            <div className="relative min-h-screen text-white flex flex-col">
+                <PageHeader />
 
             {/* Taustakilht */}
             <div
@@ -164,26 +263,35 @@ export default function Rulett() {
             />
 
             {/* Peamine sisu */}
-            <div className="relative z-10 flex flex-col items-center py-8 px-4 flex-1">
+            <div className="relative z-10 flex flex-col items-center py-4 sm:py-8 px-2 sm:px-4 flex-1">
                 {/* Pealkiri */}
-                <h1 className="text-6xl font-black mb-10">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-6 sm:mb-10">
                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-400 to-green-500 drop-shadow-[0_0_30px_rgba(250,204,21,0.6)]">
                         🎡 RULETT 🎰
                     </span>
                 </h1>
 
+                {/* Saldo kuvamine */}
+                <div className="mb-4 p-3 sm:p-4 bg-black/60 backdrop-blur-md rounded-xl border border-yellow-500/40 shadow-xl w-full max-w-xs sm:max-w-none sm:w-auto">
+                    <div className="text-center">
+                        <p className="text-xs sm:text-sm text-gray-400 mb-1">Sinu saldo:</p>
+                        <p className="text-2xl sm:text-3xl font-bold text-yellow-400">{talCoins} 💰</p>
+                    </div>
+                </div>
+
                 {/* Panuste valik */}
-                <div className="mb-8 p-6 bg-black/40 backdrop-blur-md rounded-2xl border border-yellow-500/30 shadow-2xl">
-                    <h3 className="text-lg font-bold text-yellow-400 mb-3 text-center">Vali Panus</h3>
-                    <div className="flex gap-3 flex-wrap justify-center">
+                <div className="mb-6 sm:mb-8 p-4 sm:p-6 bg-black/40 backdrop-blur-md rounded-2xl border border-yellow-500/30 shadow-2xl w-full max-w-2xl">
+                    <h3 className="text-base sm:text-lg font-bold text-yellow-400 mb-3 text-center">Vali Panus</h3>
+                    <div className="flex gap-2 sm:gap-3 flex-wrap justify-center">
                         {betAmounts.map((amount) => (
                             <button
                                 key={amount}
                                 onClick={() => setBet(amount)}
-                                className={`px-5 py-2.5 rounded-xl border-2 font-bold transition-all ${
+                                disabled={spinning}
+                                className={`px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border-2 font-bold transition-all text-sm sm:text-base ${
                                     bet === amount
                                         ? "bg-gradient-to-r from-yellow-400 to-yellow-500 text-black border-yellow-600 shadow-lg shadow-yellow-500/50 scale-110"
-                                        : "bg-gray-900/80 text-white border-gray-700 hover:bg-yellow-500/20 hover:border-yellow-500 hover:scale-105"
+                                        : "bg-gray-900/80 text-white border-gray-700 hover:bg-yellow-500/20 hover:border-yellow-500 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
                                 }`}
                             >
                                 {amount} 💰
@@ -193,12 +301,12 @@ export default function Rulett() {
                 </div>
 
                 {/* Põhipaigutus: Panustamine + Ratas */}
-                <div className="flex flex-col lg:flex-row gap-10 lg:gap-16 items-start justify-center w-full max-w-7xl">
+                <div className="flex flex-col lg:flex-row gap-6 sm:gap-8 lg:gap-16 items-center lg:items-start justify-center w-full max-w-7xl">
                     {/* VASAK POOL: Panustamise valikud */}
-                    <div className="flex flex-col gap-6 items-center lg:items-start">
+                    <div className="flex flex-col gap-4 sm:gap-6 items-center lg:items-start w-full lg:w-auto order-2 lg:order-1">
                         {/* Värvivalik */}
-                        <div className="p-6 bg-black/40 backdrop-blur-md rounded-2xl border border-yellow-500/30 shadow-2xl">
-                            <h3 className="text-lg font-bold text-yellow-400 mb-4 text-center">Vali Värv</h3>
+                        <div className={`p-4 sm:p-6 bg-black/40 backdrop-blur-md rounded-2xl border border-yellow-500/30 shadow-2xl w-full max-w-md ${spinning ? 'opacity-50 pointer-events-none' : ''}`}>
+                            <h3 className="text-base sm:text-lg font-bold text-yellow-400 mb-3 sm:mb-4 text-center">Vali Värv</h3>
                             <ColorSelector
                                 colors={colors}
                                 selectedColor={selectedColor}
@@ -207,8 +315,8 @@ export default function Rulett() {
                         </div>
 
                         {/* Numbrivalik */}
-                        <div className="p-6 bg-black/40 backdrop-blur-md rounded-2xl border border-yellow-500/30 shadow-2xl">
-                            <h3 className="text-lg font-bold text-yellow-400 mb-4 text-center">Või Vali Number</h3>
+                        <div className={`p-4 sm:p-6 bg-black/40 backdrop-blur-md rounded-2xl border border-yellow-500/30 shadow-2xl w-full max-w-md ${spinning ? 'opacity-50 pointer-events-none' : ''}`}>
+                            <h3 className="text-base sm:text-lg font-bold text-yellow-400 mb-3 sm:mb-4 text-center">Või Vali Number</h3>
                             <NumberGrid
                                 wheel={wheel}
                                 selectedNumber={selectedNumber}
@@ -217,18 +325,18 @@ export default function Rulett() {
                         </div>
 
                         {/* Panuse info */}
-                        <div className="p-4 bg-black/60 backdrop-blur-md rounded-xl border border-yellow-500/40 w-full">
+                        <div className="p-3 sm:p-4 bg-black/60 backdrop-blur-md rounded-xl border border-yellow-500/40 w-full max-w-md">
                             <div className="text-center">
-                                <p className="text-sm text-gray-400 mb-1">Sinu panus:</p>
-                                <p className="text-2xl font-bold text-yellow-400">{bet} 💰</p>
+                                <p className="text-xs sm:text-sm text-gray-400 mb-1">Sinu panus:</p>
+                                <p className="text-xl sm:text-2xl font-bold text-yellow-400">{bet} 💰</p>
                                 {selectedNumber !== null && (
                                     <p className="text-xs text-green-400 mt-2">
-                                        ✓ Valitud: Number {selectedNumber} (võit: {bet * 36}x)
+                                        ✓ Valitud: Number {selectedNumber}
                                     </p>
                                 )}
                                 {selectedColor && selectedNumber === null && (
                                     <p className="text-xs text-green-400 mt-2">
-                                        ✓ Valitud: {selectedColor.toUpperCase()} (võit: {bet * 2}x)
+                                        ✓ Valitud: Värv {selectedColor.toUpperCase()}
                                     </p>
                                 )}
                             </div>
@@ -236,13 +344,14 @@ export default function Rulett() {
                     </div>
 
                     {/* PAREM POOL: Ruletiratas + Tulemused */}
-                    <div className="flex flex-col items-center gap-6">
+                    <div className="flex flex-col items-center gap-4 sm:gap-6 w-full lg:w-auto order-1 lg:order-2">
                         {/* Ratas */}
-                        <div className="p-8 bg-black/40 backdrop-blur-md rounded-3xl border border-yellow-500/30 shadow-2xl">
+                        <div className="p-4 sm:p-6 md:p-8 bg-black/40 backdrop-blur-md rounded-3xl border border-yellow-500/30 shadow-2xl w-full max-w-lg">
                             <RouletteWheel
                                 spinning={spinning}
                                 result={result}
                                 onSpin={spinWheel}
+                                onOpenGuide={handleOpenGuide}
                             />
                         </div>
 
@@ -250,7 +359,7 @@ export default function Rulett() {
                         <button
                             onClick={toggleAutoSpin}
                             disabled={!selectedNumber && !selectedColor}
-                            className={`px-8 py-3 rounded-xl font-bold text-lg border-2 transition-all shadow-lg ${
+                            className={`px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl font-bold text-base sm:text-lg border-2 transition-all shadow-lg w-full max-w-xs ${
                                 autoSpin
                                     ? "bg-gradient-to-r from-red-600 to-red-700 border-red-500 text-white hover:from-red-500 hover:to-red-600"
                                     : "bg-gradient-to-r from-green-600 to-green-700 border-green-500 text-white hover:from-green-500 hover:to-green-600 disabled:from-gray-700 disabled:to-gray-800 disabled:border-gray-600 disabled:text-gray-500 disabled:cursor-not-allowed"
@@ -260,16 +369,36 @@ export default function Rulett() {
                         </button>
 
                         {/* Tulemuste kuvamine */}
-                        <ResultDisplay
-                            result={result}
-                            selectedNumber={selectedNumber}
-                            selectedColor={selectedColor}
-                        />
+                        <ResultDisplay result={result} />
+
+                        {/* Mängu sõnumid */}
+                        {message && (
+                            <div className={`p-3 sm:p-4 rounded-xl border-2 backdrop-blur-md w-full max-w-lg ${
+                                message.includes('🎉') || message.includes('VÕIT')
+                                    ? 'bg-green-500/20 border-green-400 text-green-300'
+                                    : message.includes('❌') || message.includes('Kaotus')
+                                    ? 'bg-red-500/20 border-red-400 text-red-300'
+                                    : 'bg-blue-500/20 border-blue-400 text-blue-300'
+                            }`}>
+                                <p className="text-center font-bold text-sm sm:text-base">{message}</p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
 
-            <BottomTicker />
-        </div>
+                <BottomTicker />
+
+                {/* Roulette Guide Modal - rendered at page level */}
+                {isGuideOpen && (
+                    <div style={{ position: 'relative', zIndex: 10000 }}>
+                        <RouletteInfoButton 
+                            isOpen={isGuideOpen} 
+                            onClose={() => setIsGuideOpen(false)} 
+                        />
+                    </div>
+                )}
+            </div>
+        </ProtectedRoute>
     );
 }

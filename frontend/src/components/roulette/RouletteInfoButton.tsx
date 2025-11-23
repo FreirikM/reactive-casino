@@ -1,26 +1,24 @@
-import { useState } from "react";
+/**
+ * Roulette Info/Guide Modal
+ * 
+ * Displays game instructions and rules for Roulette
+ */
 
+interface RouletteInfoButtonProps {
+    isOpen: boolean;
+    onClose: () => void;
+}
 
-export default function RouletteInfoButton() {
-    const [open, setOpen] = useState(false);
+export default function RouletteInfoButton({ isOpen, onClose }: RouletteInfoButtonProps) {
+    if (!isOpen) return null;
 
     return (
         <>
-            <button
-                onClick={() => setOpen(true)}
-                className="fixed top-36 right-6 z-50 bg-yellow-400 text-black w-12 h-12 rounded-full
-                    flex items-center justify-center text-2xl font-bold hover:scale-110 transition-transform
-                    shadow-lg hover:shadow-yellow-400/50"
-                title="Kuidas mängida Ruletti"
-            >
-                I
-            </button>
-
             {/* Modaalaken */}
-            {open && (
+            {isOpen && (
                 <div
                     className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-[9999] p-4 pt-24"
-                    onClick={() => setOpen(false)}
+                    onClick={onClose}
                 >
                     <div
                         className="relative bg-gradient-to-b from-gray-900 to-gray-800 border-2 border-yellow-500/50
@@ -30,7 +28,7 @@ export default function RouletteInfoButton() {
                         {/* Päis */}
                         <div className="sticky top-0 bg-gradient-to-r from-gray-900 to-gray-800 border-b border-yellow-500/30 p-6 z-10">
                             <button
-                                onClick={() => setOpen(false)}
+                                onClick={onClose}
                                 className="absolute top-4 right-4 text-yellow-400 text-3xl hover:text-white
                                     transition-colors hover:rotate-90 duration-300"
                             >

@@ -4,6 +4,7 @@ import BottomTicker from "@/components/common/BottomTicker";
 import SlotMachine from "@/components/slots/SlotMachine";
 import SlotsStatistics from "@/components/slots/SlotsStatistics";
 import SlotsInfoButton from "@/components/slots/SlotsInfoButton";
+import ProtectedRoute from "@/utils/ProtectedRoute";
 
 export default function Slots() {
     const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -19,8 +20,9 @@ export default function Slots() {
     };
 
     return (
-        <div className="relative min-h-screen text-white overflow-hidden flex flex-col">
-            <PageHeader />
+        <ProtectedRoute>
+            <div className="relative min-h-screen text-white overflow-hidden flex flex-col">
+                <PageHeader />
 
             {/* Background */}
             <div
@@ -89,8 +91,9 @@ export default function Slots() {
                         isOpen={isGuideOpen} 
                         onClose={() => setIsGuideOpen(false)} 
                     />
-                </div>
-            )}
-        </div>
+                    </div>
+                )}
+            </div>
+        </ProtectedRoute>
     );
 }

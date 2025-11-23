@@ -17,9 +17,10 @@ interface RouletteWheelProps {
     spinning: boolean;
     result: { number: number; color: string } | null;
     onSpin: () => void;
+    onOpenGuide?: () => void;
 }
 
-export default function RouletteWheel({ spinning, result, onSpin }: RouletteWheelProps) {
+export default function RouletteWheel({ spinning, result, onSpin, onOpenGuide }: RouletteWheelProps) {
     // Alusta nii, et 0 (esimene number) on ülaosas osuti all
     const [angle, setAngle] = useState(0);
     const [displayWinner, setDisplayWinner] = useState<number | null>(null);
@@ -86,17 +87,17 @@ export default function RouletteWheel({ spinning, result, onSpin }: RouletteWhee
     }, [spinning, result]);
 
     return (
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center w-full">
             {/* Ruletiratta konteiner */}
-            <div className="relative w-[420px] h-[420px] flex items-center justify-center">
+            <div className="relative w-[280px] h-[280px] sm:w-[350px] sm:h-[350px] md:w-[420px] md:h-[420px] flex items-center justify-center">
                 {/* Välimine dekoratiivne raam */}
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-amber-800 via-amber-900 to-amber-950 shadow-2xl" />
                 
                 {/* Kuldne serv */}
-                <div className="absolute inset-2 rounded-full border-[8px] border-yellow-500 shadow-[0_0_30px_rgba(234,179,8,0.6)]" />
+                <div className="absolute inset-1 sm:inset-2 rounded-full border-4 sm:border-[8px] border-yellow-500 shadow-[0_0_30px_rgba(234,179,8,0.6)]" />
                 
                 {/* PÖÖRLUV RULETI PILT */}
-                <div className="absolute w-[380px] h-[380px] rounded-full overflow-hidden shadow-inner">
+                <div className="absolute w-[250px] h-[250px] sm:w-[320px] sm:h-[320px] md:w-[380px] md:h-[380px] rounded-full overflow-hidden shadow-inner">
                     <img
                         src="/images/roulette-wheel.png"
                         alt="Roulette Wheel"
@@ -109,8 +110,8 @@ export default function RouletteWheel({ spinning, result, onSpin }: RouletteWhee
                     
                     {/* Võidunumbri kuvamine keskele */}
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <div className="bg-yellow-500/90 backdrop-blur-sm rounded-full w-20 h-20 flex items-center justify-center border-4 border-yellow-400 shadow-xl">
-                            <div className={`text-3xl font-black transition-all duration-500 ${
+                        <div className="bg-yellow-500/90 backdrop-blur-sm rounded-full w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 flex items-center justify-center border-2 sm:border-4 border-yellow-400 shadow-xl">
+                            <div className={`text-xl sm:text-2xl md:text-3xl font-black transition-all duration-500 ${
                                 displayWinner !== null ? 'text-amber-950 scale-110' : 'text-amber-900/50'
                             }`}>
                                 {displayWinner ?? '?'}
@@ -120,9 +121,9 @@ export default function RouletteWheel({ spinning, result, onSpin }: RouletteWhee
                 </div>
 
                 {/* Fikseeritud osutaja (ülaosas) - TÄHTIS: See näitab võidunumbrit */}
-                <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-2xl">
+                <div className="absolute -top-1 sm:-top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-2xl">
                     {/* Kolmnurkne osuti */}
-                    <div className="w-0 h-0 border-l-[20px] border-r-[20px] border-t-[36px] border-transparent border-t-red-600 drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)]" />
+                    <div className="w-0 h-0 border-l-[14px] sm:border-l-[20px] border-r-[14px] sm:border-r-[20px] border-t-[24px] sm:border-t-[36px] border-transparent border-t-red-600 drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)]" />
                 </div>
             </div>
 
@@ -130,7 +131,7 @@ export default function RouletteWheel({ spinning, result, onSpin }: RouletteWhee
             <button
                 onClick={onSpin}
                 disabled={spinning}
-                className={`mt-8 px-8 py-3 rounded-xl font-bold text-lg transition-all shadow-lg ${
+                className={`mt-6 sm:mt-8 px-6 sm:px-8 py-2.5 sm:py-3 rounded-xl font-bold text-base sm:text-lg transition-all shadow-lg w-full max-w-xs ${
                     spinning
                         ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
                         : 'bg-gradient-to-r from-yellow-500 to-yellow-600 text-black hover:from-yellow-400 hover:to-yellow-500 hover:scale-105 hover:shadow-xl active:scale-95'
@@ -138,6 +139,17 @@ export default function RouletteWheel({ spinning, result, onSpin }: RouletteWhee
             >
                 {spinning ? '⏳ Keerutamine...' : '🎰 KEERUTA'}
             </button>
+
+            {/* Roulette Guide Button */}
+            <div className="mt-4 sm:mt-6 flex justify-center">
+                <button
+                    onClick={onOpenGuide}
+                    className="text-yellow-400 hover:text-yellow-300 underline text-xs sm:text-sm font-medium transition-colors"
+                    title="Kuidas mängida Ruletti"
+                >
+                    📖 Kuidas mängida?
+                </button>
+            </div>
         </div>
     );
 }

@@ -6,6 +6,7 @@ import talcoinRoutes from './talcoin.js'
 import upgradesRoutes from './upgrades.js'
 import slotsRoutes from './slots.js'
 import BlackjackRoutes from './blackjack.js'
+import rouletteRoutes from './roulette.js'
 
 const router = express.Router()
 
@@ -37,5 +38,8 @@ router.use('/slots', slotsRoutes)
 
 // Blackjack game routes
 router.use('/blackjack', BlackjackRoutes)
+
+// Roulette game routes
+router.use('/roulette', rouletteRoutes)
 
 export default router

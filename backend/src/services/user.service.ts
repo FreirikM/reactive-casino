@@ -24,6 +24,7 @@ export class UserService {
                 upgradeStats,
                 blackjackStats,
                 slotsStats,
+                rouletteStats,
                 currentLevel
             ] = await Promise.all([
                 // 1. Kasutaja profiil
@@ -55,8 +56,11 @@ export class UserService {
                 
                 // 6. Slots statistika
                 this.getSlotsStats(userId),
+
+                // 7. Roulette statistika
+                this.getRouletteStats(userId),
                 
-                // 7. Current level info (for clicksToNextLevel calculation)
+                // 8. Current level info (for clicksToNextLevel calculation)
                 supabase
                     .from('user_talcoin_data')
                     .select('talcoin_level')
@@ -91,7 +95,8 @@ export class UserService {
             // Ehita mängude statistika objekt
             const gameStats: AllGameStats = {
                 blackjack: blackjackStats,
-                slots: slotsStats
+                slots: slotsStats,
+                roulette: rouletteStats
             }
 
             // UNIFIED USER DATA - Kõik ühes objektis!
@@ -192,6 +197,52 @@ export class UserService {
             }
         } catch (error: any) {
             console.error('Get slots stats error:', error)
+            // Tagasta vaikeväärtused vea korral
+            return {
+                totalGames: 0,
+                totalWins: 0,
+                biggestWin: 0,
+                totalCoinsWon: 0
+            }
+        }
+    }
+
+    /**
+     * Hangi Roulette statistika
+     */
+    private static async getRouletteStats(userId: string): Promise<GameStats> {
+        try {
+            // Hangi kõik roulette mängud
+            const { data: games, error } = await supabase
+                .from('roulette_log')
+                .select('winnings, game_status')
+                .eq('user_id', userId)
+
+            if (error) throw error
+
+            if (!games || games.length === 0) {
+                return {
+                    totalGames: 0,
+                    totalWins: 0,
+                    biggestWin: 0,
+                    totalCoinsWon: 0
+                }
+            }
+
+            // Arvuta statistika
+            const totalGames = games.length
+            const totalWins = games.filter(g => g.game_status === 'win').length
+            const biggestWin = Math.max(...games.map(g => g.winnings), 0)
+            const totalCoinsWon = games.reduce((sum, g) => sum + (g.winnings || 0), 0)
+
+            return {
+                totalGames,
+                totalWins,
+                biggestWin,
+                totalCoinsWon
+            }
+        } catch (error: any) {
+            console.error('Get roulette stats error:', error)
             // Tagasta vaikeväärtused vea korral
             return {
                 totalGames: 0,

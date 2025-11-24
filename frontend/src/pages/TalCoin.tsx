@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import PageHeader from "@/components/common/PageHeader.tsx"
 import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
 import ClickableCoin from "@/components/talcoin/ClickableCoin.tsx"
@@ -57,12 +57,13 @@ export default function TalCoin() {
         handleStatsUpdate()
     }
 
-    const handleAutoClick = () => {
+    // Stabilize the callback to prevent interval resets
+    const handleAutoClick = useCallback(() => {
         // Käivita klikk auto clickeri kaudu
         if (clickableCoinRef.current) {
             clickableCoinRef.current.triggerClick()
         }
-    }
+    }, []) // Empty dependencies - clickableCoinRef is a ref and doesn't need to be in deps
 
     return (
         <ProtectedRoute>

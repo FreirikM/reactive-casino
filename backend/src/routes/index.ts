@@ -7,6 +7,7 @@ import upgradesRoutes from './upgrades.js'
 import slotsRoutes from './slots.js'
 import BlackjackRoutes from './blackjack.js'
 import rouletteRoutes from './roulette.js'
+import configRoutes from './config.js'
 
 const router = express.Router()
 
@@ -20,6 +21,9 @@ router.get('/health', (req, res) => {
 
 // Database routes
 router.use('/database', databaseRoutes)
+
+// Config routes (STATIC DATA)
+router.use('/config', configRoutes)
 
 // Authentication routes
 router.use('/auth', authRoutes)

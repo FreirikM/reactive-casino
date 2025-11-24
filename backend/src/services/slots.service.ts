@@ -14,6 +14,7 @@
  */
 
 import {supabase} from '../lib/supabase.js'
+import { StatsService } from './stats.service.js'
 import {SlotsGameResponse, SlotsLog} from '../types/slots.types.js'
 
 export class SlotsService {
@@ -159,7 +160,11 @@ export class SlotsService {
                 console.log(`🎰 Slots Game Logged: User ${userId}, ${winType}, bet ${betAmount}, won ${winnings}`)
             }
 
-            // 9. TAGASTA MÄNGU TULEMUS FRONTENDILE
+            // 9. UPDATE USER STATISTICS (Incremental update - no log scanning!)
+            const isWin = winnings > 0;
+            await StatsService.updateGameStats(userId, 'slots', isWin, winnings);
+
+            // 10. TAGASTA MÄNGU TULEMUS FRONTENDILE
             return {
                 success: true,
                 reels, // Rullikute sümbolid

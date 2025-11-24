@@ -49,11 +49,20 @@ export interface AllGameStats {
     roulette: GameStats
 }
 
+// Agregeeritud statistika (kõik mängud kokku)
+export interface AggregatedStats {
+    totalWins: number
+    totalCoinsWon: number
+    biggestWin: number
+    mostPlayedGame: string
+}
+
 // UNIFIED USER DATA - See on see üks objekt, mida kasutame kõikjal!
 export interface UserData {
     profile: UserProfile
     talcoin: TalCoinData
     upgrades: UpgradeStats
     gameStats: AllGameStats
+    aggregatedStats: AggregatedStats  // NEW: Pre-calculated totals
 }
 

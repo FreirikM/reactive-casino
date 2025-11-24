@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Blackjack from './pages/Blackjack'
 import Rulett from './pages/roulette'
@@ -8,8 +9,14 @@ import Tips from "@/pages/Tips.tsx";
 import Home from './pages/Home.tsx'
 import AccountSettings from "./pages/AccountSettings.tsx";
 import TalCoin from "@/pages/TalCoin.tsx";
+import { GameConfigService } from '@/services/gameConfig.service'
 
 function App() {
+    // Load static game configuration (upgrades, levels) on app launch
+    useEffect(() => {
+        GameConfigService.initialize().catch(console.error)
+    }, [])
+
     return (
         <BrowserRouter>
             <Routes>

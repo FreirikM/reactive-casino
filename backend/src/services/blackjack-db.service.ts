@@ -6,6 +6,7 @@
 
 import { supabase } from '../lib/supabase.js';
 import type { Card, GameStatus, BlackjackLog, BlackjackGameState } from '../types/blackjack.types.js';
+import { StatsService } from './stats.service.js';
 
 /**
  * Salvesta pooleliolev mäng andmebaasi
@@ -132,6 +133,10 @@ export async function logGame(
     } else {
         console.log(`🃏 Blackjack: User ${userId}, ${status}, bet ${betAmount}, change ${balanceChange}`);
     }
+
+    // Update statistics (incremental update - no log scanning!)
+    const isWin = winnings > 0;
+    await StatsService.updateGameStats(userId, 'blackjack', isWin, winnings);
 }
 
 /**

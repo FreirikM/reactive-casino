@@ -6,8 +6,9 @@
  */
 
 import { supabase } from '../lib/supabase.js'
-import { UserData, UserProfile, TalCoinData, UpgradeStats, GameStats, AllGameStats } from '../types/user.types.js'
+import { UserData, UserProfile, TalCoinData, UpgradeStats, GameStats, AllGameStats, AggregatedStats } from '../types/user.types.js'
 import { UpgradeService } from './upgrade.service.js'
+import { StatsService } from './stats.service.js'
 
 export class UserService {
     /**
@@ -22,9 +23,7 @@ export class UserService {
                 userDataRow,
                 talcoinProgressRow,
                 upgradeStats,
-                blackjackStats,
-                slotsStats,
-                rouletteStats,
+                userStats,
                 currentLevel
             ] = await Promise.all([
                 // 1. Kasutaja profiil
@@ -51,16 +50,10 @@ export class UserService {
                 // 4. Upgrade stats
                 UpgradeService.getUserUpgradeStats(userId),
                 
-                // 5. Blackjack statistika
-                this.getBlackjackStats(userId),
+                // 5. User statistics (pre-calculated, fast!)
+                StatsService.getUserStats(userId),
                 
-                // 6. Slots statistika
-                this.getSlotsStats(userId),
-
-                // 7. Roulette statistika
-                this.getRouletteStats(userId),
-                
-                // 8. Current level info (for clicksToNextLevel calculation)
+                // 6. Current level info (for clicksToNextLevel calculation)
                 supabase
                     .from('user_talcoin_data')
                     .select('talcoin_level')
@@ -92,11 +85,34 @@ export class UserService {
                     : 10
             }
 
-            // Ehita mängude statistika objekt
+            // Ehita mängude statistika objekt (per-game counts only)
             const gameStats: AllGameStats = {
-                blackjack: blackjackStats,
-                slots: slotsStats,
-                roulette: rouletteStats
+                blackjack: {
+                    totalGames: userStats.games_blackjack || 0,
+                    totalWins: 0,  // Not tracked per-game anymore
+                    biggestWin: 0,  // Not tracked per-game anymore
+                    totalCoinsWon: 0  // Not tracked per-game anymore
+                },
+                slots: {
+                    totalGames: userStats.games_slots || 0,
+                    totalWins: 0,
+                    biggestWin: 0,
+                    totalCoinsWon: 0
+                },
+                roulette: {
+                    totalGames: userStats.games_roulette || 0,
+                    totalWins: 0,
+                    biggestWin: 0,
+                    totalCoinsWon: 0
+                }
+            }
+
+            // Agregeeritud statistika (totals across all games)
+            const aggregatedStats: AggregatedStats = {
+                totalWins: userStats.total_wins || 0,
+                totalCoinsWon: Number(userStats.total_coins_won) || 0,
+                biggestWin: Number(userStats.biggest_win) || 0,
+                mostPlayedGame: userStats.most_played_game || '-'
             }
 
             // UNIFIED USER DATA - Kõik ühes objektis!
@@ -104,7 +120,8 @@ export class UserService {
                 profile: userProfile.data as UserProfile,
                 talcoin: talcoinData,
                 upgrades: upgradeStats,
-                gameStats: gameStats
+                gameStats: gameStats,
+                aggregatedStats: aggregatedStats
             }
 
             return userData
@@ -115,142 +132,5 @@ export class UserService {
         }
     }
 
-    /**
-     * Hangi Blackjack statistika
-     */
-    private static async getBlackjackStats(userId: string): Promise<GameStats> {
-        try {
-            // Hangi kõik blackjack mängud
-            const { data: games, error } = await supabase
-                .from('blackjack_log')
-                .select('winnings, game_status')
-                .eq('user_id', userId)
-
-            if (error) throw error
-
-            if (!games || games.length === 0) {
-                return {
-                    totalGames: 0,
-                    totalWins: 0,
-                    biggestWin: 0,
-                    totalCoinsWon: 0
-                }
-            }
-
-            // Arvuta statistika
-            const totalGames = games.length
-            const totalWins = games.filter(g => g.winnings > 0).length
-            const biggestWin = Math.max(...games.map(g => g.winnings), 0)
-            const totalCoinsWon = games.reduce((sum, g) => sum + g.winnings, 0)
-
-            return {
-                totalGames,
-                totalWins,
-                biggestWin,
-                totalCoinsWon
-            }
-        } catch (error: any) {
-            console.error('Get blackjack stats error:', error)
-            // Tagasta vaikeväärtused vea korral
-            return {
-                totalGames: 0,
-                totalWins: 0,
-                biggestWin: 0,
-                totalCoinsWon: 0
-            }
-        }
-    }
-
-    /**
-     * Hangi Slots statistika
-     */
-    private static async getSlotsStats(userId: string): Promise<GameStats> {
-        try {
-            // Hangi kõik slots mängud
-            const { data: games, error } = await supabase
-                .from('slots_log')
-                .select('winnings')
-                .eq('user_id', userId)
-
-            if (error) throw error
-
-            if (!games || games.length === 0) {
-                return {
-                    totalGames: 0,
-                    totalWins: 0,
-                    biggestWin: 0,
-                    totalCoinsWon: 0
-                }
-            }
-
-            // Arvuta statistika
-            const totalGames = games.length
-            const totalWins = games.filter(g => g.winnings > 0).length
-            const biggestWin = Math.max(...games.map(g => g.winnings), 0)
-            const totalCoinsWon = games.reduce((sum, g) => sum + g.winnings, 0)
-
-            return {
-                totalGames,
-                totalWins,
-                biggestWin,
-                totalCoinsWon
-            }
-        } catch (error: any) {
-            console.error('Get slots stats error:', error)
-            // Tagasta vaikeväärtused vea korral
-            return {
-                totalGames: 0,
-                totalWins: 0,
-                biggestWin: 0,
-                totalCoinsWon: 0
-            }
-        }
-    }
-
-    /**
-     * Hangi Roulette statistika
-     */
-    private static async getRouletteStats(userId: string): Promise<GameStats> {
-        try {
-            // Hangi kõik roulette mängud
-            const { data: games, error } = await supabase
-                .from('roulette_log')
-                .select('winnings, game_status')
-                .eq('user_id', userId)
-
-            if (error) throw error
-
-            if (!games || games.length === 0) {
-                return {
-                    totalGames: 0,
-                    totalWins: 0,
-                    biggestWin: 0,
-                    totalCoinsWon: 0
-                }
-            }
-
-            // Arvuta statistika
-            const totalGames = games.length
-            const totalWins = games.filter(g => g.game_status === 'win').length
-            const biggestWin = Math.max(...games.map(g => g.winnings), 0)
-            const totalCoinsWon = games.reduce((sum, g) => sum + (g.winnings || 0), 0)
-
-            return {
-                totalGames,
-                totalWins,
-                biggestWin,
-                totalCoinsWon
-            }
-        } catch (error: any) {
-            console.error('Get roulette stats error:', error)
-            // Tagasta vaikeväärtused vea korral
-            return {
-                totalGames: 0,
-                totalWins: 0,
-                biggestWin: 0,
-                totalCoinsWon: 0
-            }
-        }
-    }
 }
 

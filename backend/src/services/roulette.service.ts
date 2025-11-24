@@ -15,6 +15,7 @@
 
 import { supabase } from '../lib/supabase.js'
 import type { RouletteLog, RouletteGameResponse, RouletteStats } from '../types/roulette.types.js'
+import { StatsService } from './stats.service.js'
 
 // Euroopa ruleti numbrite paigutus koos värvidega
 const ROULETTE_WHEEL = [
@@ -178,7 +179,10 @@ export class RouletteService {
             console.log(`🎡 Roulette Game Logged: User ${userId}, ${isWin ? 'WIN' : 'LOSS'}, bet ${betAmount}, result: ${result.number} (${result.color})`)
         }
 
-        // 10. TAGASTA MÄNGU TULEMUS
+        // 10. UPDATE USER STATISTICS (Incremental update - no log scanning!)
+        await StatsService.updateGameStats(userId, 'roulette', isWin, winnings)
+
+        // 11. TAGASTA MÄNGU TULEMUS
         let message = ''
         if (isWin) {
             if (betType === 'number') {

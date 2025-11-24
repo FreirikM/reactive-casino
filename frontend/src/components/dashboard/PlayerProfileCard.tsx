@@ -5,7 +5,7 @@ import { UserDataService } from "@/services/userData.service"
 export default function PlayerProfileCard() {
     const [user, setUser] = useState<any>(null)
     const [talcoinAmount, setTalcoinAmount] = useState<number>(0)
-    const [gameStats, setGameStats] = useState<any>(null)
+    const [aggregatedStats, setAggregatedStats] = useState<any>(null)
     const navigate = useNavigate()
 
     // UNIFIED DATA: Laadi kasutaja andmed cache'ist ja seadista automaatne uuendamine
@@ -15,7 +15,7 @@ export default function PlayerProfileCard() {
         if (userData) {
             setUser(userData.profile)
             setTalcoinAmount(userData.talcoin.amount)
-            setGameStats(userData.gameStats)
+            setAggregatedStats(userData.aggregatedStats)
         }
 
         // 2. Küsi värsked andmed serverist (et statistika oleks kindlasti õige)
@@ -31,7 +31,7 @@ export default function PlayerProfileCard() {
             const data = customEvent.detail
             setUser(data.profile)
             setTalcoinAmount(data.talcoin.amount)
-            setGameStats(data.gameStats)
+            setAggregatedStats(data.aggregatedStats)
         }
         window.addEventListener('user-data-update', handleDataUpdate)
 
@@ -52,38 +52,21 @@ export default function PlayerProfileCard() {
         }
     }, [])
 
-    // Arvuta statistika
-    const getCalculatedStats = () => {
-        if (!gameStats) return { totalWins: 0, totalWon: 0, biggestWin: 0, mostPlayedGame: '-' }
-
-        const blackjack = gameStats.blackjack || { totalWins: 0, totalCoinsWon: 0, biggestWin: 0, totalGames: 0 }
-        const slots = gameStats.slots || { totalWins: 0, totalCoinsWon: 0, biggestWin: 0, totalGames: 0 }
-        const roulette = gameStats.roulette || { totalWins: 0, totalCoinsWon: 0, biggestWin: 0, totalGames: 0 }
-
-        const totalWins = (blackjack.totalWins || 0) + (slots.totalWins || 0) + (roulette.totalWins || 0)
-        const totalWon = (blackjack.totalCoinsWon || 0) + (slots.totalCoinsWon || 0) + (roulette.totalCoinsWon || 0)
-        const biggestWin = Math.max(blackjack.biggestWin || 0, slots.biggestWin || 0, roulette.biggestWin || 0)
-
-        // Leia enim mängitud mäng
-        const games = [
-            { name: 'Blackjack', count: blackjack.totalGames || 0 },
-            { name: 'Slots', count: slots.totalGames || 0 },
-            { name: 'Rulett', count: roulette.totalGames || 0 }
-        ]
-        const mostPlayedGame = games.reduce((prev, current) => (prev.count > current.count) ? prev : current).name
-
-        return { totalWins, totalWon, biggestWin, mostPlayedGame }
+    // Use pre-calculated aggregated stats directly from backend
+    const displayStats = aggregatedStats || {
+        totalWins: 0,
+        totalCoinsWon: 0,
+        biggestWin: 0,
+        mostPlayedGame: '-'
     }
-
-    const calculatedStats = getCalculatedStats()
 
     // Stats koos leaderboard nupuga
     const stats = [
         { label: "Konto raha", value: `${talcoinAmount.toLocaleString()} 🪙`, color: "text-green-400" },
-        { label: "Võitude arv", value: calculatedStats.totalWins, color: "text-yellow-300" },
-        { label: "Võidetud kokku", value: `${calculatedStats.totalWon.toLocaleString()} 🪙`, color: "text-green-400" },
-        { label: "Suurim võit", value: `${calculatedStats.biggestWin.toLocaleString()} 🪙`, color: "text-yellow-400" },
-        { label: "Enimmängitud mäng", value: calculatedStats.mostPlayedGame, color: "text-yellow-300" },
+        { label: "Võitude arv", value: displayStats.totalWins, color: "text-yellow-300" },
+        { label: "Võidetud kokku", value: `${displayStats.totalCoinsWon.toLocaleString()} 🪙`, color: "text-green-400" },
+        { label: "Suurim võit", value: `${displayStats.biggestWin.toLocaleString()} 🪙`, color: "text-yellow-400" },
+        { label: "Enimmängitud mäng", value: displayStats.mostPlayedGame, color: "text-yellow-300" },
         { label: "Leaderboard", value: "Vaata", color: "text-blue-400", onClick: () => navigate('/leaderboard') }
     ]
 

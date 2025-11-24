@@ -8,16 +8,24 @@ export default function PlayerProfileCard() {
     const [gameStats, setGameStats] = useState<any>(null)
     const navigate = useNavigate()
 
-    // UNIFIED DATA: Laadi kasutaja andmed cache'ist
+    // UNIFIED DATA: Laadi kasutaja andmed cache'ist ja seadista automaatne uuendamine
     useEffect(() => {
+        // 1. Laadi esialgsed andmed cache'ist kohe
         const userData = UserDataService.getCurrentData()
         if (userData) {
             setUser(userData.profile)
             setTalcoinAmount(userData.talcoin.amount)
             setGameStats(userData.gameStats)
         }
+
+        // 2. Küsi värsked andmed serverist (et statistika oleks kindlasti õige)
+        // Kontrolli enne, et token oleks olemas
+        const token = localStorage.getItem('access_token')
+        if (token) {
+            UserDataService.refresh().catch(console.error)
+        }
         
-        // Listen for user-data-update events
+        // 3. Kuula uuendusi (nt kui mängija mängib teises tabis või polling uuendab)
         const handleDataUpdate = (e: Event) => {
             const customEvent = e as CustomEvent
             const data = customEvent.detail
@@ -26,9 +34,21 @@ export default function PlayerProfileCard() {
             setGameStats(data.gameStats)
         }
         window.addEventListener('user-data-update', handleDataUpdate)
+
+        // 4. Uuenda kohe kui aken muutub aktiivseks
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                const token = localStorage.getItem('access_token')
+                if (token) {
+                    UserDataService.refresh().catch(console.error)
+                }
+            }
+        }
+        document.addEventListener('visibilitychange', handleVisibilityChange)
         
         return () => {
             window.removeEventListener('user-data-update', handleDataUpdate)
+            document.removeEventListener('visibilitychange', handleVisibilityChange)
         }
     }, [])
 

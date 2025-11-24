@@ -46,6 +46,7 @@ export interface GameStats {
 export interface AllGameStats {
     blackjack: GameStats
     slots: GameStats
+    roulette: GameStats
 }
 
 // UNIFIED USER DATA - See on see üks objekt, mida kasutame kõikjal!

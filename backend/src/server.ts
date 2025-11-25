@@ -10,6 +10,7 @@ import cors from 'cors'
 import dotenv from 'dotenv'
 import helmet from 'helmet'
 import routes from './routes/index.js'
+import { supabase } from './lib/supabase.js'
 
 // Lae keskkonnamuutujad .env failist
 dotenv.config()
@@ -76,8 +77,22 @@ app.use((err: Error, req: express.Request, res: express.Response, next: express.
     })
 })
 
+/**
+ * Kontrolli andmebaasi ühendust käivitamisel
+ */
+async function checkDatabaseConnection(): Promise<boolean> {
+    try {
+        const { error } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1 })
+        if (error) throw error
+        return true
+    } catch (error) {
+        console.error('❌ Andmebaasi ühenduse viga:', error)
+        return false
+    }
+}
+
 // Käivita server ja kuula sissetulevaid päringuid
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
     console.log('\n' + '='.repeat(60))
     console.log('🎰 REACTIVE CASINO - BACKEND SERVER')
     console.log('='.repeat(60))
@@ -85,15 +100,27 @@ app.listen(PORT, () => {
     console.log(`📝 Keskkond: ${process.env.NODE_ENV || 'development'}`)
     console.log(`🕒 Käivitatud: ${new Date().toLocaleString('et-EE')}`)
     
+    // Kontrolli andmebaasi ühendust
+    console.log('\n💾 Andmebaasi ühendus:')
+    const dbConnected = await checkDatabaseConnection()
+    if (dbConnected) {
+        console.log('   ✓ Supabase ühendus toimib')
+    } else {
+        console.log('   ✗ Supabase ühendus ebaõnnestus')
+        console.log('   ⚠️  Server töötab, kuid andmebaasiga pole ühendust!')
+    }
+    
     // Kuva laaditud marsruudi failid
     console.log('\n📁 Laaditud marsruudi failid:')
     console.log('   ✓ auth.ts        → /api/auth')
-    console.log('   ✓ database.ts    → /api/database')
+    console.log('   ✓ database.ts    → /api/database/test (testimiseks)')
     console.log('   ✓ user.ts        → /api/user')
     console.log('   ✓ talcoin.ts     → /api/talcoin')
-    console.log('   ✓ upgrades.ts    → /api/upgrades')
+    console.log('   ✓ upgrades.ts    → /api/talcoin/upgrades')
     console.log('   ✓ slots.ts       → /api/slots')
     console.log('   ✓ blackjack.ts   → /api/blackjack')
+    console.log('   ✓ roulette.ts    → /api/roulette')
+    console.log('   ✓ stats.ts       → /api/stats')
     
     console.log('\n🔒 Turvafunktsioonid:')
     console.log('   - Rate limiting (5 req/15min)')
@@ -103,7 +130,5 @@ app.listen(PORT, () => {
     console.log('   - Input validation')
     console.log('   - SQL injection kaitse')
     
-    console.log('\n💾 Ühendused:')
-    console.log(`   - Supabase: ${process.env.SUPABASE_URL ? '✓ Konfigureeritud' : '✗ Puudub'}`)
     console.log('='.repeat(60) + '\n')
 })

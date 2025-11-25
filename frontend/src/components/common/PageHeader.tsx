@@ -5,7 +5,6 @@ import { MdOutlineAccountCircle } from "react-icons/md"
 import LoginModal from './LoginModal'
 import RegisterModal from './RegisterModal'
 import BurgerMenu from './BurgerMenu'
-import LuckyWheelButton from './LuckyWheelButton'
 import AuthButtons from './AuthButtons'
 import { UserDataService } from '@/services/userData.service'
 
@@ -137,8 +136,6 @@ export default function PageHeader() {
                                 >
                                     <GrLogout />
                                 </div>
-                                {/* 🔹 Õnneratta nupp */}
-                                <LuckyWheelButton/>
                             </>
                         ) : (
                             <AuthButtons

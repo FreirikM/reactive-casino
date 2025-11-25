@@ -8,14 +8,25 @@
 
 import { LeaderboardEntry } from "@/services/leaderboard.service"
 import { FaCoins, FaMedal, FaGamepad } from "react-icons/fa"
+import Pagination from "./Pagination"
 
 interface LeaderboardTableProps {
     players: LeaderboardEntry[]
     loading: boolean
     sortBy: "talcoins" | "biggestWin" | "totalGamesPlayed"
+    currentPage: number
+    totalPages: number
+    onPageChange: (page: number) => void
 }
 
-export default function LeaderboardTable({ players, loading, sortBy }: LeaderboardTableProps) {
+export default function LeaderboardTable({ 
+    players, 
+    loading, 
+    sortBy,
+    currentPage,
+    totalPages,
+    onPageChange
+}: LeaderboardTableProps) {
     // Hangi valitud statistika väärtus ja sildid mobiilivaate jaoks
     const getSelectedStat = (player: LeaderboardEntry) => {
         switch (sortBy) {
@@ -71,23 +82,26 @@ export default function LeaderboardTable({ players, loading, sortBy }: Leaderboa
                                 </tr>
                             ) : (
                                 players.map((player, index) => {
-                                    // Top 3 eriline kujundus
+                                    // Arvuta õige koht arvestades lehekülge (nt leheküljel 2 on indeks 0 = koht 11)
+                                    const globalRank = (currentPage - 1) * 10 + index + 1
+                                    
+                                    // Top 3 eriline kujundus (ainult esimesel leheküljel)
                                     let rankClass = "text-white font-mono"
                                     let rowClass = "hover:bg-yellow-500/5 transition-colors"
                                     
-                                    if (index === 0) {
+                                    if (globalRank === 1) {
                                         rankClass = "text-yellow-400 text-xl font-bold"
                                         rowClass += " bg-yellow-500/10"
-                                    } else if (index === 1) {
+                                    } else if (globalRank === 2) {
                                         rankClass = "text-gray-300 text-lg font-bold"
-                                    } else if (index === 2) {
+                                    } else if (globalRank === 3) {
                                         rankClass = "text-amber-600 text-lg font-bold"
                                     }
 
                                     return (
                                         <tr key={player.id} className={rowClass}>
                                             <td className={`p-4 text-center ${rankClass}`}>
-                                                {index + 1}
+                                                {globalRank}
                                             </td>
                                             <td className="p-4 font-medium text-white">
                                                 {player.username}
@@ -124,17 +138,20 @@ export default function LeaderboardTable({ players, loading, sortBy }: Leaderboa
                     players.map((player, index) => {
                         const stat = getSelectedStat(player)
                         
-                        // Top 3 eriline kujundus
+                        // Arvuta õige koht arvestades lehekülge
+                        const globalRank = (currentPage - 1) * 10 + index + 1
+                        
+                        // Top 3 eriline kujundus (ainult esimesel leheküljel)
                         let rankClass = "text-white"
                         let cardClass = "bg-gray-900/80 backdrop-blur-md border border-yellow-500/30 rounded-xl p-4 shadow-lg transition-all"
                         
-                        if (index === 0) {
+                        if (globalRank === 1) {
                             rankClass = "text-yellow-400 text-xl font-bold"
                             cardClass += " border-yellow-400/50 bg-yellow-500/5"
-                        } else if (index === 1) {
+                        } else if (globalRank === 2) {
                             rankClass = "text-gray-300 text-lg font-bold"
                             cardClass += " border-gray-300/50"
-                        } else if (index === 2) {
+                        } else if (globalRank === 3) {
                             rankClass = "text-amber-600 text-lg font-bold"
                             cardClass += " border-amber-600/50"
                         }
@@ -145,7 +162,7 @@ export default function LeaderboardTable({ players, loading, sortBy }: Leaderboa
                                     {/* Koht ja kasutajanimi */}
                                     <div className="flex items-center gap-3 flex-1">
                                         <div className={`text-2xl font-bold ${rankClass} min-w-[40px] text-center`}>
-                                            {index + 1}
+                                            {globalRank}
                                         </div>
                                         <div className="flex-1">
                                             <div className="font-semibold text-white text-lg">
@@ -169,6 +186,13 @@ export default function LeaderboardTable({ players, loading, sortBy }: Leaderboa
                     })
                 )}
             </div>
+
+            {/* Lehekülgede vahetamine */}
+            <Pagination 
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={onPageChange}
+            />
         </>
     )
 }

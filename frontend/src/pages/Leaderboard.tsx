@@ -13,11 +13,14 @@ import LeaderboardTable from "@/components/leaderboard/LeaderboardTable"
 import ProtectedRoute from "@/utils/ProtectedRoute"
 import { LeaderboardService, LeaderboardEntry } from "@/services/leaderboard.service"
 
+const PLAYERS_PER_PAGE = 10
+
 export default function Leaderboard() {
     const [players, setPlayers] = useState<LeaderboardEntry[]>([])
     const [loading, setLoading] = useState(true)
     const [sortBy, setSortBy] = useState<"talcoins" | "biggestWin" | "totalGamesPlayed">("talcoins")
     const [search, setSearch] = useState("")
+    const [currentPage, setCurrentPage] = useState(1)
 
     // Hangi edetabeli andmed
     const fetchLeaderboard = async (forceRefresh = false) => {
@@ -49,6 +52,19 @@ export default function Leaderboard() {
         return b.totalGamesPlayed - a.totalGamesPlayed
     })
 
+    // Arvuta lehekülgede arv
+    const totalPages = Math.ceil(sortedPlayers.length / PLAYERS_PER_PAGE)
+
+    // Hangi praeguse lehekülje mängijad
+    const startIndex = (currentPage - 1) * PLAYERS_PER_PAGE
+    const endIndex = startIndex + PLAYERS_PER_PAGE
+    const paginatedPlayers = sortedPlayers.slice(startIndex, endIndex)
+
+    // Lähtesta lehekülg kui filter muutub
+    useEffect(() => {
+        setCurrentPage(1)
+    }, [sortBy, search])
+
     return (
         /* Protected Route - takistab autentimata kasutajatel lehele pääseda */
         <ProtectedRoute>
@@ -71,9 +87,12 @@ export default function Leaderboard() {
                     />
 
                     <LeaderboardTable 
-                        players={sortedPlayers} 
+                        players={paginatedPlayers} 
                         loading={loading}
                         sortBy={sortBy}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        onPageChange={setCurrentPage}
                     />
                 </div>
 

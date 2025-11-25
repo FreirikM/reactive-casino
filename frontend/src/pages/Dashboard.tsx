@@ -73,9 +73,6 @@ export default function Dashboard() {
 
                 {/* Bottom ticker */}
                 <BottomTicker />
-
-                {/* Lucky Wheel button */}
-                <LuckyWheelButton />
             </div>
         </ProtectedRoute>
     );

@@ -61,6 +61,12 @@ export default function BurgerMenu({
                     <div className="border-t border-yellow-500/30 my-2"></div>
 
                     <button
+                        onClick={() => navigate('/tips')}
+                        className="block w-full text-yellow-300 hover:text-white text-left"
+                    >
+                        Hea teada
+                    </button>
+                    <button
                         onClick={() => navigate('/account-settings')}
                         className="block w-full text-yellow-300 hover:text-white text-left"
                     >

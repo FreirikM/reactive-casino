@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 const newsArticles = [
     {
         id: 1,
-        title: "Uued mängud on nüüd saadaval!",
-        description: "Avasta meie uusimad ruleti mäng ja võida suuri auhindu.",
+        title: "Rulett on nüüd saadaval!",
+        description: "Avasta meie uusim mäng - rulett.",
         date: "21.11.2025",
         imageUrl: "/images/Roulette.png",
         link: "/roulette",
@@ -12,8 +12,8 @@ const newsArticles = [
     },
     {
         id: 2,
-        title: "Viimased turniiri tulemused",
-        description: "Tutvu eelmise nädala võitjatega ja plaani oma järgmine mängustrateegia.",
+        title: "Nüüd ka edetabel saadaval!",
+        description: "Tutvu kõige kõvemate Reactive Kasiino huntidega.",
         date: "20.11.2025",
         imageUrl: "/images/Winner.png",
         link: "/leaderboard",
@@ -21,7 +21,7 @@ const newsArticles = [
     },
     {
         id: 3,
-        title: "Mängu näpunäited ja strateegiad",
+        title: 'Mõningad "Good to know" teadmised.',
         description: "Loe meie ekspertide nõuandeid, et suurendada oma võiduvõimalusi.",
         date: "19.11.2025",
         imageUrl: "/images/TipsnTricks.png",

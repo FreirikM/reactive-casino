@@ -3,10 +3,11 @@ import { supabase } from '../lib/supabase.js'
 
 const router = express.Router()
 
-// Admin database connection
+/**
+ * Andmebaasi ühenduse test
+ */
 router.get('/test', async (req, res) => {
     try {
-        // Try to query auth.users table (always exists in Supabase)
         const { error } = await supabase.auth.admin.listUsers({ page: 1, perPage: 1 })
 
         if (error) {

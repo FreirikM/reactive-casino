@@ -1,8 +1,8 @@
 /**
- * Config Routes
+ * Konfiguratsiooni Marsruudid
  * 
- * Serves static game configuration data.
- * Public endpoint - no auth required to see game rules.
+ * Teenindab staatilisi mängukonfiguratsioonide andmeid
+ * Avalik otspunkt - autentimine pole vajalik
  */
 
 import express from 'express'
@@ -12,11 +12,11 @@ const router = express.Router()
 
 /**
  * GET /api/config/static
- * Returns all static game data (upgrades, levels)
+ * Tagastab kõik staatilised mänguandmed (täiendused, tasemed)
  */
 router.get('/static', async (req, res) => {
     try {
-        // Fetch upgrades definition
+        // Hangi täienduste definitsioonid
         const { data: upgrades, error: upgradesError } = await supabase
             .from('talcoin_upgrades')
             .select('*')
@@ -24,7 +24,7 @@ router.get('/static', async (req, res) => {
 
         if (upgradesError) throw upgradesError
 
-        // Fetch levels definition
+        // Hangi tasemete definitsioonid
         const { data: levels, error: levelsError } = await supabase
             .from('talcoin_levels')
             .select('*')
@@ -32,8 +32,7 @@ router.get('/static', async (req, res) => {
 
         if (levelsError) throw levelsError
 
-        // Cache-Control: Public, cache for 1 hour (3600 seconds)
-        // This tells the browser/CDN to cache this response
+        // Cache-Control: avalik, vahemälus 1 tund
         res.set('Cache-Control', 'public, max-age=3600')
 
         res.json({
@@ -51,4 +50,3 @@ router.get('/static', async (req, res) => {
 })
 
 export default router
-

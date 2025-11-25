@@ -8,10 +8,11 @@ import slotsRoutes from './slots.js'
 import BlackjackRoutes from './blackjack.js'
 import rouletteRoutes from './roulette.js'
 import configRoutes from './config.js'
+import statsRoutes from './stats.js'
 
 const router = express.Router()
 
-// Health check
+// Tervise kontroll
 router.get('/health', (req, res) => {
     res.json({
         status: 'ok',
@@ -19,31 +20,34 @@ router.get('/health', (req, res) => {
     })
 })
 
-// Database routes
+// Andmebaasi marsruudid
 router.use('/database', databaseRoutes)
 
-// Config routes (STATIC DATA)
+// Konfiguratsioon (staatilised andmed)
 router.use('/config', configRoutes)
 
-// Authentication routes
+// Autentimise marsruudid
 router.use('/auth', authRoutes)
 
-// User routes
+// Kasutaja marsruudid
 router.use('/user', userRoutes)
 
-// TalCoin routes
+// TalCoin marsruudid
 router.use('/talcoin', talcoinRoutes)
 
-// Upgrades routes (nested under talcoin)
+// Täienduste marsruudid (talcoin all)
 router.use('/talcoin/upgrades', upgradesRoutes)
 
-// Slots game routes
+// Slots mängu marsruudid
 router.use('/slots', slotsRoutes)
 
-// Blackjack game routes
+// Blackjack mängu marsruudid
 router.use('/blackjack', BlackjackRoutes)
 
-// Roulette game routes
+// Rulett mängu marsruudid
 router.use('/roulette', rouletteRoutes)
+
+// Statistika marsruudid
+router.use('/stats', statsRoutes)
 
 export default router

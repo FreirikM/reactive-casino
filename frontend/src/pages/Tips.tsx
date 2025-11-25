@@ -1,112 +1,105 @@
-import { Link } from "react-router-dom";
-import PageHeader from "@/components/common/PageHeader.tsx";
-import BottomTicker from "@/components/common/BottomTicker.tsx";
+import ProtectedRoute from "@/utils/ProtectedRoute";
+import PageHeader from "@/components/common/PageHeader";
+import BottomTicker from "@/components/common/BottomTicker";
+import GameStrategyCard from "@/components/tips/GameStrategyCard";
+import InteractiveBlackjackChart from "@/components/tips/InteractiveBlackjackChart";
+import MythBuster from "@/components/tips/MythBuster";
+import { FaExclamationTriangle } from "react-icons/fa";
+import { FaDice } from "react-icons/fa";
+import { MdCasino } from "react-icons/md";
+import { TbCardsFilled } from "react-icons/tb";
 
 export default function Tips() {
     return (
-        <div
-            className="min-h-screen bg-cover bg-center bg-no-repeat relative text-white"
-            style={{ backgroundImage: "url(/images/Tips.png)" }}
-        >
-            <div className="absolute top-0 left-0 w-full z-50">
-                <PageHeader />
-            </div>
+        <ProtectedRoute>
+            <div
+                className="min-h-screen bg-cover bg-center bg-no-repeat relative text-white flex flex-col"
+                style={{ backgroundImage: "url(/images/Tips.png)" }}
+            >
+                <div className="absolute inset-0 bg-black/80 z-0"></div>
+                
+                <div className="relative z-10">
+                    <PageHeader />
+                </div>
 
-            {/* Headeri all tühi ruum */}
-            <div className="h-16 sm:h-20 md:h-24 lg:h-28 w-full" />
+                <div className="container mx-auto px-4 sm:px-6 py-10 max-w-[1400px] pt-28 flex-1 relative z-10">
+                    
+                    {/* Hero Section */}
+                    <div className="text-center mb-16 animate-fade-in-down">
+                        <h1 className="text-4xl md:text-5xl font-extrabold text-[#FFEB00] mb-4 drop-shadow-lg tracking-wide">
+                            Kasiino Akadeemia
+                        </h1>
+                        <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+                            Õpi strateegiaid, halda oma bankrolli ja mängi targemalt. 
+                            <span className="block mt-2 text-sm text-yellow-500/80 uppercase tracking-widest font-semibold">
+                                *Maja eelis on alati olemas, aga sina saad kontrollida riske.
+                            </span>
+                        </p>
+                    </div>
 
-            {/* Sisu */}
-            <div className="relative z-10 p-6 sm:p-12 pb-32">
-                <h1 className="text-3xl sm:text-4xl font-bold text-[#FFEB00] mb-8 text-center">
-                    Mängu Soovitused ja Strateegiad
-                </h1>
+                    {/* Myth Busters Section - Prominent placement */}
+                    <div className="mb-16">
+                        <MythBuster />
+                    </div>
 
-                {/* Blackjack */}
-                <section className="mb-8 bg-black/60 backdrop-blur-md border border-[#FFEB00]/30 rounded-xl p-6 shadow-lg">
-                    <h2 className="text-2xl font-semibold mb-3 text-[#FFEB00]">Blackjack</h2>
-                    <p className="mb-2">
-                        <strong>Hi-Lo meetod (Card Counting):</strong>
-                        Loed kaarte, et hinnata, millal sul on eelis maja ees. Kuigi see ei garanteeri võitu, aitab see teha informeeritud panuseid.
-                    </p>
-                    <p className="mb-2">Iga kaart saab väärtuse:</p>
-                    <ul className="list-disc list-inside mb-2">
-                        <li>2–6: +1</li>
-                        <li>7–9: 0</li>
-                        <li>10–A: -1</li>
-                    </ul>
-                    <p className="mb-2">
-                        Positiivne kogusumma = rohkem kõrgeid kaarte alles → suurenda panuseid.
-                        Negatiivne kogusumma = rohkem madalaid kaarte alles → maja eelis suurem → vähenda panuseid.
-                    </p>
-                    <p className="mb-2">Kuidas kasutada:</p>
-                    <ul className="list-disc list-inside mb-2">
-                        <li>Alusta iga mängu alguses 0 kogusummaga.</li>
-                        <li>Igale jagatud kaardile lisa või lahuta vastavalt tabelile.</li>
-                        <li>Kui kasutad mitut kaardipakki, arvuta true count (kogusumma jagatud järelejäänud pakkide arvuga).</li>
-                    </ul>
-                    <p className="mb-2">
-                        Näpunäited: harjuta kodus aeglaselt, jälgi panuseid.
-                    </p>
-                </section>
+                    {/* Main Content Grid: Chart on left, Cards on right */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16 items-start">
+                        
+                        {/* Left Column: Interactive Chart (Takes 5 cols) */}
+                        <div className="lg:col-span-5 h-full">
+                            <InteractiveBlackjackChart />
+                        </div>
 
-                {/* Roulette */}
-                <section className="mb-8 bg-black/60 backdrop-blur-md border border-[#FFEB00]/30 rounded-xl p-6 shadow-lg">
-                    <h2 className="text-2xl font-semibold mb-3 text-[#FFEB00]">Roulette</h2>
-                    <p className="mb-2">Ruletis strateegiad aitavad hallata panuseid, kuid ei taga võitu:</p>
-                    <ul className="list-disc list-inside mb-2">
-                        <li><strong>Martingale:</strong> kahekordista panus pärast kaotust, et võidu korral tagasi teenida.</li>
-                        <li><strong>Fibonacci:</strong> kasuta Fibonacci jada kaotuste korral; võidu korral liigu tagasi kaks sammu.</li>
-                        <li>Eelista must/roosa või paaritu/paaris panuseid, mitte üksikuid numbreid.</li>
-                        <li>D’Alembert: panus suureneb 1 ühiku võrra kaotuse korral ja väheneb 1 ühiku võrra võidu korral.</li>
-                        <li>Labouchere: sead endale sihtkasumi ja panustad jada järgi, eemaldades panustatud ühikud pärast võitu.</li>
-                        <li>Määra eelarve ja järgi seda rangelt.</li>
-                    </ul>
-                    <p className="mb-2">
-                        Pane tähele: ruletil on alati maja eelis. Strateegiad aitavad hallata riski, mitte garanteerida võitu.
-                    </p>
-                </section>
+                        {/* Right Column: Strategy Cards (Takes 7 cols) */}
+                        <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Blackjack */}
+                            <GameStrategyCard title="Blackjack" icon={<TbCardsFilled />} color="text-blue-400">
+                                <p className="font-semibold text-blue-200 text-sm mb-2">Eesmärk: Saa 21 lähedale ilma lõhki minemata.</p>
+                                <ul className="list-disc list-inside space-y-1 text-sm text-gray-300">
+                                    <li><strong className="text-white">Basic Strategy:</strong> Kasuta vasakul olevat tabelit.</li>
+                                    <li><strong className="text-white">Card Counting:</strong> +1 madalad, -1 kõrged kaardid.</li>
+                                    <li>Ära kunagi võta kindlustust (Insurance).</li>
+                                </ul>
+                            </GameStrategyCard>
 
-                {/* Slots */}
-                <section className="mb-8 bg-black/60 backdrop-blur-md border border-[#FFEB00]/30 rounded-xl p-6 shadow-lg">
-                    <h2 className="text-2xl font-semibold mb-3 text-[#FFEB00]">Slots</h2>
-                    <p className="mb-2">
-                        Slots on juhuslik, kuid saad hallata oma eelarvet ja suurendada mängukogemust:
-                    </p>
-                    <ul className="list-disc list-inside mb-2">
-                        <li>Sea selge limiit ja järgi seda.</li>
-                        <li>Vali slotid kõrge RTP protsendiga.</li>
-                        <li>Kasutage boonuseid ja tasuta spinne maksimaalselt ära.</li>
-                        <li>Proovi tasuta slotte enne pärisraha panustamist.</li>
-                        <li>Pööra tähelepanu jackpoti tüüpi – progressiivne jackpot = suurem risk.</li>
-                    </ul>
-                </section>
+                            {/* Roulette */}
+                            <GameStrategyCard title="Rulett" icon={<FaDice />} color="text-red-400">
+                                <p className="font-semibold text-red-200 text-sm mb-2">Puhas õnnemäng.</p>
+                                <ul className="list-disc list-inside space-y-1 text-sm text-gray-300">
+                                    <li><strong className="text-white">Martingale:</strong> Duubelda peale kaotust (Ohtlik!).</li>
+                                    <li><strong className="text-white">Välispanused:</strong> Punane/Must, Paaris/Paaritu (suurim võiduvõimalus).</li>
+                                </ul>
+                            </GameStrategyCard>
 
-                <section className="mb-8 bg-black/60 backdrop-blur-md border border-[#FFEB00]/30 rounded-xl p-6 shadow-lg">
-                    <h2 className="text-2xl font-semibold mb-3 text-[#FFEB00]">Mänguterminid</h2>
-                    <ul className="list-disc list-inside mb-2">
-                        <li><strong>Blackjack:</strong> Hit, Stand, Double Down, Split</li>
-                        <li><strong>Roulette:</strong> Inside bet, Outside bet, Straight up, Red/Black</li>
-                        <li><strong>Slots:</strong> RTP, Jackpot, Multiplier</li>
-                    </ul>
-                    <p className="text-sm text-gray-200">
-                        Väga kasulik algajatele, et mõista mänguterminoloogiat ja teha teadlikumaid otsuseid.
-                    </p>
-                </section>
+                            {/* Slots */}
+                            <GameStrategyCard title="Slotid" icon={<MdCasino />} color="text-yellow-400">
+                                <p className="font-semibold text-yellow-200 text-sm mb-2">Lihtsaim, kuid kiireim viis raha kaotada.</p>
+                                <ul className="list-disc list-inside space-y-1 text-sm text-gray-300">
+                                    <li><strong className="text-white">RTP:</strong> Otsi mänge RTP-ga üle 96%.</li>
+                                    <li><strong className="text-white">Volatiilsus:</strong> Kõrge = harvad suured võidud.</li>
+                                </ul>
+                            </GameStrategyCard>
 
-                {/* Tagasi Dashboardile nupp */}
-                <div className="text-center mt-8">
-                    <Link
-                        to="/dashboard"
-                        className="inline-block bg-[#FFEB00] text-black font-semibold py-2 px-6 rounded hover:bg-yellow-400 transition-colors relative z-20"
-                    >
-                        Tagasi Dashboardile
-                    </Link>
+                            {/* Responsible Gaming Card (Moved here for symmetry) */}
+                            <div className="bg-gray-900/60 backdrop-blur-md border border-orange-500/30 rounded-xl p-6 shadow-lg h-full transition-transform hover:scale-[1.01] duration-300">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <FaExclamationTriangle className="text-3xl text-orange-500" />
+                                    <h2 className="text-2xl font-bold text-orange-500">Ohutus</h2>
+                                </div>
+                                <ul className="list-disc list-inside space-y-1 text-sm text-gray-300">
+                                    <li>Mängi rahaga, mida oled valmis kaotama.</li>
+                                    <li>Ära ürita kaotusi tagasi võita.</li>
+                                    <li>Tee regulaarseid pause.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="relative z-20">
+                    <BottomTicker />
                 </div>
             </div>
-
-            <div className="fixed bottom-0 w-full z-0 pointer-events-none">
-                <BottomTicker />
-            </div>
-        </div>
+        </ProtectedRoute>
     );
 }

@@ -2,7 +2,6 @@ import PageHeader from "@/components/common/PageHeader.tsx";
 import BottomTicker from "@/components/common/BottomTicker.tsx";
 import QucikActionButtons from "@/components/dashboard/QucikActionButtons.tsx";
 import PlayerProfileCard from "@/components/dashboard/PlayerProfileCard.tsx";
-import LuckyWheelButton from "@/components/common/LuckyWheelButton.tsx";
 import NewsSection from "@/components/dashboard/NewsSection.tsx";
 import ProtectedRoute from "@/utils/ProtectedRoute.tsx";
 
@@ -73,9 +72,6 @@ export default function Dashboard() {
 
                 {/* Bottom ticker */}
                 <BottomTicker />
-
-                {/* Lucky Wheel button */}
-                <LuckyWheelButton />
             </div>
         </ProtectedRoute>
     );

@@ -2,11 +2,9 @@
  * Roulette API Service
  * 
  * Haldab kõiki API päringuid roulette mängu jaoks.
- * Cache haldamine toimub UserDataService kaudu
  */
 
 import type { RouletteGameResponse, RouletteStats, RoulettePlayRequest } from '@/types/roulette.types'
-import { UserDataService } from './userData.service'
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/roulette`
 
@@ -37,11 +35,6 @@ export class RouletteApiService {
 
         const data = await response.json()
 
-        // Uuenda saldot
-        if (data.newBalance !== undefined) {
-            UserDataService.updateTalCoin(data.newBalance)
-        }
-
         return data
     }
 
@@ -61,4 +54,3 @@ export class RouletteApiService {
         return response.json()
     }
 }
-

@@ -1,8 +1,5 @@
 /**
  * Color Selector Component
- * 
- * Pure UI component - valimise interface värvidele.
- * Mängu loogika on backendis.
  */
 
 interface ColorSelectorProps {
@@ -16,6 +13,19 @@ export default function ColorSelector({
                                           selectedColor,
                                           onColorSelect,
                                       }: ColorSelectorProps) {
+    
+    /**
+     * Tõlgi inglise värvinimed eesti keelde
+     */
+    const getEstonianColorName = (color: string): string => {
+        const translations: { [key: string]: string } = {
+            'red': 'PUNANE',
+            'black': 'MUST',
+            'green': 'NULL (0)'
+        };
+        return translations[color] || color.toUpperCase();
+    };
+    
     return (
         <div className="flex gap-2 sm:gap-3 mb-2 justify-center flex-wrap">
             {colors.map((c) => (
@@ -34,7 +44,7 @@ export default function ColorSelector({
                                 : "bg-green-700 hover:bg-green-600"
                     }`}
                 >
-                    {c.toUpperCase()}
+                    {getEstonianColorName(c)}
                 </button>
             ))}
         </div>

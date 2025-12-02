@@ -27,6 +27,7 @@ Veebilehe pool:
  - Blackjack mäng
  - Rulett mäng
  - Slots mäng
+ - Soovituste leht
  - Leaderboard leht
 
 ## Mis on antud projektis tulemas?

@@ -1,8 +1,8 @@
 /**
  * User Service
  * 
- * Unified kasutaja andmete haldamine
- * Kõik kasutaja andmed ühe päringuga!
+ * Kasutaja andmete haldamine.
+ * Optimeeritud: kasutab user_statistics tabelit otse, ei skaneeri log tabeleid.
  */
 
 import { supabase } from '../lib/supabase.js'
@@ -11,20 +11,24 @@ import { UpgradeService } from './upgrade.service.js'
 import { StatsService } from './stats.service.js'
 
 export class UserService {
+
     /**
-     * Hangi KÕIK kasutaja andmed ühe korraga
-     * OPTIMEERITUD: Paralleelsed päringud, üks vastus
+     * Hangi kasutaja andmed ühe korraga
+     * 
+     * OPTIMEERITUD: Ei skaneeri enam log tabeleid!
+     * Kõik mängu statistika tuleb user_statistics tabelist,
+     * mida uuendatakse inkrementaalselt pärast iga mängu.
+     * 
+     * Päringute arv: 5 (varem 9+)
      */
     static async getFullUserData(userId: string): Promise<UserData> {
         try {
-            // PARALLEELSED PÄRINGUD - Kõik korraga!
             const [
                 userProfile,
                 userDataRow,
                 talcoinProgressRow,
                 upgradeStats,
-                userStats,
-                currentLevel
+                userStats
             ] = await Promise.all([
                 // 1. Kasutaja profiil
                 supabase
@@ -40,7 +44,7 @@ export class UserService {
                     .eq('user_id', userId)
                     .maybeSingle(),
                 
-                // 3. TalCoin progress (level, clicks)
+                // 3. TalCoin progress + level info (ühendatud päring)
                 supabase
                     .from('user_talcoin_data')
                     .select('talcoin_level, overall_clicks')
@@ -50,72 +54,65 @@ export class UserService {
                 // 4. Upgrade stats
                 UpgradeService.getUserUpgradeStats(userId),
                 
-                // 5. User statistics (pre-calculated, fast!)
-                StatsService.getUserStats(userId),
-                
-                // 6. Current level info (for clicksToNextLevel calculation)
-                supabase
-                    .from('user_talcoin_data')
-                    .select('talcoin_level')
-                    .eq('user_id', userId)
-                    .maybeSingle()
-                    .then(async (result) => {
-                        if (result.data) {
-                            const levelInfo = await supabase
-                                .from('talcoin_levels')
-                                .select('clicks_to_next_level')
-                                .eq('level', result.data.talcoin_level)
-                                .single()
-                            return levelInfo.data
-                        }
-                        return null
-                    })
+                // 5. User statistics (sisaldab nüüd kõiki mängu-spetsiifilisi andmeid!)
+                StatsService.getUserStats(userId)
             ])
 
             // Kontrolli vigu
             if (userProfile.error) throw userProfile.error
+
+            // Hangi level info eraldi (kui on olemas)
+            let clicksToNextLevel = 10
+            if (talcoinProgressRow.data?.talcoin_level) {
+                const { data: levelInfo } = await supabase
+                    .from('talcoin_levels')
+                    .select('clicks_to_next_level')
+                    .eq('level', talcoinProgressRow.data.talcoin_level)
+                    .single()
+                
+                if (levelInfo) {
+                    clicksToNextLevel = Math.max(0, levelInfo.clicks_to_next_level - (talcoinProgressRow.data?.overall_clicks ?? 0))
+                }
+            }
 
             // Ehita TalCoin objekt
             const talcoinData: TalCoinData = {
                 amount: userDataRow.data?.talcoin ?? 0,
                 level: talcoinProgressRow.data?.talcoin_level ?? 1,
                 totalClicks: talcoinProgressRow.data?.overall_clicks ?? 0,
-                clicksToNextLevel: currentLevel 
-                    ? Math.max(0, currentLevel.clicks_to_next_level - (talcoinProgressRow.data?.overall_clicks ?? 0))
-                    : 10
+                clicksToNextLevel: clicksToNextLevel
             }
 
-            // Ehita mängude statistika objekt (per-game counts only)
+            // Ehita mängude statistika objekt - OTSE user_statistics tabelist!
             const gameStats: AllGameStats = {
                 blackjack: {
                     totalGames: userStats.games_blackjack || 0,
-                    totalWins: 0,  // Not tracked per-game anymore
-                    biggestWin: 0,  // Not tracked per-game anymore
-                    totalCoinsWon: 0  // Not tracked per-game anymore
+                    totalWins: userStats.wins_blackjack || 0,
+                    biggestWin: userStats.biggest_win_blackjack || 0,
+                    totalCoinsWon: userStats.coins_won_blackjack || 0
                 },
                 slots: {
                     totalGames: userStats.games_slots || 0,
-                    totalWins: 0,
-                    biggestWin: 0,
-                    totalCoinsWon: 0
+                    totalWins: userStats.wins_slots || 0,
+                    biggestWin: userStats.biggest_win_slots || 0,
+                    totalCoinsWon: userStats.coins_won_slots || 0
                 },
                 roulette: {
                     totalGames: userStats.games_roulette || 0,
-                    totalWins: 0,
-                    biggestWin: 0,
-                    totalCoinsWon: 0
+                    totalWins: userStats.wins_roulette || 0,
+                    biggestWin: userStats.biggest_win_roulette || 0,
+                    totalCoinsWon: userStats.coins_won_roulette || 0
                 }
             }
 
-            // Agregeeritud statistika (totals across all games)
+            // Agregeeritud statistika
             const aggregatedStats: AggregatedStats = {
                 totalWins: userStats.total_wins || 0,
-                totalCoinsWon: Number(userStats.total_coins_won) || 0,
-                biggestWin: Number(userStats.biggest_win) || 0,
+                totalCoinsWon: userStats.total_coins_won || 0,
+                biggestWin: userStats.biggest_win || 0,
                 mostPlayedGame: userStats.most_played_game || '-'
             }
 
-            // UNIFIED USER DATA - Kõik ühes objektis!
             const userData: UserData = {
                 profile: userProfile.data as UserProfile,
                 talcoin: talcoinData,
@@ -133,4 +130,3 @@ export class UserService {
     }
 
 }
-

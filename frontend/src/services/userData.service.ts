@@ -273,15 +273,16 @@ export class UserDataService {
 
     /**
      * Update Game Stats - Uuenda mängu statistika cache'is
-     * 
-     * @param game - Mängu nimi ('blackjack' või 'slots')
-     * @param stats - Uus statistika
-     */
-    static updateGameStats(game: 'blackjack' | 'slots', stats: Partial<GameStats>): void {
+    * 
+    * @param game - Mängu nimi ('blackjack', 'slots' või 'roulette')
+    * @param stats - Uus statistika
+    */
+    static updateGameStats(game: 'blackjack' | 'slots' | 'roulette', stats: Partial<GameStats>): void {
         const data = this.readCache()
         if (data) {
             data.gameStats[game] = { ...data.gameStats[game], ...stats }
             this.saveCache(data)
+            console.log(`🎮 ${game} stats updated:`, stats)
         }
     }
 

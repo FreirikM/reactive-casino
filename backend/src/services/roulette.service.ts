@@ -183,18 +183,23 @@ export class RouletteService {
         await StatsService.updateGameStats(userId, 'roulette', isWin, winnings)
 
         // 11. TAGASTA MÄNGU TULEMUS
+        const colorNameET = result.color === 'red' ? 'punane' : 
+        result.color === 'black' ? 'must' : 'roheline';
+        const betColorNameET = betValueColor === 'red' ? 'punane' : 
+                betValueColor === 'black' ? 'must' : 'roheline';
+
         let message = ''
         if (isWin) {
             if (betType === 'number') {
-                message = `🎉 VÕIT! Number ${result.number} (${result.color})! Võitsid ${winnings} TalCoini!`
+                message = `🎉 VÕIT! Number ${result.number} (${colorNameET})! Võitsid ${winnings} TalCoini!`
             } else {
-                message = `🎉 VÕIT! Tuli ${result.color} värv (number ${result.number})! Võitsid ${winnings} TalCoini!`
+                message = `🎉 VÕIT! Tuli ${colorNameET} värv (number ${result.number})! Võitsid ${winnings} TalCoini!`
             }
-        } else {
-            if (betType === 'number') {
-                message = `❌ Kaotus. Tuli ${result.number} (${result.color}), mitte ${betValueNumber}.`
             } else {
-                message = `❌ Kaotus. Tuli ${result.color} (number ${result.number}), mitte ${betValueColor}.`
+            if (betType === 'number') {
+                message = `❌ Kaotus. Tuli ${result.number} (${colorNameET}), mitte ${betValueNumber}.`
+            } else {
+                message = `❌ Kaotus. Tuli ${colorNameET} (number ${result.number}), mitte ${betColorNameET}.`
             }
         }
 

@@ -76,7 +76,7 @@ export default function Tips() {
                                 <p className="font-semibold text-yellow-200 text-sm mb-2">Lihtsaim, kuid kiireim viis raha kaotada.</p>
                                 <ul className="list-disc list-inside space-y-1 text-sm text-gray-300">
                                     <li><strong className="text-white">RTP:</strong> Otsi mänge RTP-ga üle 96%.</li>
-                                    <li><strong className="text-white">Volatiilsus:</strong> Kõrge = harvad suured võidud.</li>
+                                    <li><strong className="text-white">Volatiilsus:</strong> Kõrge = harva suured võidud.</li>
                                 </ul>
                             </GameStrategyCard>
 

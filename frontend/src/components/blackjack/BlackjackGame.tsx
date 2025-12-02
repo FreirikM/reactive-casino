@@ -48,7 +48,7 @@ const BlackjackGame = ({ onGameComplete, onOpenGuide }: BlackjackGameProps) => {
     /**
      * Laadi kasutaja TalCoini saldo kui komponent laetakse
      * 
-     * OPTIM ISATSIOON: Kasuta alguses cached väärtust,
+     * OPTIMISATSIOON: Kasuta alguses cached väärtust,
      * siis fetchi värske väärtus taustal.
      */
     useEffect(() => {
@@ -262,7 +262,7 @@ const BlackjackGame = ({ onGameComplete, onOpenGuide }: BlackjackGameProps) => {
                         <GiCardKingHearts className="text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]" />
                     </h1>
                     <p className="text-gray-300 text-sm md:text-base">
-                        Võida diilerit ja teenige suured võidud!
+                        Võitke diilerit ja teenige suured summad!
                     </p>
                 </div>
 

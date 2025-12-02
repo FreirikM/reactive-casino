@@ -2,9 +2,11 @@
  * Roulette API Service
  * 
  * Haldab kõiki API päringuid roulette mängu jaoks.
+ * Uuendab kasutaja cache'i pärast iga mängu.
  */
 
 import type { RouletteGameResponse, RouletteStats, RoulettePlayRequest } from '@/types/roulette.types'
+import { UserDataService } from './userData.service'
 
 const API_BASE_URL = `${import.meta.env.VITE_API_URL}/api/roulette`
 
@@ -20,6 +22,7 @@ const getAuthHeaders = (): HeadersInit => {
 export class RouletteApiService {
     /**
      * Mängi roulette mängu
+     * Uuendab TalCoin saldot ja mängu statistikat cache'is
      */
     static async playGame(request: RoulettePlayRequest): Promise<RouletteGameResponse> {
         const response = await fetch(`${API_BASE_URL}/play`, {
@@ -34,6 +37,26 @@ export class RouletteApiService {
         }
 
         const data = await response.json()
+
+        // Uuenda TalCoin saldot cache'is
+        if (data.newBalance !== undefined) {
+            UserDataService.updateTalCoin(data.newBalance)
+        }
+
+        // Uuenda roulette mängu statistikat cache'is
+        const currentData = UserDataService.getCurrentData()
+        if (currentData) {
+            const currentStats = currentData.gameStats.roulette
+            const isWin = data.isWin === true
+            const netWin = isWin ? (data.winnings - request.betAmount) : 0
+            
+            UserDataService.updateGameStats('roulette', {
+                totalGames: currentStats.totalGames + 1,
+                totalWins: currentStats.totalWins + (isWin ? 1 : 0),
+                biggestWin: Math.max(currentStats.biggestWin, data.winnings || 0),
+                totalCoinsWon: currentStats.totalCoinsWon + netWin
+            })
+        }
 
         return data
     }

@@ -41,14 +41,6 @@ function GameCard({ image, title, description, reverse = false }: GameCardProps)
                     <p className="text-base sm:text-lg md:text-xl text-white leading-relaxed font-light max-w-xl mt-3 sm:mt-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
                         {description}
                     </p>
-                    
-                    {/* Call to action hint */}
-                    <div className={`flex items-center gap-2 ${reverse ? 'md:justify-end' : 'md:justify-start'} justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 pt-3 sm:pt-4`}>
-                        <span className="text-[#FFEB00] text-xs sm:text-sm font-medium tracking-wider drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">ALUSTA MÄNGIMIST</span>
-                        <svg className="w-3 h-3 sm:w-4 sm:h-4 text-[#FFEB00] animate-bounce drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                    </div>
                 </div>
             </div>
         </div>
@@ -60,7 +52,7 @@ export default function GamesShowcase() {
         {
             image: "/images/how-to-play-blackjack-lead.jpg",
             title: "Blackjack",
-            description: "Tunnest ennast kaartidega mugavalt? Võibolla oskad isegi natuke kaarte lugeda? Tule pane oma oskused proovile meie Blackjackis! Vaata, kas suudad võita maja vastu kõige ausamas mängus!",
+            description: "Tunned ennast kaartidega mugavalt? Võibolla oskad isegi natuke kaarte lugeda? Tule pane oma oskused proovile meie Blackjackis! Vaata, kas suudad võita maja vastu kõige ausamas mängus!",
             reverse: false
         },
         {
@@ -116,4 +108,3 @@ export default function GamesShowcase() {
         </div>
     )
 }
-

@@ -84,13 +84,25 @@ export default function PageHeader() {
                 <div className="max-w-[1400px] mx-auto flex justify-between items-center px-3 sm:px-4 md:px-6 py-3 sm:py-4">
                     {/* Vasak pool */}
                     <div className="flex items-center gap-2 sm:gap-3 md:gap-4">
-                        <div
-                            className="cursor-pointer transition-opacity hover:opacity-80"
-                            onClick={() => setMenuOpen(!menuOpen)}
-                        >
-                            <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
-                            <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
-                            <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00]"></div>
+                        {/* Burger menu wrapper - relative positioning for dropdown */}
+                        <div className="relative">
+                            <div
+                                className="cursor-pointer transition-opacity hover:opacity-80"
+                                onClick={() => setMenuOpen(!menuOpen)}
+                            >
+                                <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
+                                <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00] mb-1"></div>
+                                <div className="w-5 sm:w-6 h-0.5 bg-[#FFEB00]"></div>
+                            </div>
+
+                            {menuOpen && (
+                                <BurgerMenu
+                                    isAuthenticated={isAuthenticated}
+                                    handleLogout={handleLogout}
+                                    setIsLoginOpen={setIsLoginOpen}
+                                    setIsRegisterOpen={setIsRegisterOpen}
+                                />
+                            )}
                         </div>
 
                         {isAuthenticated && (
@@ -148,14 +160,6 @@ export default function PageHeader() {
                         )}
                     </div>
 
-                    {menuOpen && (
-                        <BurgerMenu
-                            isAuthenticated={isAuthenticated}
-                            handleLogout={handleLogout}
-                            setIsLoginOpen={setIsLoginOpen}
-                            setIsRegisterOpen={setIsRegisterOpen}
-                        />
-                    )}
                 </div>
             </header>
 

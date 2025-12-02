@@ -16,7 +16,7 @@ export default function BurgerMenu({
     const navigate = useNavigate()
 
     return (
-        <div className="absolute left-4 top-14 bg-gray-900 border border-yellow-500/30 rounded-lg shadow-lg p-4 space-y-2 text-left w-50">
+        <div className="absolute left-0 top-8 bg-gray-900 border border-yellow-500/30 rounded-lg shadow-lg p-4 space-y-2 text-left min-w-[180px] z-50">
             {isAuthenticated ? (
                 <>
                     {/* Authenticated user menu */}

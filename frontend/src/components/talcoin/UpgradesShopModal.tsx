@@ -186,11 +186,6 @@ export default function UpgradesShopModal({ isOpen, onClose, onPurchaseSuccess }
                                                 <h3 className="text-base sm:text-lg font-bold text-white truncate">
                                                     {upgrade.upgrade_name}
                                                 </h3>
-                                                {owned && (
-                                                    <span className="inline-block text-xs font-bold text-[#FFEB00] bg-[#FFEB00]/20 px-2 py-0.5 rounded-full mt-1">
-                                                        Level {upgrade.user_level}
-                                                    </span>
-                                                )}
                                             </div>
                                         </div>
 

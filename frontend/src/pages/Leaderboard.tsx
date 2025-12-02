@@ -66,17 +66,18 @@ export default function Leaderboard() {
     }, [sortBy, search])
 
     return (
-        /* Protected Route - takistab autentimata kasutajatel lehele pääseda */
         <ProtectedRoute>
-            <div
-                className="min-h-screen bg-cover bg-center bg-no-repeat text-yellow-400 relative flex flex-col"
-                style={{ backgroundImage: "url('/images/LeaderBoard.png')" }}
-            >
-                <div className="absolute inset-0 bg-black/70 z-0"></div>
+            <div className="relative flex min-h-screen flex-col text-yellow-400">
+                {/* Taustapildi kiht */}
+                <div className="absolute inset-0 -z-10 bg-[url('/images/LeaderBoard.jpg')] bg-cover bg-center bg-no-repeat" />
+                
+                {/* Tumendav kiht */}
+                <div className="absolute inset-0 z-0 bg-black/70" />
 
                 <PageHeader />
 
-                <div className="container mx-auto px-4 sm:px-6 py-10 max-w-[1200px] pt-28 flex-1 relative z-10">
+                {/* Põhisisu */}
+                <div className="container relative z-10 mx-auto max-w-[1200px] flex-1 px-4 py-10 pt-28 sm:px-6">
                     <LeaderboardHeader
                         search={search}
                         onSearchChange={setSearch}

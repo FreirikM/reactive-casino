@@ -1,26 +1,20 @@
-import PageHeader from "@/components/common/PageHeader.tsx"
-import AccountData from "@/components/accountsettings/AccountData.tsx"
-import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
+import PageHeader from "@/components/common/PageHeader"
+import AccountData from "@/components/accountsettings/AccountData"
+import ProtectedRoute from "@/utils/ProtectedRoute"
 
 export default function AccountSettings() {
     return (
-        /* Protected Route - takistab autentimata kasutajatel lehele pääseda */
         <ProtectedRoute>
             <div className="relative min-h-screen text-white">
-                {/* Tausta pilt */}
-                <div
-                    className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50 -z-10"
-                    style={{
-                        backgroundImage: "url(/images/Dashboard.png)",
-                    }}
-                />
+                {/* Taustapildi kiht */}
+                <div className="absolute inset-0 -z-10 bg-[url('/images/Dashboard.jpg')] bg-cover bg-center bg-no-repeat brightness-50" />
 
                 {/* Sisu */}
                 <div className="relative z-10">
                     <PageHeader />
 
-                    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-                        <h2 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 text-[#FFEB00]">
+                    <div className="container mx-auto max-w-[1400px] px-4 py-6 sm:px-6 sm:py-8">
+                        <h2 className="mb-6 text-2xl font-bold text-[#FFEB00] sm:mb-8 sm:text-3xl">
                             Konto seaded
                         </h2>
 

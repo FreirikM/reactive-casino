@@ -10,8 +10,8 @@ export default function Slots() {
     const [refreshTrigger, setRefreshTrigger] = useState(0);
     const [isGuideOpen, setIsGuideOpen] = useState(false);
 
+    // Uuenda statistikat pärast mängu lõppu
     const handleGameComplete = () => {
-        // Trigger statistics refresh after a game is played
         setRefreshTrigger((prev) => prev + 1);
     };
 
@@ -21,76 +21,68 @@ export default function Slots() {
 
     return (
         <ProtectedRoute>
-            <div className="relative min-h-screen text-white overflow-hidden flex flex-col">
+            <div className="relative flex min-h-screen flex-col overflow-hidden text-white">
+                {/* Taustapildi kiht */}
+                <div className="absolute inset-0 -z-10 bg-[url('/images/Slots-carousels-on-GSR-casino-floor_q085_1920x1080.jpg')] bg-cover bg-center brightness-50" />
+
                 <PageHeader />
 
-            {/* Background */}
-            <div
-                className="absolute inset-0 bg-cover bg-center brightness-50 -z-10"
-                style={{
-                    backgroundImage:
-                        "url(/images/Slots-carousels-on-GSR-casino-floor_q085_1920x1080.jpg)",
-                }}
-            />
+                {/* Põhisisu */}
+                <div className="container relative z-10 mx-auto max-w-[1400px] flex-1 px-4 py-8 md:py-12">
+                    {/* 2-veeruline paigutus: 30% Statistika | 70% Mäng */}
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                        {/* Vasak veerg - Statistika (30%) */}
+                        <div className="order-2 lg:order-1 lg:col-span-4">
+                            <SlotsStatistics refreshTrigger={refreshTrigger} />
+                        </div>
 
-            {/* Main Content Container */}
-            <div className="relative z-10 max-w-[1400px] mx-auto px-4 py-8 md:py-12 flex-1">
-                {/* 2-Column Layout: 30% Stats | 70% Game */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    {/* Left Column - Statistics (30%) */}
-                    <div className="lg:col-span-4 order-2 lg:order-1">
-                        <SlotsStatistics refreshTrigger={refreshTrigger} />
-                    </div>
+                        {/* Parem veerg - Mäng (70%) */}
+                        <div className="order-1 lg:order-2 lg:col-span-8">
+                            {/* Slotimasina konteiner klaasefektiga */}
+                            <div className="mb-6 flex justify-center">
+                                <div className="w-full rounded-3xl border border-white/20 bg-black/10 p-6 shadow-2xl backdrop-blur-sm transition-all hover:border-yellow-400/40 md:p-8">
+                                    {/* Dekoratiivsed nurgad */}
+                                    <div className="relative">
+                                        <div className="absolute left-0 top-0 h-6 w-6 rounded-tl-xl border-l-2 border-t-2 border-yellow-400/40" />
+                                        <div className="absolute right-0 top-0 h-6 w-6 rounded-tr-xl border-r-2 border-t-2 border-yellow-400/40" />
+                                        <div className="absolute bottom-0 left-0 h-6 w-6 rounded-bl-xl border-b-2 border-l-2 border-yellow-400/40" />
+                                        <div className="absolute bottom-0 right-0 h-6 w-6 rounded-br-xl border-b-2 border-r-2 border-yellow-400/40" />
+                                        
+                                        {/* Pealkirja sektsioon */}
+                                        <div className="mb-6 text-center md:mb-8">
+                                            <h1 className="mb-3 text-4xl font-bold sm:text-5xl md:text-6xl">
+                                                <span className="bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-500 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(250,204,21,0.5)]">
+                                                    🎰 SLOTS 🎰
+                                                </span>
+                                            </h1>
+                                            <p className="text-sm text-gray-300 md:text-base">
+                                                Keeruta ja võida suuri summasid!
+                                            </p>
+                                        </div>
 
-                    {/* Right Column - Game (70%) */}
-                    <div className="lg:col-span-8 order-1 lg:order-2">
-                        {/* Slot Machine Container with Glassmorphism */}
-                        <div className="flex justify-center mb-6">
-                            <div className="bg-black/10 backdrop-blur-sm border border-white/20 rounded-3xl shadow-2xl p-6 md:p-8 hover:border-yellow-400/40 transition-all w-full">
-                                {/* Decorative corners */}
-                                <div className="relative">
-                                    <div className="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-yellow-400/40 rounded-tl-xl"></div>
-                                    <div className="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-yellow-400/40 rounded-tr-xl"></div>
-                                    <div className="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-yellow-400/40 rounded-bl-xl"></div>
-                                    <div className="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-yellow-400/40 rounded-br-xl"></div>
-                                    
-                                    {/* Title Section */}
-                                    <div className="text-center mb-6 md:mb-8">
-                                        <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-3">
-                                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-yellow-300 to-yellow-500 drop-shadow-[0_0_20px_rgba(250,204,21,0.5)]">
-                                                🎰 SLOTS 🎰
-                                            </span>
-                                        </h1>
-                                        <p className="text-gray-300 text-sm md:text-base">
-                                            Keeruta ja võida suuri summasid!
-                                        </p>
-                                    </div>
-
-                                    {/* Slot Machine */}
-                                    <div className="py-2">
-                                        <SlotMachine 
-                                            onGameComplete={handleGameComplete}
-                                            onOpenGuide={handleOpenGuide}
-                                        />
+                                        {/* Slotimasin */}
+                                        <div className="py-2">
+                                            <SlotMachine 
+                                                onGameComplete={handleGameComplete}
+                                                onOpenGuide={handleOpenGuide}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
-            </div>
 
-            {/* Bottom Ticker */}
-            <BottomTicker />
+                <BottomTicker />
 
-            {/* Slots Guide Modal - rendered at page level */}
-            {isGuideOpen && (
-                <div style={{ position: 'relative', zIndex: 10000 }}>
-                    <SlotsInfoButton 
-                        isOpen={isGuideOpen} 
-                        onClose={() => setIsGuideOpen(false)} 
-                    />
+                {/* Slotide juhendi modaal */}
+                {isGuideOpen && (
+                    <div className="relative z-[10000]">
+                        <SlotsInfoButton 
+                            isOpen={isGuideOpen} 
+                            onClose={() => setIsGuideOpen(false)} 
+                        />
                     </div>
                 )}
             </div>

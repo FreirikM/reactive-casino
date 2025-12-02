@@ -1,10 +1,10 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
-import PageHeader from "@/components/common/PageHeader.tsx"
-import ProtectedRoute from "@/utils/ProtectedRoute.tsx"
-import ClickableCoin from "@/components/talcoin/ClickableCoin.tsx"
-import ActiveUpgrades from "@/components/talcoin/ActiveUpgrades.tsx"
-import UpgradesShopModal from "@/components/talcoin/UpgradesShopModal.tsx"
-import AutoClickerControls from "@/components/talcoin/AutoClickerControls.tsx"
+import PageHeader from "@/components/common/PageHeader"
+import ProtectedRoute from "@/utils/ProtectedRoute"
+import ClickableCoin from "@/components/talcoin/ClickableCoin"
+import ActiveUpgrades from "@/components/talcoin/ActiveUpgrades"
+import UpgradesShopModal from "@/components/talcoin/UpgradesShopModal"
+import AutoClickerControls from "@/components/talcoin/AutoClickerControls"
 import { UserDataService } from "@/services/userData.service"
 import { TalcoinStats } from "@/types/talcoin.types"
 
@@ -16,7 +16,7 @@ export default function TalCoin() {
     const [stats, setStats] = useState<TalcoinStats | null>(null)
     const clickableCoinRef = useRef<{ triggerClick: () => void } | null>(null)
 
-    // UNIFIED DATA: Laadi TalCoin andmed cache'ist
+    // Laadi TalCoin andmed cache'ist
     useEffect(() => {
         const userData = UserDataService.getCurrentData()
         if (userData) {
@@ -57,35 +57,29 @@ export default function TalCoin() {
         handleStatsUpdate()
     }
 
-    // Stabilize the callback to prevent interval resets
+    // Stabiliseeri callback, et vältida intervalli lähtestamist
     const handleAutoClick = useCallback(() => {
-        // Käivita klikk auto clickeri kaudu
         if (clickableCoinRef.current) {
             clickableCoinRef.current.triggerClick()
         }
-    }, []) // Empty dependencies - clickableCoinRef is a ref and doesn't need to be in deps
+    }, [])
 
     return (
         <ProtectedRoute>
-            <div className="relative min-h-screen text-white overflow-hidden flex flex-col">
-                {/* Background */}
-                <div
-                    className="absolute inset-0 bg-cover bg-center bg-no-repeat brightness-50 -z-10"
-                    style={{
-                        backgroundImage: "url(/images/Dashboard.png)",
-                    }}
-                />
+            <div className="relative flex min-h-screen flex-col overflow-hidden text-white">
+                {/* Taustapildi kiht */}
+                <div className="absolute inset-0 -z-10 bg-[url('/images/Dashboard.jpg')] bg-cover bg-center bg-no-repeat brightness-50" />
 
                 <PageHeader />
 
-                <div className="max-w-[1400px] mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6 flex-1">
+                <div className="container mx-auto max-w-[1400px] flex-1 px-3 py-4 sm:px-4 sm:py-6 md:px-6">
                     {initialized ? (
                         <div className="space-y-6">
-                            {/* Compact Stats Row */}
+                            {/* Kompaktne statistika rida */}
                             {stats && (
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                                    {/* Coin Level */}
-                                    <div className="bg-gradient-to-br from-[#FFEB00]/20 to-[#FFD700]/10 backdrop-blur-sm border border-[#FFEB00]/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+                                    {/* Mündi tase */}
+                                    <div className="rounded-xl border border-[#FFEB00]/30 bg-gradient-to-br from-[#FFEB00]/20 to-[#FFD700]/10 p-4 backdrop-blur-sm transition-transform hover:scale-105">
                                         <div className="flex items-center gap-3">
                                             <div className="text-3xl">⚡</div>
                                             <div>
@@ -95,8 +89,8 @@ export default function TalCoin() {
                                         </div>
                                     </div>
 
-                                    {/* Total Clicks */}
-                                    <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/10 backdrop-blur-sm border border-blue-400/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                    {/* Kokku klikke */}
+                                    <div className="rounded-xl border border-blue-400/30 bg-gradient-to-br from-blue-500/20 to-blue-600/10 p-4 backdrop-blur-sm transition-transform hover:scale-105">
                                         <div className="flex items-center gap-3">
                                             <div className="text-3xl">👆</div>
                                             <div>
@@ -106,13 +100,13 @@ export default function TalCoin() {
                                         </div>
                                     </div>
 
-                                    {/* TalCoin Balance */}
-                                    <div className="bg-gradient-to-br from-green-500/20 to-green-600/10 backdrop-blur-sm border border-green-400/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                    {/* TalCoin saldo */}
+                                    <div className="rounded-xl border border-green-400/30 bg-gradient-to-br from-green-500/20 to-green-600/10 p-4 backdrop-blur-sm transition-transform hover:scale-105">
                                         <div className="flex items-center gap-3">
                                             <img 
                                                 src="/images/TalCoin.png" 
                                                 alt="TalCoin" 
-                                                className="w-10 h-10 object-contain drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]"
+                                                className="h-10 w-10 object-contain drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]"
                                             />
                                             <div>
                                                 <div className="text-xs text-gray-400">Saldo</div>
@@ -121,8 +115,8 @@ export default function TalCoin() {
                                         </div>
                                     </div>
 
-                                    {/* Next Level */}
-                                    <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/10 backdrop-blur-sm border border-purple-400/30 rounded-xl p-4 hover:scale-105 transition-transform">
+                                    {/* Järgmine tase */}
+                                    <div className="rounded-xl border border-purple-400/30 bg-gradient-to-br from-purple-500/20 to-purple-600/10 p-4 backdrop-blur-sm transition-transform hover:scale-105">
                                         <div className="flex items-center gap-3">
                                             <div className="text-3xl">🎯</div>
                                             <div>
@@ -134,10 +128,10 @@ export default function TalCoin() {
                                 </div>
                             )}
 
-                            {/* Main Layout */}
-                            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-                                {/* Left Sidebar - Active Upgrades */}
-                                <div className="lg:col-span-3 order-3 lg:order-1">
+                            {/* Põhipaigutus */}
+                            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
+                                {/* Vasak külgriba - Aktiivsed täiendused */}
+                                <div className="order-3 lg:order-1 lg:col-span-3">
                                     <ActiveUpgrades 
                                         onOpenShop={() => setIsShopOpen(true)}
                                         refreshTrigger={refreshKey}
@@ -145,9 +139,9 @@ export default function TalCoin() {
                                     />
                                 </div>
 
-                                {/* Center - Hero Coin */}
-                                <div className="lg:col-span-6 order-1 lg:order-2">
-                                    <div className="flex justify-center items-center">
+                                {/* Keskmine - Mündi klikker */}
+                                <div className="order-1 lg:order-2 lg:col-span-6">
+                                    <div className="flex items-center justify-center">
                                         <ClickableCoin 
                                             ref={clickableCoinRef} 
                                             onStatsUpdate={handleStatsUpdate}
@@ -155,8 +149,8 @@ export default function TalCoin() {
                                     </div>
                                 </div>
 
-                                {/* Right Sidebar - Auto Clicker */}
-                                <div className="lg:col-span-3 order-2 lg:order-3">
+                                {/* Parem külgriba - Auto klikker */}
+                                <div className="order-2 lg:order-3 lg:col-span-3">
                                     <AutoClickerControls 
                                         onAutoClick={handleAutoClick}
                                         refreshTrigger={refreshKey}
@@ -165,19 +159,19 @@ export default function TalCoin() {
                             </div>
                         </div>
                     ) : (
-                        <div className="flex items-center justify-center min-h-[60vh]">
+                        <div className="flex min-h-[60vh] items-center justify-center">
                             <div className="text-center">
-                                <div className="relative w-20 h-20 mx-auto mb-6">
-                                    <div className="absolute inset-0 border-4 border-[#FFEB00]/20 rounded-full"></div>
-                                    <div className="absolute inset-0 border-4 border-[#FFEB00] border-t-transparent rounded-full animate-spin"></div>
+                                <div className="relative mx-auto mb-6 h-20 w-20">
+                                    <div className="absolute inset-0 rounded-full border-4 border-[#FFEB00]/20" />
+                                    <div className="absolute inset-0 animate-spin rounded-full border-4 border-[#FFEB00] border-t-transparent" />
                                 </div>
-                                <p className="text-xl text-[#FFEB00] font-bold">Laadimine...</p>
+                                <p className="text-xl font-bold text-[#FFEB00]">Laadimine...</p>
                             </div>
                         </div>
                     )}
                 </div>
 
-                {/* Upgrades Shop Modal */}
+                {/* Täienduste pood */}
                 <UpgradesShopModal
                     isOpen={isShopOpen}
                     onClose={() => setIsShopOpen(false)}

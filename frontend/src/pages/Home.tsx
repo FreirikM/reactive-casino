@@ -1,32 +1,25 @@
-import BottomTicker from "@/components/common/BottomTicker.tsx"
-import PageHeader from "@/components/common/PageHeader.tsx"
-import HeroSection from "@/components/home/HeroSection.tsx"
-import GamesShowcase from "@/components/home/GamesShowcase.tsx"
-import FAQ from "@/components/home/FAQ.tsx"
+import BottomTicker from "@/components/common/BottomTicker"
+import PageHeader from "@/components/common/PageHeader"
+import HeroSection from "@/components/home/HeroSection"
+import GamesShowcase from "@/components/home/GamesShowcase"
+import FAQ from "@/components/home/FAQ"
 
 export default function Home() {
     return (
-        <div className="relative min-h-screen flex flex-col">
-            {/* Background image */}
-            <div
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat md:bg-fixed brightness-40"
-                style={{
-                    backgroundImage: `url(/images/reno_casino.jpg)`,
-                    zIndex: -1
-                }}
-            />
+        <div className="relative flex min-h-screen flex-col">
+            {/* Taustapildi kiht */}
+            <div className="absolute inset-0 -z-10 bg-[url('/images/reno_casino.jpg')] bg-cover bg-center bg-no-repeat brightness-40 md:bg-fixed" />
 
-            {/* Page header */}
-            <PageHeader/>
+            <PageHeader />
 
-            {/* Main content with max-width */}
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 flex-1">
-                <HeroSection/>
-                <GamesShowcase/>
-                <FAQ/>
+            {/* Põhisisu */}
+            <div className="container mx-auto max-w-[1400px] flex-1 px-4 py-8 sm:px-6">
+                <HeroSection />
+                <GamesShowcase />
+                <FAQ />
             </div>
 
-            <BottomTicker/>
+            <BottomTicker />
         </div>
     )
 }

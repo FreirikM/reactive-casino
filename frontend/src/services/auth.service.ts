@@ -7,6 +7,7 @@
  */
 
 import { UserDataService } from './userData.service'
+import { resetSessionValidation } from '@/utils/ProtectedRoute'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
 
@@ -133,6 +134,9 @@ export class AuthService {
         localStorage.removeItem('refresh_token')
         localStorage.removeItem('user')
         UserDataService.clearCache()
+        
+        // Tühista sessiooni valideerimise lipp
+        resetSessionValidation()
         
         // Dispatch event, et komponendid saaksid reageerida
         window.dispatchEvent(new CustomEvent('auth-session-expired'))

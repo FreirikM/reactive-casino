@@ -7,6 +7,7 @@ import RegisterModal from './RegisterModal'
 import BurgerMenu from './BurgerMenu'
 import AuthButtons from './AuthButtons'
 import { UserDataService } from '@/services/userData.service'
+import { AuthService } from '@/services/auth.service'
 
 export default function PageHeader() {
     const [isAuthenticated, setIsAuthenticated] = useState(false)
@@ -17,35 +18,73 @@ export default function PageHeader() {
     const [menuOpen, setMenuOpen] = useState(false)
     const navigate = useNavigate()
 
-    // Load cached user data immediately on mount
+    // Load cached user data and validate session on mount
     useEffect(() => {
-        const token = localStorage.getItem('access_token')
+        const initializeAuth = async () => {
+            const token = localStorage.getItem('access_token')
 
-        if (token) {
-            // UNIFIED DATA: Loe cache'ist
-            const userData = UserDataService.getCurrentData()
-            
-            if (userData) {
+            if (!token) {
+                setIsAuthenticated(false)
+                setUser(null)
+                return
+            }
+
+            // Proovi laadida cache'ist kohe (kiire UX)
+            const cachedData = UserDataService.getCurrentData()
+            if (cachedData) {
                 setIsAuthenticated(true)
-                setUser(userData.profile)
-                setTalCoinAmount(userData.talcoin.amount)
+                setUser(cachedData.profile)
+                setTalCoinAmount(cachedData.talcoin.amount)
             }
 
-            // Listen for updates (from games, clicks, etc.)
-            const handleUpdate = (e: Event) => {
-                const customEvent = e as CustomEvent
-                const updatedData = customEvent.detail
-                setUser(updatedData.profile)
-                setTalCoinAmount(updatedData.talcoin.amount)
+            // Valideeri sessioon taustal
+            const isValid = await AuthService.validateSession()
+            
+            if (!isValid) {
+                // Sessioon aegunud - puhasta ja näita sisselogimata olekut
+                setIsAuthenticated(false)
+                setUser(null)
+                setTalCoinAmount(0)
+                return
             }
-            window.addEventListener('user-data-update', handleUpdate)
 
-            return () => {
-                window.removeEventListener('user-data-update', handleUpdate)
+            // Kui cache oli tühi aga sessioon kehtib, laadi andmed
+            if (!cachedData) {
+                try {
+                    const userData = await UserDataService.initialize()
+                    setIsAuthenticated(true)
+                    setUser(userData.profile)
+                    setTalCoinAmount(userData.talcoin.amount)
+                } catch (error) {
+                    console.error('Failed to load user data:', error)
+                    AuthService.clearSession()
+                    setIsAuthenticated(false)
+                }
             }
-        } else {
+        }
+
+        initializeAuth()
+
+        // Listen for updates (from games, clicks, etc.)
+        const handleUpdate = (e: Event) => {
+            const customEvent = e as CustomEvent
+            const updatedData = customEvent.detail
+            setUser(updatedData.profile)
+            setTalCoinAmount(updatedData.talcoin.amount)
+        }
+        window.addEventListener('user-data-update', handleUpdate)
+
+        // Listen for session expiry
+        const handleSessionExpired = () => {
             setIsAuthenticated(false)
             setUser(null)
+            setTalCoinAmount(0)
+        }
+        window.addEventListener('auth-session-expired', handleSessionExpired)
+
+        return () => {
+            window.removeEventListener('user-data-update', handleUpdate)
+            window.removeEventListener('auth-session-expired', handleSessionExpired)
         }
     }, [])
 
@@ -65,10 +104,8 @@ export default function PageHeader() {
         } catch (error) {
             console.error('Logout error:', error)
         } finally {
-            // UNIFIED DATA: Clear all storage including userData cache
-            UserDataService.clearCache()
-            localStorage.removeItem('access_token')
-            localStorage.removeItem('refresh_token')
+            // Puhasta sessioon (kasutab AuthService'i)
+            AuthService.clearSession()
 
             setIsAuthenticated(false)
             setUser(null)

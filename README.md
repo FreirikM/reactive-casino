@@ -25,15 +25,13 @@ Veebilehe pool:
  - "Talcoin" clicker
  - Lehe unikaalne valuuta
  - Blackjack mäng
- - Rulett ilma backendita
+ - Rulett mäng
  - Slots mäng
- - Leaderboard leht ilma backendita
+ - Leaderboard leht
 
 ## Mis on antud projektis tulemas?
 
-- Rulett backend
-- Leaderboardi ühendus andmebaasiga
-- (Asjad, mille peale Talcoine kulutada)
+- Kõik mis oli planeeritud on olemas!
 
 ## Kasutatud tehnoloogiate loetelu
 

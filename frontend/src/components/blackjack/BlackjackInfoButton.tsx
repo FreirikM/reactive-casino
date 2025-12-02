@@ -114,7 +114,7 @@ export default function BlackJackInfoButton({ isOpen, onClose }: BlackjackInfoBu
                                             <div className="text-lg sm:text-xl md:text-2xl">A</div>
                                             <div className="text-red-400 font-bold text-sm sm:text-base md:text-lg">= 1 või 11 punkti</div>
                                         </div>
-                                        <p className="text-gray-300 text-xs sm:text-sm mt-1">Äss loeb automaatselt paremini - 11 kui see ei vii üle 21, muidu 1</p>
+                                        <p className="text-gray-300 text-xs sm:text-sm mt-1">Äss on automaatselt 11 kui see ei vii üle 21, muidu 1</p>
                                     </div>
                                 </div>
                             </section>
@@ -211,7 +211,7 @@ export default function BlackJackInfoButton({ isOpen, onClose }: BlackjackInfoBu
                                     </li>
                                     <li className="flex gap-2">
                                         <span className="text-red-400">•</span>
-                                        <span>Diiler <span className="text-red-400 font-semibold">peab jääma</span> 17 või rohkem puhul</span>
+                                        <span>Diiler <span className="text-red-400 font-semibold">peab panema "stand"</span> 17 või rohkem puhul</span>
                                     </li>
                                     <li className="flex gap-2">
                                         <span className="text-red-400">•</span>

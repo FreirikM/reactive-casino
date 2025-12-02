@@ -60,7 +60,7 @@ export default function SlotsInfoButton({ isOpen = false, onClose }: SlotsInfoBu
                                     </li>
                                     <li className="flex gap-2">
                                         <span className="text-yellow-400 font-bold">2.</span>
-                                        <span>Vajuta <span className="text-yellow-400 font-semibold">kang</span> või kasuta Auto Spin</span>
+                                        <span>Vajuta <span className="text-yellow-400 font-semibold">kangile</span> või kasuta Auto Spin</span>
                                     </li>
                                     <li className="flex gap-2">
                                         <span className="text-yellow-400 font-bold">3.</span>

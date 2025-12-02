@@ -6,7 +6,7 @@ const newsArticles = [
         title: "Rulett on nüüd saadaval!",
         description: "Avasta meie uusim mäng - rulett.",
         date: "21.11.2025",
-        imageUrl: "/images/Roulette.png",
+        imageUrl: "/images/Roulette.jpg",
         link: "/roulette",
         buttonText: "Ava mäng"
     },

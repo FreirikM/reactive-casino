@@ -38,10 +38,9 @@ export class RouletteApiService {
 
         const data = await response.json()
 
-        // Uuenda TalCoin saldot cache'is
-        if (data.newBalance !== undefined) {
-            UserDataService.updateTalCoin(data.newBalance)
-        }
+        // NOTE: TalCoin balance is NOT updated here on purpose.
+        // The RouletteGame component handles balance update AFTER the wheel animation completes (4 seconds).
+        // This prevents the balance from updating before the user sees the result.
 
         // Uuenda roulette mängu statistikat cache'is
         const currentData = UserDataService.getCurrentData()
@@ -49,7 +48,7 @@ export class RouletteApiService {
             const currentStats = currentData.gameStats.roulette
             const isWin = data.isWin === true
             const netWin = isWin ? (data.winnings - request.betAmount) : 0
-            
+
             UserDataService.updateGameStats('roulette', {
                 totalGames: currentStats.totalGames + 1,
                 totalWins: currentStats.totalWins + (isWin ? 1 : 0),

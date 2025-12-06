@@ -7,6 +7,8 @@
 ![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)
 
+🔗 **[Vaata live versiooni →](https://reactive-casino.vercel.app/)**
+
 ---
 
 ## 📋 Sisukord
@@ -133,7 +135,7 @@ Veendu, et sinu arvutis on paigaldatud:
    git clone https://gitlab.cs.taltech.ee/klilmj/iti0105-2025.git
    ```
 
-2. **Paigalda sõltuvused**
+2. **Paigalda lisa teegid**
 
    ```
    # Backend sõltuvused

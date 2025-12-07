@@ -1,14 +1,14 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Blackjack from './pages/Blackjack'
-import Rulett from './pages/roulette'
+import Rulett from './pages/Roulette'
 import Slots from './pages/Slots'
 import Dashboard from './pages/Dashboard'
 import Leaderboard from "@/pages/Leaderboard";
-import Tips from "@/pages/Tips.tsx";
-import Home from './pages/Home.tsx'
-import AccountSettings from "./pages/AccountSettings.tsx";
-import TalCoin from "@/pages/TalCoin.tsx";
+import Tips from "@/pages/Tips";
+import Home from './pages/Home'
+import AccountSettings from "./pages/AccountSettings";
+import TalCoin from "@/pages/TalCoin";
 import { GameConfigService } from '@/services/gameConfig.service'
 
 function App() {

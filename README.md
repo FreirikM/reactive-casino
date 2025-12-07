@@ -1,4 +1,4 @@
-# 🎰 TalTech Casino
+# 🎰 Reactive Casino
 
 > Veebipõhine hasartmängude platvorm, mis on loodud TalTechi õppeaine ITI0105 raames.
 
@@ -209,9 +209,9 @@ Projekti lõid TalTechi tudengid ITI0105 aine raames:
 
 | Nimi | Roll |
 |------|------|
-| **Mike Gross** | Arendaja |
-| **Klaus Ilmjärv** | Arendaja |
-| **Markus Freirik** | Arendaja |
+| **Mike Gross** | Full-Stack Arendaja |
+| **Klaus Ilmjärv** | Front-End Arendaja |
+| **Markus Freirik** | Front-End Arendaja |
 
 ---
 
